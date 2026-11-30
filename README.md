@@ -21,6 +21,8 @@ GovProcure AI applique des méthodes de data science et de recherche d'informati
 
 ## Aperçu
 
+**Démo en ligne : [govprocure-ai.streamlit.app](https://govprocure-ai.streamlit.app/)**. Elle tourne sur un échantillon aléatoire fixe de 20 000 marchés (`data/demo/`), avec les embeddings calculés d'avance ; le projet complet traite les 3,14 M de lignes en local. L'application peut mettre une trentaine de secondes à se réveiller après une période d'inactivité.
+
 | Qualité des données | Détection d'anomalies | Recherche hybride |
 |---|---|---|
 | ![Qualité des données](docs/images/dashboard-qualite-donnees.png) | ![Détection d'anomalies](docs/images/dashboard-anomalies-resultats.png) | ![Recherche hybride](docs/images/dashboard-recherche-resultats.png) |
