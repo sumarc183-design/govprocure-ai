@@ -10,6 +10,15 @@ Le format s'inspire de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) 
 
 - Retrait de `.claude/settings.local.json` du suivi Git ; le fichier reste ignoré et local.
 - Ajout de `pip-audit` à la CI sur les dépendances épinglées.
+- Mise à jour du 30 novembre 2026 : `streamlit` 1.64 → 1.67, qui débloque `pillow` 13
+  (42 vulnérabilités connues dans `pillow` 12.3) ; `pip-audit` ne signale plus rien.
+
+### Dépendances
+
+- Regroupement des mises à jour Dependabot #19 à #22 : `scikit-learn` 1.9.1,
+  `sentence-transformers` 6.1.0, `ruff` 0.16.9, `mypy` 2.3.1.
+- `numpy` 2.4.4 → 2.4.6 plutôt que 2.5.3 (#18) : numpy 2.5 exige Python 3.12, alors que
+  le projet et la CI restent en Python 3.11. Dependabot ignore désormais numpy ≥ 2.5.
 
 ## [1.0.0] — 2026-09-16
 
