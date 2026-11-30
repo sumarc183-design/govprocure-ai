@@ -24,7 +24,14 @@ from src.quality.audit import run_full_audit
 from src.quality.loader import load_current_only
 from src.search.engine import search
 
-DATA_PATH = "data/raw/decp.parquet"
+FULL_DATA_PATH = "data/raw/decp.parquet"
+DEMO_DATA_PATH = "data/demo/decp_demo.parquet"
+
+# Fichier complet (3,14 M de marchés, non versionné) s'il est présent ; sinon l'échantillon
+# versionné de 20 000 marchés (démo en ligne), avec ses embeddings calculés d'avance.
+DEMO_MODE = not Path(FULL_DATA_PATH).exists()
+DATA_PATH = DEMO_DATA_PATH if DEMO_MODE else FULL_DATA_PATH
+EMBEDDINGS_CACHE_PATH = "data/demo/embeddings_demo.npz" if DEMO_MODE else "data/processed/embeddings_cache.npz"
 
 st.set_page_config(page_title="GovProcure AI", layout="wide")
 
@@ -72,7 +79,7 @@ def onglet_qualite():
             "Problèmes détectés": "; ".join(r.issues) if r.issues else "-",
         })
 
-    st.dataframe(pd.DataFrame(lignes), use_container_width=True, hide_index=True)
+    st.dataframe(pd.DataFrame(lignes), width="stretch", hide_index=True)
     st.caption(f"{len(df):,} marchés analysés (version actuelle uniquement).")
 
 
@@ -83,8 +90,9 @@ def onglet_anomalies():
         "uniquement une priorisation de dossiers à examiner."
     )
 
+    maximum = 20_000 if DEMO_MODE else 50_000
     taille_echantillon = st.slider(
-        "Taille de l'échantillon analysé", 1_000, 50_000, 20_000, step=1_000,
+        "Taille de l'échantillon analysé", 1_000, maximum, min(20_000, maximum), step=1_000,
         help="LOF est coûteux en mémoire sur de gros volumes (voir docs/limitations.md) "
         "— on limite volontairement la taille ici.",
     )
@@ -120,7 +128,7 @@ def onglet_anomalies():
         top_if = result_if.nsmallest(10, "anomaly_score_iforest")
         st.dataframe(
             top_if[["uid", "montant", "dureeMois", "montant_ratio_mediane_cpv"]],
-            use_container_width=True, hide_index=True,
+            width="stretch", hide_index=True,
         )
 
 
@@ -136,9 +144,12 @@ def onglet_recherche():
         "Requête en langage naturel",
         placeholder="ex : marchés de cybersécurité en Île-de-France de montant élevé",
     )
-    taille_echantillon = st.slider(
-        "Taille de l'échantillon de recherche", 5_000, 200_000, 100_000, step=5_000,
-    )
+    if DEMO_MODE:
+        taille_echantillon = 20_000  # tout l'échantillon : ses embeddings sont déjà calculés
+    else:
+        taille_echantillon = st.slider(
+            "Taille de l'échantillon de recherche", 5_000, 200_000, 100_000, step=5_000,
+        )
 
     if requete and st.button("Rechercher"):
         with st.spinner("Chargement des données..."):
@@ -146,7 +157,8 @@ def onglet_recherche():
             sample = df.sample(n=min(taille_echantillon, len(df)), random_state=42)
 
         with st.spinner("Recherche en cours (le premier lancement télécharge le modèle d'embeddings)..."):
-            result, explication = search(sample, requete, top_k=20)
+            result, explication = search(sample, requete, top_k=20,
+                                         cache_embeddings_path=EMBEDDINGS_CACHE_PATH)
 
         st.subheader("Critères appliqués")
         col1, col2, col3 = st.columns(3)
@@ -160,7 +172,7 @@ def onglet_recherche():
             st.info("Aucun résultat. Essayez une requête moins restrictive.")
         else:
             colonnes_affichees = [c for c in ["objet", "montant", "acheteur_region_nom", "rrf_score"] if c in result.columns]
-            st.dataframe(result[colonnes_affichees], use_container_width=True, hide_index=True)
+            st.dataframe(result[colonnes_affichees], width="stretch", hide_index=True)
 
             csv = result[colonnes_affichees].to_csv(index=False).encode("utf-8")
             st.download_button(
@@ -171,6 +183,15 @@ def onglet_recherche():
 def main():
     st.title("GovProcure AI")
     st.caption("Plateforme d'analyse des marchés publics — données ouvertes de la commande publique")
+    if DEMO_MODE:
+        st.info(
+            "Démo en ligne sur un **échantillon aléatoire fixe de 20 000 marchés** (version actuelle), "
+            "tiré des 3,14 millions de lignes DECP. Les chiffres de qualité et d'anomalies portent sur "
+            "cet échantillon. Le projet complet tourne en local : voir le "
+            "[dépôt GitHub](https://github.com/sumarc183-design/govprocure-ai). "
+            "Source : data.gouv.fr, Données essentielles de la commande publique "
+            "(Licence Ouverte / Open Licence 2.0)."
+        )
 
     tab1, tab2, tab3 = st.tabs(["Qualité des données", "Détection d'anomalies", "Recherche"])
     with tab1:

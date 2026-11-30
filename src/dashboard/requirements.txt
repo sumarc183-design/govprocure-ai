@@ -1,0 +1,12 @@
+# Dépendances de la démo en ligne (Streamlit Community Cloud), lues en priorité car à côté
+# de app.py. torch en version CPU : l'index PyPI par défaut installerait la version CUDA
+# (plusieurs Go), inutile sans GPU. Le projet complet utilise ../../requirements.txt.
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.15.0+cpu
+sentence-transformers==6.3.0
+streamlit==1.67.0
+pandas==3.1.1
+pyarrow==25.0.1
+numpy==2.4.6
+scikit-learn==1.9.1
+rank_bm25==0.2.2

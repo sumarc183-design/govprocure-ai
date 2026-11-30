@@ -13,6 +13,18 @@ Le format s'inspire de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) 
 - Mise à jour du 30 novembre 2026 : `streamlit` 1.64 → 1.67, qui débloque `pillow` 13
   (42 vulnérabilités connues dans `pillow` 12.3) ; `pip-audit` ne signale plus rien.
 
+### Démo en ligne
+
+- Échantillon de démonstration versionné (`data/demo/`) : 20 000 marchés tirés au hasard
+  (graine 42) parmi les versions actuelles, et leurs embeddings MiniLM calculés d'avance
+  en float16. Script : `python -m src.dashboard.build_demo_data`.
+- Le dashboard bascule sur cet échantillon quand `data/raw/decp.parquet` est absent, avec
+  un bandeau qui le signale et cite la source (Licence Ouverte 2.0). Recherche en 2,7 s
+  environ, la requête seule étant encodée.
+- `src/dashboard/requirements.txt` : dépendances de Streamlit Community Cloud, avec torch
+  en version CPU.
+- `use_container_width` (obsolète) remplacé par `width="stretch"`.
+
 ### Rangement
 
 - Les annotations de pertinence terminées passent de la racine à `docs/annotations/`
