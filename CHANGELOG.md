@@ -26,6 +26,8 @@ Le format s'inspire de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) 
 
 - Regroupement des mises à jour Dependabot #19 à #22 : `scikit-learn` 1.9.1,
   `sentence-transformers` 6.1.0, `ruff` 0.16.9, `mypy` 2.3.1.
+- Puis #23 à #26 : `pandas` 3.1.1, `sentence-transformers` 6.3.0, `ruff` 0.17.6,
+  `mypy` 2.4.1 (contrôlés ensemble : audit, ruff, mypy et 107 tests au vert).
 - `numpy` 2.4.4 → 2.4.6 plutôt que 2.5.3 (#18) : numpy 2.5 exige Python 3.12, alors que
   le projet et la CI restent en Python 3.11. Dependabot ignore désormais numpy ≥ 2.5.
 
