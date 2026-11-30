@@ -33,3 +33,7 @@ data/processed/*
 # régénérés à chaque échec de test_dashboard_functional.py, pas destinés à
 # être versionnés)
 diagnostic_tests_dashboard/
+
+# Brouillon généré par src/search/run_annotation.py ; les annotations terminées
+# sont versionnées dans docs/annotations/
+annotation_a_remplir.csv

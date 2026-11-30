@@ -13,6 +13,15 @@ Le format s'inspire de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) 
 - Mise à jour du 30 novembre 2026 : `streamlit` 1.64 → 1.67, qui débloque `pillow` 13
   (42 vulnérabilités connues dans `pillow` 12.3) ; `pip-audit` ne signale plus rien.
 
+### Rangement
+
+- Les annotations de pertinence terminées passent de la racine à `docs/annotations/`
+  (`annotations_pertinence_top20.csv`, 80 lignes ; `annotations_pertinence_top8_v1.csv`,
+  32 lignes). `run_annotation.py` écrit désormais son brouillon dans
+  `annotation_a_remplir.csv` (ignoré par Git), refuse d'écraser un brouillon existant, et
+  `--comparer` lit par défaut les annotations terminées : une régénération ne peut plus
+  écraser les 80 annotations.
+
 ### Dépendances
 
 - Regroupement des mises à jour Dependabot #19 à #22 : `scikit-learn` 1.9.1,

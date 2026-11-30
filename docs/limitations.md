@@ -706,7 +706,7 @@ recherche de similarité dans un index déjà construit, sans ré-encodage).
 python -m src.search.run_annotation
 ```
 puis, après avoir rempli manuellement la colonne `pertinent` (0 ou 1)
-dans `annotation_a_remplir.csv` en lisant chaque `objet` :
+dans `docs/annotations/annotations_pertinence_top20.csv` en lisant chaque `objet` :
 ```
 python -m src.search.run_annotation --comparer
 ```
@@ -808,7 +808,7 @@ l'absence de biais dans sa *construction* (comment les mots-clés ont
 (20 par thème au lieu de 8), même méthodologie (jugement en lisant
 chaque `objet`, proposé puis relu et validé). Fichier régénéré via
 `python -m src.search.run_annotation` (original à 32 lignes conservé
-dans `annotation_a_remplir_32lignes_original.csv`), comparé via
+dans `docs/annotations/annotations_pertinence_top8_v1.csv`), comparé via
 `python -m src.search.run_annotation --comparer`.
 
 **Résultat, avant correction du bug ci-dessous** :

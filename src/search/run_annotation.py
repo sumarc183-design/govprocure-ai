@@ -20,7 +20,13 @@ Une fois le fichier rempli (colonne `pertinent` = 0 ou 1 pour chaque
 ligne), relancer avec --comparer pour voir le taux d'accord avec la
 vérité terrain par mots-clés :
 
-    python -m src.search.run_annotation --comparer
+    python -m src.search.run_annotation --comparer annotation_a_remplir.csv
+
+Sans chemin, --comparer lit les annotations terminées et versionnées
+(docs/annotations/annotations_pertinence_top20.csv, 80 lignes). La
+génération n'écrit jamais dans ce fichier : elle produit un brouillon
+annotation_a_remplir.csv, ignoré par Git, et refuse d'écraser un
+brouillon existant.
 
 Taille d'échantillon différenciée par thème (voir
 `src.search.evaluation.TAILLE_ECHANTILLON_PAR_THEME`) : ce script tirait
@@ -33,6 +39,7 @@ run_evaluation.py, plutôt que de recopier une nouvelle fois la logique.
 """
 
 import sys
+from pathlib import Path
 
 from src.quality.loader import load_current_only
 from src.search.annotation import (
@@ -43,11 +50,16 @@ from src.search.annotation import (
 from src.search.engine import search
 from src.search.evaluation import REQUETES_TEST, taille_echantillon_pour
 
-CHEMIN_FICHIER = "annotation_a_remplir.csv"
+CHEMIN_FICHIER = "annotation_a_remplir.csv"  # brouillon à remplir, ignoré par Git
+CHEMIN_ANNOTATIONS = Path("docs/annotations/annotations_pertinence_top20.csv")  # annotations terminées
 TOP_K = 20
 
 
 def generer():
+    if Path(CHEMIN_FICHIER).exists():
+        print(f"{CHEMIN_FICHIER} existe déjà : supprime-le ou renomme-le avant de régénérer "
+              "(protection contre l'écrasement d'annotations en cours).")
+        return
     df = load_current_only(
         "data/raw/decp.parquet",
         columns=["uid", "objet", "montant", "acheteur_region_nom"],
@@ -65,17 +77,17 @@ def generer():
     print(f"\nFichier généré : {CHEMIN_FICHIER}")
     print("Ouvre-le (Excel, LibreOffice, ou un éditeur de texte) et remplis la")
     print("colonne 'pertinent' avec 0 ou 1 pour chaque ligne, en lisant l'objet.")
-    print("Puis relance : python -m src.search.run_annotation --comparer")
+    print(f"Puis relance : python -m src.search.run_annotation --comparer {CHEMIN_FICHIER}")
 
 
-def comparer():
+def comparer(chemin: Path = CHEMIN_ANNOTATIONS):
     try:
-        df_annote = charger_annotations(CHEMIN_FICHIER)
+        df_annote = charger_annotations(str(chemin))
     except ValueError as e:
         print(f"Erreur : {e}")
         return
     except FileNotFoundError:
-        print(f"Fichier {CHEMIN_FICHIER} introuvable. Lance d'abord sans argument.")
+        print(f"Fichier {chemin} introuvable.")
         return
 
     resultats = comparer_annotation_vs_motscles(df_annote, REQUETES_TEST)
@@ -84,6 +96,8 @@ def comparer():
 
 if __name__ == "__main__":
     if "--comparer" in sys.argv:
-        comparer()
+        position = sys.argv.index("--comparer")
+        chemin = sys.argv[position + 1] if len(sys.argv) > position + 1 else CHEMIN_ANNOTATIONS
+        comparer(Path(chemin))
     else:
         generer()
