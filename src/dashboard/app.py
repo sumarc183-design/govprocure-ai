@@ -21,6 +21,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from src.anomaly.detection import detect_isolation_forest, detect_lof
 from src.common.contracts import dedupliquer_par_marche
+from src.dashboard.export import csv_securise
 from src.quality.audit import run_full_audit
 from src.quality.loader import load_current_only
 from src.search.engine import search
@@ -190,7 +191,7 @@ def onglet_recherche():
             colonnes_affichees = [c for c in ["objet", "montant", "acheteur_region_nom", "rrf_score"] if c in result.columns]
             st.dataframe(result[colonnes_affichees], width="stretch", hide_index=True)
 
-            csv = result[colonnes_affichees].to_csv(index=False).encode("utf-8")
+            csv = csv_securise(result[colonnes_affichees])
             st.download_button(
                 "Export as CSV", csv, "search_results.csv", "text/csv",
             )

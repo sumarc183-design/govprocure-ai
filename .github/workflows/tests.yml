@@ -25,7 +25,7 @@ jobs:
       - name: Ruff (lint)
         run: ruff check src/ tests/
 
-      - name: Mypy (types, src/ uniquement)
+      - name: Mypy (types, src/ only)
         run: mypy --ignore-missing-imports src/
 
   test:
@@ -46,6 +46,12 @@ jobs:
 
       - name: Security scan (pip-audit)
         run: pip-audit -r requirements.txt
+
+      # The online demo installs from its own manifest. Its pins are audited
+      # as listed (--no-deps); the CPU build of torch is not on PyPI and is
+      # reported as skipped.
+      - name: Security scan of the demo manifest (pip-audit)
+        run: pip-audit -r src/dashboard/requirements.txt --no-deps --disable-pip
 
       - name: Run tests
         run: pytest tests/ -v
