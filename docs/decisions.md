@@ -1,895 +1,815 @@
-# Décisions techniques (ADR)
+# Technical decisions (ADR)
 
-Ce document trace les choix techniques du projet et **pourquoi** ils ont été
-pris — y compris les alternatives envisagées et écartées. Objectif : pouvoir
-justifier chaque décision plus tard (soutenance, revue de code, ou juste
-pour soi-même dans 2 mois), plutôt que de devoir deviner a posteriori
-pourquoi le code est écrit ainsi.
+This document records the project's technical choices and **why** they were
+made — including the alternatives considered and rejected. Goal: be able to
+justify each decision later (defence, code review, or simply for oneself two
+months on), rather than having to guess after the fact why the code is
+written this way.
 
-Mis à jour au fil du projet, dans l'ordre chronologique.
-
----
-
-## Bloc 1 — Qualité des données
-
-### Filtrer sur `donneesActuelles == True`
-
-**Décision** : pour toute analyse "état actuel", ne garder que les lignes
-où `donneesActuelles == True`.
-
-**Pourquoi** : un marché public peut être modifié après signature (avenant,
-prolongation). Le dataset garde une trace de chaque version. Sans filtre,
-un même marché modifié 3 fois est compté 3 fois — ça fausse les comptages,
-moyennes et médianes.
-
-**Alternative écartée** : garder tout l'historique pour étudier l'évolution
-des marchés dans le temps (analyse des avenants). Intéressant mais hors
-périmètre du projet actuel — pourrait être une extension future.
-
-### Flagger les données suspectes plutôt que les supprimer
-
-**Décision** : les montants négatifs/extrêmes et les dates aberrantes sont
-marqués via des colonnes booléennes (`montant_extreme`, `dateNotification_hors_plage`,
-etc.), jamais supprimés du dataset.
-
-**Pourquoi** : supprimer silencieusement fait perdre l'information sans
-distinguer une vraie erreur de saisie d'une donnée légitime mal comprise.
-Exemple concret : certains montants > 1 Md€ sont probablement des erreurs
-(confusion d'unité), mais d'autres pourraient être de vrais très gros
-marchés d'État. Une fois supprimés, impossible de vérifier après coup.
-En flaggant, on garde la ligne et on laisse le bloc suivant (anomalies)
-décider quoi en faire selon le contexte.
-
-**Alternative écartée** : nettoyage direct (suppression ou correction
-automatique). Plus simple à coder, mais irréversible et risqué sans
-validation métier au cas par cas.
-
-### Normaliser les catégories tout en gardant l'original
-
-**Décision** : `nature` est normalisée (`"MARCHE"` → `"Marché"`) dans la
-colonne `nature`, mais la valeur brute est conservée dans `nature_original`.
-
-**Pourquoi** : la normalisation est nécessaire pour grouper/compter
-correctement (sinon `groupby("nature")` sépare artificiellement "Marché"
-et "MARCHE"). Mais garder l'original permet de revenir à la donnée brute
-si besoin d'auditer une valeur plus tard.
+Updated as the project progressed, in chronological order. The data and the
+search queries are in French, like the source; French terms quoted below are
+data values or queries.
 
 ---
 
-## Bloc 2 — Détection d'anomalies
+## Block 1 — Data quality
 
-### Regrouper par division CPV (2 chiffres) plutôt que code CPV complet (8 chiffres)
+### Filter on `donneesActuelles == True`
 
-**Décision** : le calcul de "marchés comparables" (médiane de montant/durée)
-se fait par division CPV (ex: '45' = travaux de construction, ~174 groupes),
-pas par code CPV complet.
+**Decision**: for any "current state" analysis, keep only the rows where
+`donneesActuelles == True`.
 
-**Pourquoi** : vérifié empiriquement avant de coder — le code complet donne
-~8 900 catégories, dont beaucoup n'ont qu'1 ou 2 marchés. Une médiane sur
-2 valeurs n'a aucun sens statistique. La division CPV donne des groupes
-de centaines/milliers de marchés, donc des médianes fiables.
+**Why**: a public contract can be amended after signature (amendment,
+extension). The dataset keeps a trace of each version. Without a filter, a
+contract amended 3 times is counted 3 times — which distorts counts, means
+and medians.
 
-**Compromis assumé** : plus fin (code complet) = plus pertinent métier mais
-peu fiable statistiquement. Plus large (division) = fiable mais moins
-précis. On a choisi le niveau où les deux s'équilibrent, et ajouté un flag
-`cpv_groupe_fiable` pour signaler quand un groupe reste trop petit.
+**Rejected alternative**: keep the full history to study how contracts evolve
+over time (amendment analysis). Interesting but outside the current project
+scope — could be a future extension.
 
-### Standardiser les features avant les modèles
+### Flag suspicious data rather than delete it
 
-**Décision** : montant et durée sont standardisés (moyenne 0, écart-type 1)
-via `StandardScaler` avant d'entraîner Isolation Forest / LOF.
+**Decision**: negative/extreme amounts and aberrant dates are flagged through
+boolean columns (`montant_extreme`, `dateNotification_hors_plage`, etc.),
+never removed from the dataset.
 
-**Pourquoi** : le montant varie de quelques centaines à plusieurs milliards
-d'euros, la durée de 1 à ~120 mois. Sans standardisation, les algorithmes
-(basés sur des distances) seraient dominés par le montant simplement parce
-que ses valeurs numériques sont plus grandes — pas parce qu'il est plus
-important métier.
+**Why**: silently deleting loses information without distinguishing a real
+data-entry error from a legitimate but misunderstood value. Concrete example:
+some amounts > EUR 1bn are probably errors (unit confusion), but others could
+be genuinely very large state contracts. Once deleted, there is no way to
+check afterwards. Flagging keeps the row and lets the next block (anomalies)
+decide what to do with it depending on the context.
 
-### Comparer Isolation Forest et LOF plutôt que choisir un seul modèle
+**Rejected alternative**: direct cleaning (automatic deletion or correction).
+Simpler to code, but irreversible and risky without case-by-case business
+validation.
 
-**Décision** : les deux méthodes sont implémentées et comparées, pas juste
-l'une des deux.
+### Normalise categories while keeping the original
 
-**Pourquoi** : elles définissent l'anomalie différemment. Isolation Forest
-isole les valeurs extrêmes dans l'absolu (ex: un marché à 12 Md€). LOF
-détecte des anomalies contextuelles/locales (un point atypique par rapport
-à son voisinage immédiat, même s'il n'est pas la valeur la plus extrême du
-dataset). Résultat observé sur les vraies données : seulement 5,3% d'accord
-entre les deux — preuve concrète qu'elles ne font pas la même chose.
+**Decision**: `nature` is normalised (`"MARCHE"` → `"Marché"`) in the `nature`
+column, but the raw value is kept in `nature_original`.
 
-### Vérifier la scalabilité et la stabilité avant de considérer le bloc terminé
-
-**Décision** : avant de clore le bloc 2, on a testé (1) si chaque méthode
-tient la charge sur le dataset complet, et (2) si le taux d'accord entre
-les deux méthodes est stable sur plusieurs échantillons ou dépend du
-hasard du tirage.
-
-**Pourquoi** : un résultat mesuré une seule fois (sur un seul échantillon)
-ne prouve rien en soi — ça pourrait être un coup de chance. Un modèle qui
-fonctionne sur 20 000 lignes en test peut très bien planter en production
-sur les données réelles. Ces deux vérifications sont exactement ce que
-prévoyait la roadmap pour le bloc 5 (stabilité, reproductibilité) — autant
-les faire dès maintenant, pendant qu'on code le bloc concerné, plutôt que
-tout reporter à la fin où on n'aurait plus le temps de corriger si un
-problème apparaît.
-
-**Ce qu'on a trouvé** : Isolation Forest scale sans problème (41s sur
-3,09M lignes). LOF plante par manque de mémoire au-delà d'un seuil entre
-2M et 3,09M lignes (sur une machine à ~4 Go de RAM). Le taux d'accord
-entre les deux méthodes (~5,4%) est stable sur 5 tirages indépendants
-(écart-type de seulement 1,4 point).
-
-**Alternative écartée** : ignorer ces vérifications et considérer le bloc
-terminé dès que le code tournait sur l'échantillon de test. Aurait laissé
-un bug de passage à l'échelle non détecté jusqu'au bloc 5, trop tard pour
-le corriger sereinement.
+**Why**: normalisation is needed to group/count correctly (otherwise
+`groupby("nature")` artificially separates "Marché" and "MARCHE"). Keeping the
+original makes it possible to go back to the raw data if a value needs
+auditing later.
 
 ---
 
-## Bloc 3 — Recherche hybride
+## Block 2 — Anomaly detection
 
-### Combiner filtres SQL, BM25 et embeddings plutôt qu'une seule technique
+### Group by CPV division (2 digits) rather than full CPV code (8 digits)
 
-**Décision** : le moteur de recherche combine trois techniques différentes
-plutôt que d'en choisir une seule.
+**Decision**: "comparable contracts" (amount/duration median) are computed by
+CPV division (e.g. '45' = construction work, ~174 groups), not by full CPV
+code.
 
-**Pourquoi** : une requête comme *"marchés informatiques de montant élevé
-en Île-de-France, similaires aux prestations de cybersécurité"* mélange
-trois besoins de nature différente :
-- des filtres exacts (région, montant) → une technique de similarité
-  (embeddings) n'a pas de sens ici, on veut une comparaison stricte ;
-- une recherche par mots-clés (BM25) → efficace mais rate les synonymes
-  ("cybersécurité" vs "sécurité des systèmes d'information", aucun mot
-  commun) ;
-- une notion de similarité de sujet (embeddings) → capture les synonymes
-  et reformulations, mais n'a pas de sens pour un filtre numérique strict
-  comme un montant.
+**Why**: checked empirically before coding — the full code gives ~8,900
+categories, many of which have only 1 or 2 contracts. A median over 2 values
+has no statistical meaning. The CPV division gives groups of hundreds or
+thousands of contracts, hence reliable medians.
 
-**Alternative écartée** : n'utiliser que des embeddings partout (plus
-simple à coder) — écarté parce que les filtres stricts (montant, région)
-doivent rester exacts, pas approximés par une similarité.
+**Accepted trade-off**: finer (full code) = more relevant for the business but
+statistically unreliable. Broader (division) = reliable but less precise. We
+chose the level where the two balance out, and added a `cpv_groupe_fiable`
+flag to signal when a group remains too small.
 
-### Reciprocal Rank Fusion (RRF) plutôt qu'une moyenne pondérée des scores
+### Standardise the features before the models
 
-**Décision** : la fusion entre le classement BM25 et le classement
-embeddings se fait via RRF (Reciprocal Rank Fusion), pas via une moyenne
-pondérée des scores bruts.
+**Decision**: amount and duration are standardised (mean 0, standard
+deviation 1) with `StandardScaler` before training Isolation Forest / LOF.
 
-**Pourquoi** : BM25 et la similarité cosinus des embeddings n'ont pas la
-même échelle (BM25 dépend du corpus et de la rareté des mots, la
-similarité cosinus est bornée entre 0 et 1). Une moyenne pondérée
-nécessiterait de normaliser les scores (sensible aux valeurs extrêmes) et
-de choisir des poids arbitraires (pourquoi 50/50 et pas 70/30 ?). RRF
-compare uniquement les **rangs** de chaque méthode, pas les scores bruts —
-ça évite le problème d'échelles incompatibles, et c'est une méthode
-standard (utilisée par exemple par Elasticsearch) plutôt qu'un choix de
-poids inventé.
+**Why**: the amount ranges from a few hundred to several billion euros, the
+duration from 1 to ~120 months. Without standardisation, the algorithms
+(based on distances) would be dominated by the amount simply because its
+numerical values are larger — not because it matters more to the business.
 
-**Où s'appliquent les filtres stricts** : avant la fusion, pas dedans. Les
-filtres (région, montant, dates) réduisent d'abord le dataset ; BM25 et
-embeddings tournent ensuite uniquement sur ce sous-ensemble déjà filtré,
-puis sont fusionnés par RRF. Un filtre exact n'a pas sa place dans une
-fusion floue.
+### Compare Isolation Forest and LOF rather than pick a single model
 
-### Déduplication par marché appliquée aussi dans le bloc recherche
+**Decision**: both methods are implemented and compared, not just one of them.
 
-**Décision** : `apply_strict_filters` déduplique par `uid` (garde une
-seule ligne par marché) après application des filtres région/montant,
-avant de construire les index de recherche.
+**Why**: they define anomalies differently. Isolation Forest isolates extreme
+values in absolute terms (e.g. a EUR 12bn contract). LOF detects
+contextual/local anomalies (a point atypical compared with its immediate
+neighbourhood, even if it is not the most extreme value of the dataset).
+Result observed on the real data: only 5.3% agreement between the two —
+concrete evidence that they do not do the same thing.
 
-**Pourquoi** : trouvé en testant sur données réelles — un marché en
-cotraitance (plusieurs titulaires, même `uid`, jusqu'à une dizaine de
-lignes identiques pour un même appel d'offres) apparaissait dupliqué à
-l'identique dans les résultats de recherche. C'est le même phénomène
-identifié dans le bloc 1 (`group_by_marche`), mais appliqué ici à un
-nouveau contexte (recherche plutôt qu'audit qualité).
+### Check scalability and stability before considering the block done
 
-**Leçon générale** : une règle de nettoyage/structuration des données
-établie dans un bloc doit être reconduite dans tous les blocs suivants
-qui manipulent les mêmes données brutes — elle ne se propage pas
-automatiquement d'un module à l'autre. À vérifier systématiquement
-pour le bloc 4 (dashboard) : les données affichées devront aussi être
-dédupliquées au niveau marché.
+**Decision**: before closing block 2, we tested (1) whether each method holds
+up on the full dataset, and (2) whether the agreement rate between the two
+methods is stable across several samples or depends on the luck of the draw.
 
-### Itération d'amélioration BM25 : normalisation d'accents + mots composés
+**Why**: a result measured only once (on a single sample) proves nothing in
+itself — it could be luck. A model that works on 20,000 test rows can very
+well crash in production on the real data. These two checks are exactly what
+the roadmap planned for block 5 (stability, reproducibility) — better to do
+them now, while coding the block concerned, than to postpone everything to the
+end when there would be no time left to fix a problem.
 
-**Contexte** : testé en conditions réelles, la requête "cybersécurité"
-ne remontait aucun résultat pertinent dans le top 10, alors que des
-marchés clairement pertinents existaient (ex: "SÉCURITÉ DES SYSTÈMES
-D'INFORMATION", 150 M€, Île-de-France). Plutôt que d'accepter cette
-limite ou de basculer directement vers une fusion à poids arbitraires
-(voir plus haut, écartée), diagnostic poussé avant de choisir une
-correction.
+**What we found**: Isolation Forest scales without problems (41 s on 3.09M
+rows). LOF crashes for lack of memory beyond a threshold between 2M and 3.09M
+rows (on a machine with ~4 GB of RAM). The agreement rate between the two
+methods (~5.4%) is stable over 5 independent draws (standard deviation of only
+1.4 points).
 
-**Diagnostic en deux temps** :
-1. D'abord suspecté : "cybersécurité" est un mot composé sans overlap
-   de token avec "sécurité" — décomposition de préfixes composés
-   ajoutée (`cyber`, `télé`, etc.). Amélioration mesurée mais modeste
-   (rang 121 → 88).
-2. Cause plus profonde trouvée ensuite : une partie du corpus est écrite
-   en majuscules sans accents (`"SECURITE"` au lieu de `"Sécurité"`).
-   BM25 fait une correspondance exacte de caractères — sans
-   normalisation, ces deux formes ne partagent jamais de token, quel que
-   soit le sens.
-
-**Décision** : normaliser les accents dans le tokenizer BM25 (même
-technique NFKD que `cleaning.py` au bloc 1), en plus de la décomposition
-de préfixes composés.
-
-**Résultat mesuré** : rang du meilleur résultat pertinent passé de
-121/931 à 3/931 — la normalisation d'accents s'est révélée être la
-correction la plus impactante, plus que la décomposition de mots
-composés seule.
-
-**Pourquoi avoir creusé plutôt que d'accepter la limite ou de passer à
-une fusion pondérée directement** : la fusion pondérée aurait masqué le
-symptôme (en donnant plus de poids aux embeddings) sans corriger la
-cause réelle (BM25 aveugle à une simple différence d'accentuation).
-Corriger la cause profite à toutes les requêtes futures contenant des
-mots accentués, pas seulement à ce cas précis de "cybersécurité".
-
-**Alternative envisagée à l'époque, depuis mise en œuvre** : centraliser
-la normalisation de texte (accents, casse) dans une fonction unique
-partagée entre `cleaning.py` (bloc 1) et `bm25_search.py` (bloc 3), pour
-éviter la duplication de logique. Repoussé initialement pour ne pas
-complexifier la structure du projet à ce stade ; fait par la suite
-(voir plus bas, section "Bug bonus découvert : `procedure` n'a jamais
-été normalisée", mise à jour) une fois qu'un troisième module
-(`prediction`) a effectivement eu besoin de la même normalisation,
-exactement le déclencheur anticipé ici.
+**Rejected alternative**: skip these checks and consider the block done as
+soon as the code ran on the test sample. That would have left a scaling bug
+undetected until block 5, too late to fix it calmly.
 
 ---
 
-## Bloc 4 — Dashboard
+## Block 3 — Hybrid search
 
-### Une seule page à onglets plutôt que plusieurs pages Streamlit
+### Combine SQL filters, BM25 and embeddings rather than a single technique
 
-**Décision** : `src/dashboard/app.py` utilise `st.tabs()` (qualité,
-anomalies, recherche) dans une seule page, plutôt que le système
-multi-pages natif de Streamlit.
+**Decision**: the search engine combines three different techniques rather
+than choosing just one.
 
-**Pourquoi** : cohérent avec la roadmap (bloc 4 = assemblage simple des
-blocs précédents, pas de nouvelle recherche technique). Une seule page
-évite de dupliquer le chargement des données entre plusieurs fichiers de
-page, et suffit largement pour 3 sections.
+**Why**: a query such as *"marchés informatiques de montant élevé en
+Île-de-France, similaires aux prestations de cybersécurité"* (high-value IT
+contracts in Île-de-France, similar to cybersecurity services) mixes three
+needs of a different nature:
+- exact filters (region, amount) → a similarity technique (embeddings) makes
+  no sense here, a strict comparison is wanted;
+- a keyword search (BM25) → effective but misses synonyms ("cybersécurité" vs
+  "sécurité des systèmes d'information", no word in common);
+- a notion of topic similarity (embeddings) → captures synonyms and
+  rephrasings, but makes no sense for a strict numerical filter such as an
+  amount.
 
-### Mise en cache systématique du chargement de données
+**Rejected alternative**: use only embeddings everywhere (simpler to code) —
+rejected because the strict filters (amount, region) must stay exact, not
+approximated by a similarity.
 
-**Décision** : les fonctions de chargement (`charger_donnees_qualite`,
-`charger_donnees_recherche`) sont décorées avec `@st.cache_data`.
+### Reciprocal Rank Fusion (RRF) rather than a weighted average of scores
 
-**Pourquoi** : Streamlit ré-exécute tout le script à chaque interaction
-(chaque clic, chaque changement de champ). Sans cache, un simple clic
-rechargerait le fichier Parquet de 3M lignes depuis le disque à chaque
-fois — inutilisable en pratique. `@st.cache_data` ne recharge que si les
-paramètres d'entrée changent.
+**Decision**: the BM25 ranking and the embedding ranking are fused with RRF
+(Reciprocal Rank Fusion), not with a weighted average of the raw scores.
 
-### Limite de test assumée pour ce bloc
+**Why**: BM25 and the cosine similarity of the embeddings do not share the
+same scale (BM25 depends on the corpus and on word rarity, cosine similarity
+is bounded between 0 and 1). A weighted average would require normalising the
+scores (sensitive to extreme values) and choosing arbitrary weights (why 50/50
+and not 70/30?). RRF only compares the **ranks** from each method, not the raw
+scores — which avoids the incompatible-scales problem, and it is a standard
+method (used for instance by Elasticsearch) rather than an invented weighting.
 
-**Décision** : le dashboard est testé par un smoke test d'import
-(`test_dashboard.py`), pas par un test du rendu réel de l'interface.
+**Where the strict filters apply**: before the fusion, not inside it. The
+filters (region, amount, dates) first reduce the dataset; BM25 and the
+embeddings then run only on this already filtered subset, and are then fused
+with RRF. An exact filter has no place in a fuzzy fusion.
 
-**Pourquoi** : tester le rendu visuel réel d'une app Streamlit nécessite
-un navigateur et un vrai contexte d'exécution, hors périmètre raisonnable
-de pytest pour ce projet. Le smoke test attrape déjà la plupart des
-erreurs bloquantes (import cassé, erreur de syntaxe, dépendance
-manquante) avant même de lancer l'app. Le test complet de l'interface
-(rendu, clics, onglet recherche avec le vrai modèle d'embeddings) reste
-une vérification manuelle.
+### Deduplication by contract also applied in the search block
 
----
+**Decision**: `apply_strict_filters` deduplicates by `uid` (keeps a single row
+per contract) after applying the region/amount filters, before building the
+search indexes.
 
----
+**Why**: found while testing on real data — a co-contracted contract (several
+suppliers, same `uid`, up to about ten identical rows for the same call for
+tenders) appeared duplicated identically in the search results. It is the same
+phenomenon identified in block 1 (`group_by_marche`), but applied here to a
+new context (search rather than quality audit).
 
-## Bloc 5 — Consolidation robustesse
+**General lesson**: a data cleaning/structuring rule established in one block
+must be carried over to every later block that handles the same raw data — it
+does not propagate automatically from one module to another. To check
+systematically for block 4 (dashboard): the displayed data will also have to
+be deduplicated at contract level.
 
-### Vérité terrain par mots-clés plutôt qu'annotation humaine
+### BM25 improvement iteration: accent normalisation + compound words
 
-**Décision** : Precision@K et NDCG@K sont calculés contre une vérité
-terrain construite par mots-clés (un marché est "pertinent" s'il contient
-l'un des mots-clés associés à la requête de test), pas contre une
-annotation humaine.
+**Context**: tested in real conditions, the "cybersécurité" query returned no
+relevant result in the top 10, although clearly relevant contracts existed
+(e.g. "SÉCURITÉ DES SYSTÈMES D'INFORMATION", EUR 150M, Île-de-France). Rather
+than accepting this limitation or switching straight to an arbitrarily
+weighted fusion (see above, rejected), an in-depth diagnosis came before
+choosing a fix.
 
-**Pourquoi** : une annotation humaine de pertinence (faire lire des
-centaines de marchés et juger un par un) serait la référence idéale,
-mais hors périmètre raisonnable de temps pour ce projet. La vérité
-terrain par mots-clés est une approximation practicable, vérifiable
-(on peut relire les mots-clés choisis et juger s'ils sont raisonnables),
-et surtout reproductible — elle permet de mesurer objectivement une
-amélioration ou une régression du pipeline dans le temps, ce qui est le
-principal usage recherché ici.
+**Two-step diagnosis**:
+1. First suspected: "cybersécurité" is a compound word with no token overlap
+   with "sécurité" — compound prefix decomposition added (`cyber`, `télé`,
+   etc.). Measured but modest improvement (rank 121 → 88).
+2. Deeper cause found next: part of the corpus is written in capitals without
+   accents (`"SECURITE"` instead of `"Sécurité"`). BM25 does exact character
+   matching — without normalisation, these two forms never share a token,
+   whatever the meaning.
 
-**Limite assumée et documentée** : cette méthode avantage mécaniquement
-BM25 (basé sur la présence de mots) par rapport aux embeddings (qui
-capturent des synonymes non listés dans les mots-clés). Les scores
-Precision@K/NDCG obtenus ne mesurent donc pas la qualité absolue du
-pipeline hybride, seulement sa performance sur un sous-ensemble de cas
-où la pertinence est définissable par mots-clés. Alternative non retenue
-faute de temps : construire un petit jeu de requêtes avec de vrais
-synonymes non couverts par les mots-clés de vérité terrain (ce qui
-avantagerait au contraire les embeddings) pour équilibrer le biais.
+**Decision**: normalise accents in the BM25 tokenizer (same NFKD technique as
+`cleaning.py` in block 1), in addition to the compound prefix decomposition.
 
-### Bug trouvé lors d'une revue externe : anomalies calculées sans déduplication par marché
+**Measured result**: the rank of the best relevant result went from 121/931
+to 3/931 — accent normalisation turned out to be the most impactful fix, more
+than compound word decomposition alone.
 
-**Contexte** : une revue externe du projet a signalé que
-`build_feature_matrix` (utilisé par `detect_isolation_forest`,
-`detect_lof`, `compare_methods` et `check_agreement_stability`)
-n'appliquait pas la déduplication par marché, alors que ce principe avait
-déjà été identifié et corrigé au bloc 3 pour le moteur de recherche.
+**Why dig deeper rather than accept the limitation or move straight to a
+weighted fusion**: weighted fusion would have hidden the symptom (by giving
+more weight to the embeddings) without fixing the real cause (BM25 blind to a
+mere accent difference). Fixing the cause benefits every future query
+containing accented words, not just this precise "cybersécurité" case.
 
-**Pourquoi c'est important** : sans déduplication, un marché en
-cotraitance (jusqu'à une dizaine de titulaires, donc autant de lignes
-identiques) est surreprésenté dans l'entraînement des modèles. Ça peut
-fausser les médianes de groupe (division CPV), les voisinages de LOF, et
-faire apparaître plusieurs fois le même marché dans les alertes — ce
-qu'on avait effectivement observé sans le diagnostiquer sur une capture
-du dashboard (`uid` répétés dans le tableau "Top 10 anomalies").
-
-**Pourquoi ça nous avait échappé** : la leçon "dédupliquer par marché
-avant tout traitement" avait été apprise et documentée au bloc 1
-(`group_by_marche`) et réappliquée au bloc 3 (recherche), mais jamais
-reportée au bloc 2 (anomalies) — exactement le type d'erreur que la
-note méthodologique du bloc 3 avait pourtant anticipée ("à vérifier
-systématiquement pour le bloc 4"), sans qu'on l'étende explicitement au
-bloc 2 après coup.
-
-**Décision de correction** : centraliser la déduplication dans
-`build_feature_matrix` (fonction `deduplicate_marches`, dans
-`features.py`) plutôt que dans chaque fonction appelante. Comme toutes
-les fonctions de détection passent par `build_feature_matrix`, la
-correction s'applique automatiquement partout sans avoir à modifier
-`detection.py`, `robustness.py`, ni le dashboard séparément.
-
-**Résultat mesuré après correction** : le taux d'accord moyen entre
-Isolation Forest et LOF passe de 5,4% à 4,5% (écart-type 1,4% → 0,85%)
-sur les mêmes 5 tirages. Changement réel mais modeste — expliqué par le
-fait qu'un tirage aléatoire uniforme sur l'ensemble du dataset a
-statistiquement peu de chances d'inclure plusieurs lignes du même
-marché en cotraitance. L'impact le plus visible de la correction n'est
-donc pas ce taux d'accord global, mais l'élimination des `uid` dupliqués
-dans les listes d'anomalies présentées (vérifié : 10/10 `uid` uniques
-dans le top 10 après correction, contre des répétitions visibles avant).
-
-**Leçon méthodologique (troisième occurrence du même problème)** : c'est
-la troisième fois qu'une règle de nettoyage établie dans un bloc n'est
-pas systématiquement reportée aux blocs suivants. Signal clair qu'une
-fonction de déduplication centralisée, appliquée une seule fois au
-chargement des données plutôt que réappliquée séparément dans chaque
-module consommateur, réduirait ce risque structurellement plutôt que de
-compter sur la vigilance à chaque nouveau bloc.
-
-### Correction NDCG@K et Precision@K suite à une revue externe
-
-**Bug NDCG** : la version initiale calculait l'IDCG (dénominateur de
-normalisation) à partir du nombre de documents pertinents *trouvés* dans
-le top k (`n_pertinents = sum(pertinences)`), pas du nombre total de
-documents pertinents *existant dans le corpus*. Conséquence : un
-classement qui rate une grande partie des documents pertinents pouvait
-quand même obtenir NDCG=1.0, du moment que les quelques documents
-trouvés étaient bien classés — cas observé concrètement (Precision@10 =
-0,7 avec NDCG@10 = 1,0, incohérent).
-
-**Correction** : `ndcg_at_k` prend maintenant `n_pertinents_corpus` en
-paramètre obligatoire (pas de valeur par défaut, pour empêcher un appel
-qui retomberait silencieusement sur l'ancien calcul biaisé). Le
-classement idéal utilisé pour l'IDCG est désormais
-`min(n_pertinents_corpus, k)` documents pertinents en tête, pas le
-nombre trouvé.
-
-**Effet mesuré** : sur `travaux_voirie_difficile` (corpus contenant 4066
-marchés pertinents, mais un seul trouvé dans le top 5), NDCG@5 passe de
-0,431 (ancien calcul) à 0,146 (corrigé) — une différence significative,
-qui reflète correctement une mauvaise couverture de la recherche plutôt
-que de la masquer.
-
-**Bug Precision@K** : la version initiale divisait par le nombre réel de
-résultats retournés (`len(top_k)`) plutôt que par k systématiquement. Un
-moteur qui ne retourne qu'un seul résultat, même parfaitement pertinent,
-obtenait Precision@10 = 1.0 au lieu de 0.1 — masquant le fait qu'il ne
-retourne presque rien.
-
-**Correction** : `precision_at_k` divise maintenant toujours par k
-(définition standard en recherche d'information), les positions non
-remplies comptant comme non pertinentes.
-
-**Pourquoi ces deux bugs allaient dans le même sens** : les deux
-anciennes implémentations partageaient le même défaut de fond — elles
-évaluaient uniquement "parmi ce qui a été retourné/trouvé, est-ce bien
-classé", sans jamais pénaliser ce qui aurait dû être trouvé mais ne l'a
-pas été. Un rappel de la distinction précision/rappel qu'on connaissait
-en théorie, mais qu'on avait mal transposée dans le code la première
-fois.
-
-### Mesurer le temps de réponse par composant plutôt que de bout en bout uniquement
-
-**Décision** : `src/search/benchmark.py` mesure séparément la
-construction de l'index BM25, la recherche BM25, la construction de
-l'index embeddings, la recherche embeddings, et le pipeline complet —
-pas seulement un temps total.
-
-**Pourquoi** : un temps total ne dit pas où optimiser. Si la
-construction de l'index embeddings domine largement (hypothèse
-attendue, confirmée par les difficultés de lenteur déjà rencontrées),
-la vraie solution en production est de précalculer/mettre en cache les
-embeddings du corpus une fois pour toutes — pas d'essayer d'accélérer la
-recherche elle-même, qui n'est pas le goulot d'étranglement.
-
-### Annotation humaine découplée de l'appel au moteur de recherche
-
-**Décision** : `src/search/annotation.py` prend en entrée des résultats
-de recherche déjà calculés (dict de dataframes), pas une fonction qui
-appelle `engine.search()` elle-même. Un script séparé
-(`run_annotation.py`) fait l'appel réel et génère le fichier CSV.
-
-**Pourquoi** : même principe de découplage que pour `evaluation.py`
-(bloc 5) — la logique de génération du CSV et de comparaison
-mots-clés/humain est ainsi testable sans dépendre du modèle
-d'embeddings, seul le script d'appel final nécessite un accès internet.
-
-**Objectif de cette annotation** : la vérité terrain par mots-clés
-utilisée pour Precision@K/NDCG depuis le début du bloc 5 n'a jamais été
-comparée à un vrai jugement humain — ce module permet de vérifier si
-elle est fiable ou si elle génère des faux positifs/négatifs
-significatifs (ex: le cas SSI = Sécurité Incendie vs Système
-d'Information, déjà découvert au bloc 3, est exactement le genre
-d'erreur qu'une vérité terrain par mots-clés seule ne peut pas éviter).
-
-### Transparence sur la méthode d'annotation réellement utilisée
-
-**Décision** : documenter explicitement que l'annotation des 32 lignes
-n'a pas été réalisée par une tierce personne indépendante du projet,
-mais par une lecture ligne par ligne, jugements proposés puis validés.
-
-**Pourquoi le dire clairement plutôt que de présenter ça comme une
-"vraie" annotation humaine indépendante** : la valeur méthodologique
-d'une annotation dépend de qui juge et comment. Prétendre à une
-indépendance qui n'existe pas serait plus trompeur que d'assumer la
-limite. Ceci dit, la méthode reste plus rigoureuse qu'une simple
-confirmation sans lecture : chaque ligne a été jugée individuellement
-avec une justification explicite (voir la conversation du projet), pas
-une approbation en bloc.
-
-**Résultat obtenu malgré cette limite** : 3 thèmes sur 4 à 100% d'accord
-avec la vérité terrain par mots-clés, un seul écart trouvé (faux positif
-logique sur "cantine" désignant un bâtiment plutôt qu'un service, même
-famille que le cas SSI du bloc 3). Ça apporte un premier niveau de
-validation, même partiel, plutôt que de laisser cette question
-complètement ouverte comme au début du bloc 5.
+**Alternative considered at the time, since implemented**: centralise text
+normalisation (accents, case) in a single function shared between
+`cleaning.py` (block 1) and `bm25_search.py` (block 3), to avoid duplicated
+logic. Initially postponed so as not to complicate the project structure at
+that stage; done later (see below, section "Bonus bug found: `procedure` was
+never normalised", update) once a third module (`prediction`) actually needed
+the same normalisation, exactly the trigger anticipated here.
 
 ---
 
-## Itération post-bloc 5 : cache disque des embeddings
+## Block 4 — Dashboard
 
-**Contexte** : le benchmark du bloc 5 a chiffré le vrai goulot
-d'étranglement du projet (~28 secondes par recherche, dominé par le
-recalcul des embeddings à chaque requête). Cette itération s'attaque
-directement à ce point, identifié comme la recommandation n°1 de la
-synthèse finale.
+### A single tabbed page rather than several Streamlit pages
 
-**Décision** : un cache disque (fichier `.npz`, `uid` → vecteur), plutôt
-qu'un index FAISS/Qdrant complet.
+**Decision**: `src/dashboard/app.py` uses `st.tabs()` (quality, anomalies,
+search) on a single page, rather than Streamlit's native multi-page system.
 
-**Pourquoi ce choix, et pas directement FAISS/Qdrant** : un vrai index
-de similarité (FAISS/Qdrant) demande une infrastructure et un calcul
-initial sur l'intégralité du corpus. Précalculer les embeddings des
-1,73M marchés uniques prendrait, en extrapolant linéairement le
-benchmark existant (27,5 s pour 931 candidats), environ **14 heures**
-sur une machine sans GPU — irréaliste dans ce contexte. Le cache disque
-est une solution intermédiaire honnête : il ne résout pas le cas d'un
-tout premier lancement sur un sous-ensemble jamais vu (toujours aussi
-lent la première fois), mais élimine le recalcul pour tout marché déjà
-rencontré lors d'une recherche précédente — pertinent dès que le même
-sous-ensemble de marchés est interrogé plusieurs fois (cas réaliste
-d'un dashboard utilisé en continu sur les mêmes filtres récurrents,
-ex: toujours "Île-de-France").
+**Why**: consistent with the roadmap (block 4 = simple assembly of the previous
+blocks, no new technical research). A single page avoids loading the data
+several times across page files, and is plenty for 3 sections.
 
-**Design retenu** : le cache est cumulatif (grossit à chaque nouvelle
-recherche, ne perd jamais les entrées précédentes) et partiel (seuls les
-`uid` manquants sont réellement encodés à chaque appel). La logique de
-décision ("quels `uid` sont déjà en cache") est séparée du calcul
-d'encodage lui-même, pour rester testable sans modèle ni réseau.
+### Systematic caching of data loading
 
-**Limite assumée, à nouveau** : ce n'est toujours pas une solution de
-production à l'échelle du corpus complet. Un vrai déploiement
-nécessiterait soit un calcul batch unique sur toute la base (plusieurs
-heures, une seule fois, sur une machine dédiée ou avec GPU), soit un
-index FAISS/Qdrant construit progressivement en tâche de fond. Le cache
-disque reste une amélioration réelle et mesurable pour l'usage actuel du
-projet (dashboard avec un nombre de filtres limité et réutilisés), pas
-une solution générale.
+**Decision**: the loading functions (`charger_donnees_qualite`,
+`charger_donnees_recherche`) are decorated with `@st.cache_data`.
+
+**Why**: Streamlit reruns the whole script at every interaction (each click,
+each field change). Without a cache, a simple click would reload the 3M-row
+Parquet file from disk every time — unusable in practice. `@st.cache_data`
+only reloads when the input parameters change.
+
+### Accepted testing limitation for this block
+
+**Decision**: the dashboard is tested with an import smoke test
+(`test_dashboard.py`), not with a test of the actual interface rendering.
+
+**Why**: testing the actual visual rendering of a Streamlit app needs a
+browser and a real execution context, beyond pytest's reasonable scope for
+this project. The smoke test already catches most blocking errors (broken
+import, syntax error, missing dependency) before even launching the app. Full
+testing of the interface (rendering, clicks, search tab with the real
+embedding model) remains a manual check.
 
 ---
 
-## Bloc prédiction : régression supervisée sur `offresRecues`
+## Block 5 — Robustness consolidation
 
-### Choix de la cible : offresRecues plutôt qu'une cible de fraude fabriquée
+### Keyword-based ground truth rather than human annotation
 
-**Décision** : combler le manque de compétences en apprentissage
-supervisé identifié dans la synthèse finale en prédisant `offresRecues`
-(nombre d'offres reçues par un marché), pas une cible de fraude
-artificielle.
+**Decision**: Precision@K and NDCG@K are computed against a ground truth built
+from keywords (a contract is "relevant" if it contains one of the keywords
+associated with the test query), not against a human annotation.
 
-**Pourquoi** : `offresRecues` est une variable réellement observée dans
-les données, pas une étiquette inventée pour l'occasion. Elle a un vrai
-sens métier (mesure de compétitivité d'un marché) et évite l'écueil
-qu'on s'était fixé dès le bloc 2 : ne jamais fabriquer artificiellement
-une vérité terrain de fraude qui n'existe pas.
+**Why**: a human relevance annotation (reading hundreds of contracts and
+judging them one by one) would be the ideal reference, but beyond a reasonable
+time budget for this project. The keyword-based ground truth is a workable
+approximation, checkable (the chosen keywords can be reread and judged
+reasonable or not), and above all reproducible — it measures objectively an
+improvement or a regression of the pipeline over time, which is the main use
+sought here.
 
-### Biais de sélection découvert : le taux de manquant dépend de la procédure
+**Accepted and documented limitation**: this method mechanically favours
+BM25 (based on the presence of words) over the embeddings (which capture
+synonyms not listed in the keywords). The Precision@K/NDCG scores obtained
+therefore do not measure the absolute quality of the hybrid pipeline, only
+its performance on a subset of cases where relevance can be defined by
+keywords. Alternative not adopted for lack of time: build a small set of
+queries with real synonyms not covered by the ground-truth keywords (which
+would favour the embeddings instead) to balance the bias.
 
-**Constat** : `offresRecues` a ~60% de valeurs manquantes globalement,
-mais ce taux varie énormément selon le type de procédure — de 31%
-("Marché passé sans publicité") à quasiment 100% ("Procédure
-concurrentielle avec négociation"). Ce n'est pas un hasard.
+### Bug found in an external review: anomalies computed without deduplication by contract
 
-**Implication assumée, pas contournée** : le modèle entraîné sur les
-~40% de marchés où `offresRecues` est connu ne peut, par construction,
-apprendre que sur les types de procédure où cette donnée est
-généralement renseignée. Il généralisera mal (voire pas du tout) sur les
-procédures où elle est presque toujours absente. Documenté comme limite
-du modèle, pas corrigé artificiellement (imputer une valeur inventée
-pour ces cas serait pire que de reconnaître l'angle mort).
+**Context**: an external review of the project reported that
+`build_feature_matrix` (used by `detect_isolation_forest`, `detect_lof`,
+`compare_methods` and `check_agreement_stability`) did not apply the
+deduplication by contract, although this principle had already been
+identified and fixed in block 3 for the search engine.
 
-### Bug bonus découvert : `procedure` n'a jamais été normalisée
+**Why it matters**: without deduplication, a co-contracted contract (up to
+about ten suppliers, hence as many identical rows) is over-represented in
+model training. This can distort the group medians (CPV division), the LOF
+neighbourhoods, and make the same contract appear several times in the
+alerts — which we had indeed observed without diagnosing it on a dashboard
+screenshot (repeated `uid` in the "Top 10 anomalies" table).
 
-**Constat** : en creusant le biais de sélection ci-dessus, découverte
-que `procedure` contient 16 valeurs distinctes qui se réduisent à 11
-vraies catégories une fois normalisées — variantes d'apostrophe (`'`
-droite, `'` typographique, absente : "Appel d'offres" / "Appel
-d'offres" / "Appel d offres") et d'accents ("Procedure" / "Procédure"),
-jamais traitées jusqu'ici. Contrairement à `nature` (normalisée au bloc
-1), `procedure` n'avait jamais été passée dans une fonction de
-nettoyage.
+**Why we had missed it**: the lesson "deduplicate by contract before any
+processing" had been learnt and documented in block 1 (`group_by_marche`) and
+reapplied in block 3 (search), but never carried over to block 2 (anomalies)
+— exactly the kind of error the methodological note of block 3 had
+anticipated ("to check systematically for block 4"), without our extending it
+explicitly to block 2 afterwards.
 
-**Décision** : créer `src/common/text_normalization.py`, un module de
-normalisation partagé — implémente enfin la recommandation n°2 de la
-synthèse finale (centraliser une logique dupliquée 3 fois : bloc 1,
-bloc 3, et maintenant ce bug sur `procedure`). Dans un premier temps,
-utilisé uniquement pour ce nouveau bloc ; le refactoring des modules
-existants (`cleaning.py`, `bm25_search.py`) avait été repoussé, jugé
-trop risqué de toucher du code déjà testé et validé si tard dans le
-projet, sans bénéfice fonctionnel immédiat.
+**Fix decision**: centralise the deduplication in `build_feature_matrix`
+(function `deduplicate_marches`, in `features.py`) rather than in each calling
+function. Since every detection function goes through `build_feature_matrix`,
+the fix applies everywhere automatically, without having to modify
+`detection.py`, `robustness.py` or the dashboard separately.
 
-**Mise à jour (itération suivante)** : la primitive réellement dupliquée
-(le retrait d'accents NFKD, pas la fonction complète
-`normaliser_texte_categorie` qui inclut en plus l'unification des
-apostrophes, spécifique aux catégories) a été extraite dans
-`retirer_accents()`. `cleaning.py::_normalize_text` et
-`bm25_search.py::_normaliser_accents` délèguent maintenant à cette
-fonction commune, sans aucun changement de comportement (même
-algorithme NFKD, mêmes tests de non-régression, toujours au vert) — ce
-qui restait risqué (changer l'algorithme lui-même) n'a pas été touché,
-seule la duplication de code a été supprimée. Centralisation désormais
-complète pour la partie sans risque ; voir aussi `docs/roadmap.md`.
+**Result measured after the fix**: the mean agreement rate between Isolation
+Forest and LOF goes from 5.4% to 4.5% (standard deviation 1.4% → 0.85%) over
+the same 5 draws. A real but modest change — explained by the fact that a
+uniform random draw over the whole dataset is statistically unlikely to
+include several rows of the same co-contracted contract. The most visible
+impact of the fix is therefore not this global agreement rate, but the removal
+of duplicated `uid` in the anomaly lists shown (checked: 10/10 unique `uid` in
+the top 10 after the fix, against visible repetitions before).
 
-### Exclusion de données invalides plutôt que flag, ici seulement
+**Methodological lesson (third occurrence of the same problem)**: this is the
+third time a cleaning rule established in one block has not been
+systematically carried over to the following blocks. A clear signal that a
+centralised deduplication function, applied once when loading the data rather
+than reapplied separately in each consuming module, would reduce this risk
+structurally rather than relying on vigilance at each new block.
 
-**Décision** : pour ce bloc spécifiquement, les lignes avec
-`offresRecues < 0` ou `montant <= 0` sont **exclues** de l'entraînement,
-pas seulement flaggées (contrairement à la philosophie générale du
-projet établie au bloc 1).
+### NDCG@K and Precision@K fix after an external review
 
-**Pourquoi cette exception assumée** : une valeur invalide dans la
-cible ou une feature d'entraînement ne peut de toute façon pas
-contribuer utilement à l'apprentissage (elle ferait planter la
-transformation log1p, ou fausserait silencieusement le modèle). La
-distinction : flagger a du sens quand on veut *analyser* les données
-telles quelles (bloc 1, bloc 2) ; exclure a du sens quand une valeur est
-structurellement inutilisable pour la tâche précise (entraînement d'un
-modèle nécessitant des valeurs positives pour une transformation log).
+**NDCG bug**: the initial version computed the IDCG (normalisation
+denominator) from the number of relevant documents *found* in the top k
+(`n_pertinents = sum(pertinences)`), not from the total number of relevant
+documents *existing in the corpus*. Consequence: a ranking that misses a large
+share of the relevant documents could still get NDCG=1.0, as long as the few
+documents found were well ranked — a case observed concretely (Precision@10 =
+0.7 with NDCG@10 = 1.0, inconsistent).
 
-### Comparaison de modèles : pourquoi rapporter les métriques en espace log ET en espace réel
+**Fix**: `ndcg_at_k` now takes `n_pertinents_corpus` as a mandatory parameter
+(no default value, to prevent a call that would silently fall back on the old
+biased computation). The ideal ranking used for the IDCG is now
+`min(n_pertinents_corpus, k)` relevant documents at the top, not the number
+found.
 
-**Décision** : chaque modèle est évalué avec R²/RMSE en espace log
-(celui de l'entraînement) et après reconversion (`expm1`) en espace réel
-(nombre d'offres).
+**Measured effect**: on `travaux_voirie_difficile` (corpus containing 4066
+relevant contracts, but only one found in the top 5), NDCG@5 goes from 0.431
+(old computation) to 0.146 (fixed) — a significant difference, which
+correctly reflects poor search coverage rather than hiding it.
 
-**Pourquoi les deux, pas un seul** : découvert en pratique que les deux
-peuvent se contredire. Ridge obtient R²=0,179 en log mais seulement
-R²=0,032 en réel ; Random Forest fait l'inverse (0,381 en log, 0,676 en
-réel — bien meilleur). Diagnostic : l'espace log compresse l'influence
-des valeurs extrêmes (un marché à 2500 offres et un à 10 offres sont
-proches une fois transformés en log), ce qui peut masquer qu'un modèle
-échoue à capturer la "queue" de la distribution (les cas à très
-nombreuses offres). Random Forest, plus flexible, capture mieux ces cas
-extrêmes, d'où son bien meilleur score en espace réel. Rapporter les
-deux évite de se fier à une seule métrique qui raconterait une histoire
-incomplète.
+**Precision@K bug**: the initial version divided by the actual number of
+results returned (`len(top_k)`) rather than by k systematically. An engine
+returning a single result, even a perfectly relevant one, got
+Precision@10 = 1.0 instead of 0.1 — hiding the fact that it returns almost
+nothing.
 
-### Résultats obtenus (référence, dataset complet)
+**Fix**: `precision_at_k` now always divides by k (standard definition in
+information retrieval), unfilled positions counting as not relevant.
 
-656 023 marchés exploitables (après filtrage cible valide + montant
-positif + déduplication marché). Comparaison sur le jeu de test (20%) :
+**Why these two bugs pointed the same way**: both old implementations shared
+the same underlying flaw — they only assessed "among what was
+returned/found, is it well ranked", without ever penalising what should have
+been found but was not. A reminder of the precision/recall distinction we knew
+in theory, but had transposed badly into the code the first time.
 
-| Modèle | R² (log) | R² (réel) | MAE (réel) |
+### Measure response time per component rather than end to end only
+
+**Decision**: `src/search/benchmark.py` measures separately the BM25 index
+construction, the BM25 search, the embedding index construction, the
+embedding search, and the full pipeline — not just a total time.
+
+**Why**: a total time does not say where to optimise. If building the
+embedding index dominates by far (expected hypothesis, confirmed by the
+slowness issues already met), the real production solution is to
+precompute/cache the corpus embeddings once and for all — not to try to speed
+up the search itself, which is not the bottleneck.
+
+### Human annotation decoupled from the search engine call
+
+**Decision**: `src/search/annotation.py` takes already computed search
+results as input (dict of dataframes), not a function that calls
+`engine.search()` itself. A separate script (`run_annotation.py`) makes the
+actual call and generates the CSV file.
+
+**Why**: same decoupling principle as for `evaluation.py` (block 5) — the
+logic generating the CSV and comparing keywords/human is thus testable without
+depending on the embedding model; only the final calling script needs
+internet access.
+
+**Goal of this annotation**: the keyword-based ground truth used for
+Precision@K/NDCG since the start of block 5 had never been compared with a
+real human judgement — this module makes it possible to check whether it is
+reliable or whether it generates significant false positives/negatives (e.g.
+the SSI case = Sécurité Incendie (fire safety) vs Système d'Information
+(information system), already found in block 3, is exactly the kind of error
+a keyword-only ground truth cannot avoid).
+
+### Transparency on the annotation method actually used
+
+**Decision**: document explicitly that the annotation of the 32 rows was not
+carried out by a third party independent of the project, but by a row-by-row
+reading, with judgements proposed then validated.
+
+**Why say it clearly rather than present it as a "real" independent human
+annotation**: the methodological value of an annotation depends on who judges
+and how. Claiming an independence that does not exist would be more
+misleading than accepting the limitation. That said, the method remains more
+rigorous than a mere confirmation without reading: each row was judged
+individually with an explicit justification (see the project conversation),
+not approved as a block.
+
+**Result obtained despite this limitation**: 3 themes out of 4 at 100%
+agreement with the keyword-based ground truth, a single discrepancy found (a
+logical false positive on "cantine" referring to a building rather than a
+service, same family as the SSI case in block 3). This brings a first level of
+validation, even partial, rather than leaving this question completely open as
+at the start of block 5.
+
+---
+
+## Post-block 5 iteration: on-disk embedding cache
+
+**Context**: the block 5 benchmark quantified the real bottleneck of the
+project (~28 seconds per search, dominated by recomputing the embeddings at
+each query). This iteration tackles this point directly, identified as
+recommendation no. 1 of the final summary.
+
+**Decision**: an on-disk cache (`.npz` file, `uid` → vector), rather than a
+full FAISS/Qdrant index.
+
+**Why this choice, and not FAISS/Qdrant straight away**: a real similarity
+index (FAISS/Qdrant) requires infrastructure and an initial computation over
+the whole corpus. Precomputing the embeddings of the 1.73M unique contracts
+would take, extrapolating the existing benchmark linearly (27.5 s for 931
+candidates), about **14 hours** on a machine without a GPU — unrealistic in
+this context. The on-disk cache is an honest intermediate solution: it does
+not solve the case of a very first launch on a never-seen subset (still as
+slow the first time), but removes the recomputation for any contract already
+met during a previous search — relevant as soon as the same subset of
+contracts is queried several times (a realistic case for a dashboard used
+continuously on the same recurring filters, e.g. always "Île-de-France").
+
+**Chosen design**: the cache is cumulative (grows with each new search, never
+loses previous entries) and partial (only the missing `uid` are actually
+encoded at each call). The decision logic ("which `uid` are already cached")
+is separated from the encoding computation itself, to stay testable without a
+model or network.
+
+**Accepted limitation, again**: this is still not a production solution at
+the scale of the full corpus. A real deployment would need either a single
+batch computation over the whole database (several hours, once, on a
+dedicated machine or with a GPU), or a FAISS/Qdrant index built progressively
+as a background task. The on-disk cache remains a real and measurable
+improvement for the current use of the project (dashboard with a limited
+number of reused filters), not a general solution.
+
+---
+
+## Prediction block: supervised regression on `offresRecues`
+
+### Choice of target: offresRecues rather than a fabricated fraud target
+
+**Decision**: fill the gap in supervised learning skills identified in the
+final summary by predicting `offresRecues` (number of bids received by a
+contract), not an artificial fraud target.
+
+**Why**: `offresRecues` is a variable actually observed in the data, not a
+label invented for the occasion. It has a real business meaning (a measure of
+a contract's competitiveness) and avoids the pitfall we had set ourselves
+since block 2: never artificially fabricate a fraud ground truth that does not
+exist.
+
+### Selection bias found: the missing rate depends on the procedure
+
+**Finding**: `offresRecues` has ~60% missing values overall, but this rate
+varies enormously with the procedure type — from 31% ("Marché passé sans
+publicité", contract awarded without publication) to almost 100%
+("Procédure concurrentielle avec négociation", competitive procedure with
+negotiation). This is not chance.
+
+**Implication accepted, not worked around**: the model trained on the ~40% of
+contracts where `offresRecues` is known can, by construction, only learn on
+the procedure types where this data is generally filled. It will generalise
+poorly (or not at all) on the procedures where it is almost always missing.
+Documented as a limitation of the model, not fixed artificially (imputing an
+invented value for these cases would be worse than acknowledging the blind
+spot).
+
+### Bonus bug found: `procedure` was never normalised
+
+**Finding**: while digging into the selection bias above, we found that
+`procedure` contains 16 distinct values that reduce to 11 real categories
+once normalised — apostrophe variants (straight `'`, typographic `'`, missing:
+"Appel d'offres" / "Appel d'offres" / "Appel d offres") and accent variants
+("Procedure" / "Procédure"), never handled until then. Unlike `nature`
+(normalised in block 1), `procedure` had never gone through a cleaning
+function.
+
+**Decision**: create `src/common/text_normalization.py`, a shared
+normalisation module — finally implementing recommendation no. 2 of the final
+summary (centralise logic duplicated 3 times: block 1, block 3, and now this
+bug on `procedure`). At first, used only for this new block; refactoring the
+existing modules (`cleaning.py`, `bm25_search.py`) had been postponed, judged
+too risky to touch already tested and validated code so late in the project,
+with no immediate functional benefit.
+
+**Update (next iteration)**: the primitive actually duplicated (NFKD accent
+removal, not the full `normaliser_texte_categorie` function, which also
+unifies apostrophes, specific to categories) was extracted into
+`retirer_accents()`. `cleaning.py::_normalize_text` and
+`bm25_search.py::_normaliser_accents` now delegate to this common function,
+with no behaviour change (same NFKD algorithm, same non-regression tests,
+still green) — what remained risky (changing the algorithm itself) was not
+touched, only the code duplication was removed. Centralisation is now complete
+for the risk-free part; see also `docs/roadmap.md`.
+
+### Excluding invalid data rather than flagging it, here only
+
+**Decision**: for this block specifically, rows with `offresRecues < 0` or
+`montant <= 0` are **excluded** from training, not just flagged (unlike the
+general philosophy of the project established in block 1).
+
+**Why this accepted exception**: an invalid value in the target or in a
+training feature cannot contribute usefully to learning anyway (it would
+crash the log1p transform, or silently distort the model). The distinction:
+flagging makes sense when we want to *analyse* the data as it is (block 1,
+block 2); excluding makes sense when a value is structurally unusable for the
+precise task (training a model that needs positive values for a log
+transform).
+
+### Model comparison: why report the metrics in log space AND in real space
+
+**Decision**: each model is evaluated with R²/RMSE in log space (the training
+space) and after converting back (`expm1`) to real space (number of bids).
+
+**Why both, not just one**: found in practice that the two can contradict
+each other. Ridge gets R²=0.179 in log but only R²=0.032 in real space; Random
+Forest does the opposite (0.381 in log, 0.676 in real space — much better).
+Diagnosis: log space compresses the influence of extreme values (a contract
+with 2500 bids and one with 10 bids are close once log-transformed), which can
+hide that a model fails to capture the "tail" of the distribution (the cases
+with very many bids). Random Forest, more flexible, captures these extreme
+cases better, hence its much better score in real space. Reporting both avoids
+relying on a single metric that would tell an incomplete story.
+
+### Results obtained (reference, full dataset)
+
+656,023 usable contracts (after filtering on a valid target + positive
+amount + deduplication by contract). Comparison on the test set (20%):
+
+| Model | R² (log) | R² (real) | MAE (real) |
 |---|---|---|---|
-| Baseline (médiane) | -0,054 | -0,031 | 7,71 offres |
-| Ridge | 0,179 | 0,032 | 7,59 offres |
-| Random Forest | 0,381 | **0,676** | **5,45 offres** |
+| Baseline (median) | -0.054 | -0.031 | 7.71 bids |
+| Ridge | 0.179 | 0.032 | 7.59 bids |
+| Random Forest | 0.381 | **0.676** | **5.45 bids** |
 
-Random Forest bat nettement la baseline et Ridge, en particulier en
-espace réel. Features les plus importantes (Random Forest) : le montant
-(log-transformé) domine largement, suivi de la durée, de la division
-CPV (notamment la division 45 - travaux), et du type de procédure.
-
----
-
-## Test différé du bloc 2 : transformation log des montants avant LOF
-
-**Contexte** : suggestion reçue lors de la toute première revue externe
-du projet ("tester une transformation logarithmique des montants avant
-LOF"), notée comme travail futur mais jamais testée jusqu'ici — refermée
-maintenant, après le bloc prédiction, par souci de ne pas laisser de
-promesse non tenue.
-
-**Décision** : `build_feature_matrix` accepte un paramètre
-`transformation_log` (désactivé par défaut, pour ne pas changer le
-comportement déjà documenté dans les résultats précédents). Utilise un
-**log signé** (`sign(x) * log1p(|x|)`), pas un `log1p` classique : le
-dataset contient ~2% de montants négatifs (jusqu'à -7,1M€, voir audit
-qualité du bloc 1), et un `log1p` standard est indéfini pour ces
-valeurs. Le log signé compresse l'échelle des deux côtés du zéro tout en
-gardant le signe d'origine — cohérent avec le choix de ne jamais exclure
-ces montants négatifs de la détection d'anomalies (contrairement au
-bloc prédiction, où ils sont exclus car inutilisables pour
-l'entraînement).
-
-**Résultat mesuré** (5 tirages de 20 000 marchés, mêmes seeds que la
-mesure de référence) :
-
-| | Sans transformation (référence) | Avec transformation log |
-|---|---|---|
-| Taux d'accord moyen | 4,5% | **13,0%** |
-| Écart-type | 0,85% | 2,51% |
-
-**Interprétation** : le taux d'accord entre Isolation Forest et LOF
-**triple** avec la transformation, tout en restant proportionnellement
-stable (écart-type relatif similaire dans les deux cas, ~19%). Ça
-confirme l'hypothèse de la revue externe : sans transformation, LOF
-était probablement dominé par les valeurs extrêmes de montant dans son
-calcul de distances, le faisant diverger fortement d'Isolation Forest.
-Avec la transformation, LOF détecte des anomalies bien mieux alignées
-avec Isolation Forest — signe d'un comportement plus sensé, pas
-seulement d'un chiffre différent.
-
-**Décision finale** : garder `transformation_log=False` par défaut
-(pour ne pas invalider silencieusement les résultats déjà documentés et
-discutés ailleurs dans ce projet), mais **recommander explicitement**
-`transformation_log=True` pour tout usage futur ou toute nouvelle
-analyse — le gain est net et le raisonnement qui le justifie est solide.
+Random Forest clearly beats the baseline and Ridge, especially in real
+space. Most important features (Random Forest): the amount (log-transformed)
+dominates by far, followed by the duration, the CPV division (notably
+division 45 - construction work), and the procedure type.
 
 ---
 
-## Aller plus loin sur la prédiction : validation croisée et hyperparamètres
+## Deferred block 2 test: log transform of amounts before LOF
 
-### Bug trouvé en validation croisée : dureeMois contient des valeurs aberrantes
+**Context**: a suggestion received during the very first external review of
+the project ("test a logarithmic transform of the amounts before LOF"), noted
+as future work but never tested until now — closed now, after the prediction
+block, so as not to leave a promise unkept.
 
-**Contexte** : en ajoutant la validation croisée K-fold pour consolider
-les résultats du bloc prédiction, un pli a produit un R² catastrophique
-(de l'ordre de -10⁷¹) pour Ridge.
+**Decision**: `build_feature_matrix` accepts a `transformation_log` parameter
+(disabled by default, so as not to change the behaviour already documented in
+the previous results). It uses a **signed log** (`sign(x) * log1p(|x|)`), not
+a standard `log1p`: the dataset contains ~2% negative amounts (down to
+EUR -7.1M, see the block 1 quality audit), and a standard `log1p` is undefined
+for these values. The signed log compresses the scale on both sides of zero
+while keeping the original sign — consistent with the choice of never
+excluding these negative amounts from anomaly detection (unlike the
+prediction block, where they are excluded because they are unusable for
+training).
 
-**Diagnostic** : une ligne avec `dureeMois = 21886` (plus de 1800 ans,
-donnée manifestement erronée) a fait exploser numériquement la
-prédiction — un coefficient Ridge raisonnable multiplié par une valeur
-aberrante donne une prédiction log extrême, qui devient quasi infinie
-une fois reconvertie via `expm1`. Vérification sur l'ensemble du
-dataset : 1042 valeurs négatives/nulles et 1864 valeurs supérieures à
-240 mois (jusqu'à 31 410 mois, ~2618 ans) — 0,09% des lignes, une
-proportion infime mais suffisante pour casser un modèle linéaire non
-robuste à ce type d'aberration.
+**Measured result** (5 draws of 20,000 contracts, same seeds as the reference
+measurement):
 
-**Correction** : `filtrer_cible_valide` exclut maintenant aussi les
-lignes avec `dureeMois` hors de la plage (0, 240] mois (20 ans, seuil
-arbitraire mais raisonnable pour un marché public). Troisième variable
-(après `montant` et `offresRecues`) où le dataset s'est révélé contenir
-des valeurs numériquement aberrantes — motif récurrent de ce dataset
-plutôt qu'un cas isolé.
-
-**Leçon méthodologique** : ce bug n'était pas détectable avec un simple
-découpage train/test (la ligne aberrante n'était probablement pas tombée
-dans le jeu de test lors du split initial) — c'est justement la
-validation croisée, en testant plusieurs découpages, qui l'a fait
-apparaître. Argument concret en faveur de la validation croisée au-delà
-du principe théorique : elle attrape des problèmes qu'un seul découpage
-peut manquer par chance.
-
-### Validation croisée : les résultats initiaux ne sont pas un coup de chance
-
-**Résultat** (5-fold, sous-échantillon de 50 000 marchés pour rester
-rapide à exécuter ; résultat initial mesuré sur les 656 023 marchés
-complets) :
-
-| Modèle | R² réel (single-split, référence) | R² réel (5-fold CV) |
+| | Without transform (reference) | With log transform |
 |---|---|---|
-| Ridge | 0,032 | 0,039 ± 0,012 |
-| Random Forest | 0,676 | 0,633 ± 0,194 |
+| Mean agreement rate | 4.5% | **13.0%** |
+| Standard deviation | 0.85% | 2.51% |
 
-Les deux résultats restent cohérents avec la mesure initiale — la
-validation croisée confirme que ce n'était pas un artefact du découpage
-initial. L'écart-type de Random Forest (0,194, soit ~30% de sa moyenne)
-est notable : sa performance varie sensiblement selon les plis, une
-limite honnête à garder en tête plutôt qu'à ignorer.
+**Interpretation**: the agreement rate between Isolation Forest and LOF
+**triples** with the transform, while staying proportionally stable (similar
+relative standard deviation in both cases, ~19%). This confirms the external
+review's hypothesis: without the transform, LOF was probably dominated by the
+extreme amount values in its distance computation, making it diverge strongly
+from Isolation Forest. With the transform, LOF detects anomalies much better
+aligned with Isolation Forest — a sign of more sensible behaviour, not just a
+different figure.
 
-### Recherche d'hyperparamètres : optimiser en espace log peut dégrader le résultat réel
-
-**Ce qui a été fait** : `RandomizedSearchCV` sur Random Forest (15
-combinaisons, validation croisée à 3 plis interne), optimisant d'abord
-le R² en espace log (l'espace d'entraînement).
-
-**Premier résultat, sur un découpage train/test identique pour une
-comparaison équitable** :
-
-| Modèle | R² réel | MAE réel |
-|---|---|---|
-| Random Forest par défaut (100 arbres, profondeur 15) | 0,596 | 5,83 offres |
-| Random Forest "optimisé" (scorer log) | 0,515 | 6,23 offres |
-
-**Le modèle "optimisé" est en réalité moins bon** en espace réel, malgré
-un meilleur score en validation croisée pendant la recherche (0,345 en
-log). Même leçon que celle découverte avec Ridge (bloc prédiction
-initial) : optimiser une métrique en espace log ne garantit pas un gain
-en espace réel.
-
-**Correction tentée** : un scorer personnalisé (`_r2_espace_reel`,
-`SCORER_ESPACE_REEL`) a été ajouté, calculant le R² directement en
-espace réel (après `expm1`) pour que `RandomizedSearchCV` optimise la
-bonne métrique.
-
-**Résultat après correction, honnête** : le modèle sélectionné avec ce
-nouveau scorer (`n_estimators=200, min_samples_leaf=2, max_features=0.5,
-max_depth=12`) obtient R²_réel=**0,517** sur le jeu de test — **toujours
-moins bon** que le Random Forest par défaut (0,596), malgré un score de
-0,566 pendant la recherche elle-même (en validation croisée interne à 3
-plis sur le train). La correction de la métrique de score n'a donc pas
-suffi à battre la configuration par défaut sur ce jeu de test précis.
-
-**Interprétation honnête** : deux explications possibles, non
-tranchées : (1) le budget de recherche (15 combinaisons aléatoires sur
-un sous-échantillon de 50 000) est probablement trop limité pour
-explorer l'espace des hyperparamètres efficacement ; (2) les paramètres
-par défaut choisis initialement (100 arbres, profondeur 15) étaient déjà
-une configuration raisonnablement bonne pour ce problème précis, pas
-si simple à améliorer avec un budget de recherche limité. Ce résultat
-illustre que la recherche d'hyperparamètres n'est pas une solution
-magique — elle peut ne pas apporter de gain, et c'est un résultat
-légitime à rapporter tel quel plutôt qu'à cacher.
-
-**Non fait, pour aller plus loin** : augmenter le budget de recherche
-(plus d'itérations, jeu de données complet plutôt qu'un sous-échantillon
-de 50 000), ou tester une grille plus ciblée autour des valeurs par
-défaut plutôt qu'un espace de recherche aussi large.
+**Final decision**: keep `transformation_log=False` by default (so as not to
+silently invalidate the results already documented and discussed elsewhere in
+this project), but **explicitly recommend** `transformation_log=True` for any
+future use or new analysis — the gain is clear and the reasoning behind it is
+sound.
 
 ---
 
-## Pondération RRF : résultat plus nuancé que l'hypothèse de départ
+## Going further on prediction: cross-validation and hyperparameters
 
-**Hypothèse de départ** : sur "travaux de voirie" (requête difficile),
-BM25 seul avait un score correct par coïncidence lexicale ; la fusion à
-poids égal l'aurait dilué avec un moins bon score embeddings.
-L'hypothèse suggérait de favoriser BM25 pour corriger.
+### Bug found in cross-validation: dureeMois contains aberrant values
 
-**Résultat empirique** (`compare_weighted_rrf.py`, 581 marchés pertinents
-dans le corpus) :
+**Context**: while adding K-fold cross-validation to consolidate the results
+of the prediction block, one fold produced a catastrophic R² (around -10⁷¹)
+for Ridge.
+
+**Diagnosis**: a row with `dureeMois = 21886` (more than 1,800 years, clearly
+wrong data) made the prediction blow up numerically — a reasonable Ridge
+coefficient multiplied by an aberrant value gives an extreme log prediction,
+which becomes almost infinite once converted back through `expm1`. Check on
+the whole dataset: 1042 negative/zero values and 1864 values above 240 months
+(up to 31,410 months, ~2,618 years) — 0.09% of the rows, a tiny proportion
+but enough to break a linear model that is not robust to this kind of
+aberration.
+
+**Fix**: `filtrer_cible_valide` now also excludes rows with `dureeMois`
+outside the (0, 240] month range (20 years, an arbitrary but reasonable
+threshold for a public contract). Third variable (after `montant` and
+`offresRecues`) where the dataset turned out to contain numerically aberrant
+values — a recurring pattern of this dataset rather than an isolated case.
+
+**Methodological lesson**: this bug could not be detected with a simple
+train/test split (the aberrant row had probably not fallen into the test set
+during the initial split) — it is precisely cross-validation, by testing
+several splits, that revealed it. A concrete argument for cross-validation
+beyond the theoretical principle: it catches problems that a single split can
+miss by chance.
+
+### Cross-validation: the initial results are not a fluke
+
+**Result** (5-fold, subsample of 50,000 contracts to stay quick to run;
+initial result measured on the full 656,023 contracts):
+
+| Model | Real R² (single split, reference) | Real R² (5-fold CV) |
+|---|---|---|
+| Ridge | 0.032 | 0.039 ± 0.012 |
+| Random Forest | 0.676 | 0.633 ± 0.194 |
+
+Both results stay consistent with the initial measurement — cross-validation
+confirms it was not an artefact of the initial split. The standard deviation
+of Random Forest (0.194, i.e. ~30% of its mean) is notable: its performance
+varies appreciably across folds, an honest limitation to keep in mind rather
+than ignore.
+
+### Hyperparameter search: optimising in log space can degrade the real result
+
+**What was done**: `RandomizedSearchCV` on Random Forest (15 combinations,
+internal 3-fold cross-validation), first optimising R² in log space (the
+training space).
+
+**First result, on an identical train/test split for a fair comparison**:
+
+| Model | Real R² | Real MAE |
+|---|---|---|
+| Default Random Forest (100 trees, depth 15) | 0.596 | 5.83 bids |
+| "Optimised" Random Forest (log scorer) | 0.515 | 6.23 bids |
+
+**The "optimised" model is actually worse** in real space, despite a better
+cross-validation score during the search (0.345 in log). Same lesson as the
+one found with Ridge (initial prediction block): optimising a metric in log
+space does not guarantee a gain in real space.
+
+**Fix attempted**: a custom scorer (`_r2_espace_reel`, `SCORER_ESPACE_REEL`)
+was added, computing R² directly in real space (after `expm1`) so that
+`RandomizedSearchCV` optimises the right metric.
+
+**Result after the fix, honestly**: the model selected with this new scorer
+(`n_estimators=200, min_samples_leaf=2, max_features=0.5, max_depth=12`) gets
+real R²=**0.517** on the test set — **still worse** than the default Random
+Forest (0.596), despite a score of 0.566 during the search itself (in internal
+3-fold cross-validation on the train set). Fixing the scoring metric was
+therefore not enough to beat the default configuration on this precise test
+set.
+
+**Honest interpretation**: two possible explanations, not settled: (1) the
+search budget (15 random combinations on a subsample of 50,000) is probably
+too limited to explore the hyperparameter space effectively; (2) the default
+parameters chosen initially (100 trees, depth 15) were already a reasonably
+good configuration for this precise problem, not so easy to improve with a
+limited search budget. This result shows that hyperparameter search is not a
+magic solution — it may bring no gain, and that is a legitimate result to
+report as is rather than hide.
+
+**Not done, to go further**: increase the search budget (more iterations,
+full dataset rather than a 50,000 subsample), or test a more targeted grid
+around the default values rather than such a wide search space.
+
+---
+
+## RRF weighting: a more nuanced result than the starting hypothesis
+
+**Starting hypothesis**: on "travaux de voirie" (road works, a hard query),
+BM25 alone had a decent score through lexical coincidence; equal-weight
+fusion would have diluted it with a worse embedding score. The hypothesis
+suggested favouring BM25 to fix it.
+
+**Empirical result** (`compare_weighted_rrf.py`, 581 relevant contracts in
+the corpus):
 
 | Configuration | P@5 | NDCG@5 | P@10 | NDCG@10 |
 |---|---|---|---|---|
-| Poids égal (référence) | 0,2 | 0,214 | 0,2 | 0,217 |
-| BM25 ×3 | 0,2 | 0,214 | **0,5** | **0,42** |
-| Embeddings ×3 | **0,4** | **0,345** | 0,3 | 0,288 |
+| Equal weight (reference) | 0.2 | 0.214 | 0.2 | 0.217 |
+| BM25 ×3 | 0.2 | 0.214 | **0.5** | **0.42** |
+| Embeddings ×3 | **0.4** | **0.345** | 0.3 | 0.288 |
 
-**L'hypothèse n'était que partiellement confirmée** : favoriser BM25
-améliore bien le résultat, mais surtout sur le top 10 (P@10 : 0,2 → 0,5).
-Favoriser au contraire les **embeddings** améliore le top 5 (P@5 : 0,2 →
-0,4) — l'inverse de ce qu'on attendait initialement. Les deux
-pondérations battent le poids égal, mais à des profondeurs de classement
-différentes.
+**The hypothesis was only partly confirmed**: favouring BM25 does improve the
+result, but mostly on the top 10 (P@10: 0.2 → 0.5). Favouring the
+**embeddings** instead improves the top 5 (P@5: 0.2 → 0.4) — the opposite of
+what was initially expected. Both weightings beat equal weight, but at
+different ranking depths.
 
-**Conclusion honnête** : il n'y a pas de poids universellement meilleur
-sur ce cas — le meilleur choix dépend de si on privilégie la précision
-en tête de liste (favoriser embeddings) ou une meilleure couverture sur
-une liste plus longue (favoriser BM25). Pas de solution tranchée à
-adopter comme nouveau défaut ; le paramètre `poids_fusion` reste
-optionnel (`None` par défaut, poids égal) plutôt que de figer un choix
-qui ne serait optimal que pour un cas précis testé sur un seul thème.
+**Honest conclusion**: there is no universally better weight in this case —
+the best choice depends on whether precision at the top of the list is
+favoured (favour embeddings) or better coverage over a longer list (favour
+BM25). No clear-cut solution to adopt as the new default; the `poids_fusion`
+parameter stays optional (`None` by default, equal weight) rather than
+freezing a choice that would only be optimal for one precise case tested on a
+single theme.
 
-**Non fait, pour aller plus loin** : tester la pondération sur les 3
-autres thèmes (pas seulement "travaux de voirie") pour voir si un poids
-donné généralise, ou si l'effet est spécifique à ce cas précis.
+**Not done, to go further**: test the weighting on the 3 other themes (not
+just "travaux de voirie") to see whether a given weight generalises, or
+whether the effect is specific to this precise case.
 
 ---
 
-## Tests fonctionnels du dashboard (Playwright)
+## Dashboard functional tests (Playwright)
 
-**Décision** : ajouter `tests/test_dashboard_functional.py`, qui lance
-réellement le serveur Streamlit et un navigateur headless (Playwright),
-au-delà du simple test d'import déjà existant (`test_dashboard.py`).
+**Decision**: add `tests/test_dashboard_functional.py`, which actually starts
+the Streamlit server and a headless browser (Playwright), beyond the existing
+import test (`test_dashboard.py`).
 
-**Pourquoi c'était une vraie limite avant** : le test d'import attrape
-les erreurs de syntaxe ou d'import cassé, mais pas les régressions
-visuelles/fonctionnelles. Seule une vérification manuelle comblait ce
-trou jusqu'ici.
+**Why it was a real limitation before**: the import test catches syntax
+errors or broken imports, but not visual/functional regressions. Only a
+manual check filled this gap until then.
 
-**Protections de conception** :
-- `pytest.mark.skipif` si `data/raw/decp.parquet` est absent (toujours
-  le cas en CI, fichier volontairement non versionné) — skip propre et
-  rapide plutôt qu'échec systématique en CI.
-- `pytest.importorskip` + `try/except` si Playwright/Chromium n'est pas
-  installé — même logique de skip propre.
+**Design safeguards**:
+- `pytest.mark.skipif` if `data/raw/decp.parquet` is missing (always the case
+  in CI, file deliberately not versioned) — a clean and fast skip rather than
+  a systematic failure in CI.
+- `pytest.importorskip` + `try/except` if Playwright/Chromium is not
+  installed — same clean-skip logic.
 
-**Investigation complète sur 2 des 5 tests (widgets des onglets
-anomalies/recherche), 9 tentatives indépendantes, chacune avec un
-raisonnement technique distinct** :
+**Full investigation on 2 of the 5 tests (widgets of the anomalies/search
+tabs), 9 independent attempts, each with distinct technical reasoning**:
 
-1. **Portabilité Windows** : `["streamlit", "run", ...]` échouait sur
-   Windows → corrigé via `sys.executable -m streamlit`.
-2. **Sélecteurs de clic** : `get_by_text` remplacé par `get_by_role("tab", ...)`
-   (structure React Aria de Streamlit), avec repli.
-3. **Délais progressifs** : de 10s à 120s selon les étapes — les imports
-   `sentence-transformers`/`torch` au niveau module peuvent être lents.
-4. **Vérifier les éléments plutôt que le texte** : `[data-testid=...]`
-   plutôt que du texte, au cas où le texte ne soit pas dans le DOM
-   cherchable (tableaux virtualisés sur canvas, confirmé pour l'onglet
-   qualité).
-5. **Attendre la disparition du squelette** (`stSkeleton`, trouvé en
-   inspectant le HTML brut) plutôt que l'apparition du widget final.
-6. **Clic souris brut au niveau OS** (`page.mouse.click` aux coordonnées)
-   plutôt que `locator.click()`, pour simuler une vraie interaction
-   matérielle.
-7. **Isolation totale serveur+page par test** (port TCP dynamique,
-   fixtures `function`-scoped) — éliminait toute possibilité de
-   contamination d'état entre tests.
-8. **Attente de fin d'exécution du script complet** avant de cliquer sur
-   un autre onglet — découverte que Streamlit exécute tout son script
-   Python dans l'ordre en une seule passe (titre → audit qualité →
-   onglets suivants), et qu'un clic trop précoce bascule sur un panneau
-   dont le contenu n'a simplement pas encore été généré. Cette piste a
-   corrigé le symptôme "panneau totalement vide" (plus de caption du
-   tout) en "caption visible mais widget en squelette" — un vrai
-   progrès partiel, mais pas une résolution complète.
-9. **Changement de version de Streamlit** (1.60.0 → 1.32.0, testé
-   explicitement pour écarter l'hypothèse d'une refonte trop récente de
-   l'interface — identifiants React Aria observés dans le HTML,
-   suggérant un changement d'architecture frontend récent) : **aucun
-   effet**, symptôme identique bit pour bit sur les deux versions.
-   Élimine définitivement l'hypothèse "bug de version".
+1. **Windows portability**: `["streamlit", "run", ...]` failed on Windows →
+   fixed with `sys.executable -m streamlit`.
+2. **Click selectors**: `get_by_text` replaced with `get_by_role("tab", ...)`
+   (Streamlit's React Aria structure), with a fallback.
+3. **Progressive timeouts**: from 10 s to 120 s depending on the step — the
+   module-level `sentence-transformers`/`torch` imports can be slow.
+4. **Check elements rather than text**: `[data-testid=...]` rather than text,
+   in case the text is not in the searchable DOM (canvas-virtualised tables,
+   confirmed for the quality tab).
+5. **Wait for the skeleton to disappear** (`stSkeleton`, found by inspecting
+   the raw HTML) rather than for the final widget to appear.
+6. **Raw OS-level mouse click** (`page.mouse.click` at coordinates) rather
+   than `locator.click()`, to simulate a real hardware interaction.
+7. **Full server+page isolation per test** (dynamic TCP port,
+   `function`-scoped fixtures) — removed any possibility of state
+   contamination between tests.
+8. **Wait for the full script run to finish** before clicking another tab —
+   finding that Streamlit runs its whole Python script in order in a single
+   pass (title → quality audit → next tabs), and that a click that comes too
+   early switches to a panel whose content has simply not been generated yet.
+   This lead turned the "completely empty panel" symptom (no caption at all)
+   into "caption visible but widget as a skeleton" — real partial progress,
+   but not a complete resolution.
+9. **Streamlit version change** (1.60.0 → 1.32.0, tested explicitly to rule
+   out the hypothesis of a too-recent redesign of the interface — React Aria
+   identifiers seen in the HTML, suggesting a recent frontend architecture
+   change): **no effect**, symptom identical bit for bit on both versions.
+   Rules out the "version bug" hypothesis for good.
 
-**Résultat final** : 3 tests sur 5 passent de façon fiable (titre,
-présence des 3 onglets, tableau qualité). Les 2 tests sur les widgets
-des onglets anomalies/recherche échouent de façon parfaitement
-reproductible et documentée, marqués `@pytest.mark.xfail` plutôt que
-supprimés ou laissés en échec silencieux.
+**Final result**: 3 of the 5 tests pass reliably (title, presence of the 3
+tabs, quality table). The 2 tests on the widgets of the anomalies/search tabs
+fail in a perfectly reproducible and documented way, marked
+`@pytest.mark.xfail` rather than deleted or left failing silently.
 
-**Théorie retenue pour expliquer le symptôme** (non vérifiée
-empiriquement plus loin, faute de temps) : les widgets interactifs
-Streamlit dépendent probablement d'API de détection de visibilité
-(dans l'esprit d'`IntersectionObserver`) pour décider quand
-s'hydrater réellement — un mécanisme déjà confirmé pour le tableau
-qualité (rendu sur canvas virtualisé). En mode headless, ces API se
-comportent différemment d'un navigateur avec un vrai affichage.
-L'onglet actif dès le chargement initial (qualité) s'hydrate avant que
-cette différence n'entre en jeu ; les onglets activés après coup par un
-clic automatisé n'y échappent pas. Piste testable identifiée mais non
-explorée : lancer le navigateur en mode `headless=False` pour confirmer
-cette théorie précisément.
+**Theory adopted to explain the symptom** (not verified empirically further,
+for lack of time): Streamlit's interactive widgets probably rely on
+visibility detection APIs (in the spirit of `IntersectionObserver`) to decide
+when to actually hydrate — a mechanism already confirmed for the quality
+table (rendered on a virtualised canvas). In headless mode, these APIs behave
+differently from a browser with a real display. The tab active from the
+initial load (quality) hydrates before this difference comes into play; the
+tabs activated afterwards by an automated click do not escape it. Testable
+lead identified but not explored: launch the browser in `headless=False` mode
+to confirm this theory precisely.
 
-**Pourquoi s'arrêter à 9 tentatives plutôt que continuer** : chacune
-reposait sur un raisonnement technique différent et légitime, et
-plusieurs ont fait progresser le diagnostic (la piste n°8 a changé la
-nature du symptôme, la n°9 a définitivement écarté une cause plausible).
-Le rendement marginal de nouvelles tentatives devenait cependant très
-faible, et ce point était explicitement le moins prioritaire des 5
-recommandations de la synthèse finale. Le dashboard fonctionne
-correctement en usage réel (confirmé à de multiples reprises par
-captures d'écran manuelles tout au long du projet) — la limite documentée
-concerne l'automatisation des tests, pas le produit lui-même.
+**Why stop at 9 attempts rather than continue**: each relied on different and
+legitimate technical reasoning, and several moved the diagnosis forward (lead
+no. 8 changed the nature of the symptom, no. 9 ruled out a plausible cause for
+good). The marginal return of new attempts was becoming very low, however,
+and this point was explicitly the lowest priority of the 5 recommendations of
+the final summary. The dashboard works correctly in real use (confirmed many
+times with manual screenshots throughout the project) — the documented
+limitation concerns test automation, not the product itself.
 
-## Pratiques transverses
+## Cross-cutting practices
 
-### Un commit = un changement logique
+### One commit = one logical change
 
-**Décision** : séparer les commits par nature (code / tests / documentation),
-plutôt que tout regrouper en un seul commit fourre-tout.
+**Decision**: split commits by nature (code / tests / documentation), rather
+than grouping everything into a single catch-all commit.
 
-**Pourquoi** : permet de retrouver rapidement, via `git log`, quand et
-pourquoi un changement précis a été fait — utile pour soi-même en cours de
-projet, et pour quiconque relit l'historique plus tard.
+**Why**: makes it possible to find quickly, through `git log`, when and why a
+precise change was made — useful for oneself during the project, and for
+anyone rereading the history later.

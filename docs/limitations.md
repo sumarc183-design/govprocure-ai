@@ -1,1227 +1,1134 @@
-# Limites et robustesse du système
+# System limitations and robustness
 
-Ce document est mis à jour au fil du projet, bloc par bloc, plutôt qu'écrit en une seule fois à la fin.
+This document is updated as the project progresses, block by block, rather than written in one go at the end. The data and the search queries are in French, like the source; French terms quoted below are data values or queries.
 
-## Principe général
+## General principle
 
-- Une anomalie détectée n'est jamais présentée comme une fraude : uniquement comme un dossier à prioriser pour examen humain.
-- Le système documente explicitement les cas où il doit s'abstenir de conclure (confiance insuffisante, données manquantes critiques, hors périmètre du modèle).
+- A detected anomaly is never presented as fraud: only as a case to prioritise for human review.
+- The system explicitly documents the cases where it must refrain from concluding (insufficient confidence, critical missing data, outside the model's scope).
 
-## Bloc 1 — Qualité des données
+## Block 1 — Data quality
 
-**Méthodologie** : score par colonne = 1 - taux de valeurs manquantes,
-pénalisé de 0.05 par type de problème structurel détecté (dates hors plage,
-montants incohérents, catégories mal normalisées, versioning incohérent).
-Score volontairement simple à ce stade ; à pondérer selon l'importance
-métier de chaque variable si besoin (ex: `montant` est plus critique que
-`titulaire_nom` pour la suite du projet).
+**Methodology**: score per column = 1 - missing value rate, penalised by 0.05
+per type of structural problem detected (out-of-range dates, inconsistent
+amounts, poorly normalised categories, inconsistent versioning). A
+deliberately simple score at this stage; to be weighted by the business
+importance of each variable if needed (e.g. `montant` is more critical than
+`titulaire_nom` for the rest of the project).
 
-**Limites connues du score actuel** :
-- Ne détecte pas les incohérences croisées entre colonnes (ex: `dureeMois`
-  incompatible avec les dates de notification/fin).
-- Le seuil de montant "suspect" (1 Md€) est arbitraire — pertinent pour un
-  premier filtrage, mais certains grands marchés d'État peuvent légitimement
-  dépasser ce seuil (à valider avant de les traiter comme anomalies).
-- Le score ne distingue pas une valeur manquante "structurelle" (champ non
-  applicable) d'une vraie donnée absente (ex: `offresRecues` peut être
-  légitimement non renseigné selon le type de procédure).
+**Known limitations of the current score**:
+- Does not detect cross-column inconsistencies (e.g. `dureeMois` incompatible
+  with the notification/end dates).
+- The "suspicious" amount threshold (EUR 1bn) is arbitrary — relevant for a
+  first filter, but some large state contracts can legitimately exceed it (to
+  be validated before treating them as anomalies).
+- The score does not distinguish a "structural" missing value (field not
+  applicable) from genuinely absent data (e.g. `offresRecues` can
+  legitimately be empty depending on the procedure type).
 
-**Résultats** : voir le tableau détaillé dans
-[data_sources.md](data_sources.md#notes-daudit).
+**Results**: see the detailed table in
+[data_sources.md](data_sources.md#audit-notes).
 
-**Prochaine étape** : fonction de nettoyage (normalisation des catégories,
-règles de traitement des montants aberrants) avant utilisation par les
-blocs anomalies et recherche.
+**Next step**: cleaning function (category normalisation, rules for handling
+aberrant amounts) before use by the anomaly and search blocks.
 
-## Bloc 2 — Détection d'anomalies
+## Block 2 — Anomaly detection
 
-**Méthodes comparées** : Isolation Forest et Local Outlier Factor (LOF),
-sur un échantillon de 20 000 marchés (dataset complet : ~3,09M marchés
-avec montant et codeCPV renseignés).
+**Methods compared**: Isolation Forest and Local Outlier Factor (LOF), on a
+sample of 20,000 contracts (full dataset: ~3.09M contracts with amount and
+codeCPV filled).
 
-**Features utilisées** : montant, durée (mois), et l'écart par rapport à
-la médiane des marchés comparables (même division CPV — 2 premiers
-chiffres du code CPV, ~174 groupes bien peuplés). Voir
-`src/anomaly/features.py`.
+**Features used**: amount, duration (months), and the deviation from the
+median of comparable contracts (same CPV division — first 2 digits of the CPV
+code, ~174 well-populated groups). See `src/anomaly/features.py`.
 
-> ⚠️ **État historique avant correction** — ce chiffre (5,3%) a été
-> mesuré avant la correction de déduplication par marché (bloc 5). Le
-> résultat final corrigé est **4,5%** — voir la section "Stabilité /
-> reproductibilité du taux d'accord" plus bas pour le détail complet
-> avant/après. Conservé ici tel quel pour l'historique du raisonnement.
+> ⚠️ **Historical state before the fix** — this figure (5.3%) was measured
+> before the deduplication-by-contract fix (block 5). The final fixed result
+> is **4.5%** — see the section "Stability / reproducibility of the agreement
+> rate" below for the full before/after detail. Kept here as is for the
+> history of the reasoning.
 
-**Résultat clé — accord entre les deux méthodes** : seulement **5,3%**
-de recouvrement entre les anomalies détectées par Isolation Forest et
-celles détectées par LOF (contamination fixée à 5% pour les deux).
+**Key result — agreement between the two methods**: only **5.3%** overlap
+between the anomalies detected by Isolation Forest and those detected by LOF
+(contamination set to 5% for both).
 
-Ce faible taux d'accord n'est **pas une erreur** : il illustre une
-différence de nature entre les deux approches, observée concrètement sur
-les données :
-- **Isolation Forest** identifie les valeurs les plus extrêmes dans
-  l'absolu (ex: un marché à 12,3 Md€, ratio ×60 000 par rapport à la
-  médiane de sa catégorie).
-- **LOF** identifie des anomalies contextuelles/locales : un petit
-  groupe dense de montants élevés (18-35 M€, ratio ×90-170) qui, sans
-  être les valeurs les plus extrêmes du dataset, sont atypiques par
-  rapport à leur voisinage immédiat.
+This low agreement rate is **not an error**: it illustrates a difference in
+nature between the two approaches, observed concretely on the data:
+- **Isolation Forest** identifies the most extreme values in absolute terms
+  (e.g. a EUR 12.3bn contract, ratio ×60,000 compared with the median of its
+  category).
+- **LOF** identifies contextual/local anomalies: a small dense group of high
+  amounts (EUR 18-35M, ratio ×90-170) which, without being the most extreme
+  values of the dataset, are atypical compared with their immediate
+  neighbourhood.
 
-**Implication méthodologique, nuancée** : les deux méthodes ne sont pas
-redondantes (elles capturent des notions différentes de l'anomalie),
-mais ce constat statistique ne prouve pas à lui seul qu'elles sont
-réellement *complémentaires* au sens utile du terme — un faible taux
-d'accord peut aussi signifier que l'une des deux (ou les deux) détecte
-du bruit plutôt que des anomalies pertinentes. Combiner les deux dans un
-système de priorisation reste une piste raisonnable, mais nécessiterait
-une validation métier (des cas confirmés, ou au moins un avis humain sur
-un échantillon des désaccords) avant de conclure que la combinaison
-apporte réellement de la valeur.
+**Methodological implication, nuanced**: the two methods are not redundant
+(they capture different notions of anomaly), but this statistical finding
+alone does not prove that they are genuinely *complementary* in the useful
+sense — a low agreement rate can also mean that one of the two (or both)
+detects noise rather than relevant anomalies. Combining both in a
+prioritisation system remains a reasonable lead, but would need business
+validation (confirmed cases, or at least a human opinion on a sample of the
+disagreements) before concluding that the combination really adds value.
 
-**Limite technique connue** : LOF émet un avertissement scikit-learn sur
-la présence de valeurs dupliquées, qui peuvent fausser le calcul de
-distance aux voisins. Cause identifiée : un même marché en cotraitance
-génère plusieurs lignes très proches (même montant, même durée) — géré
-au niveau des features mais peut nécessiter un traitement dédié
-(dédoublonnage avant LOF, ou augmentation de `n_neighbors`) avant la
-version finale.
+**Known technical limitation**: LOF emits a scikit-learn warning about
+duplicated values, which can distort the distance-to-neighbours computation.
+Identified cause: the same co-contracted contract generates several very
+close rows (same amount, same duration) — handled at feature level but may
+need dedicated treatment (deduplication before LOF, or a larger
+`n_neighbors`) before the final version.
 
-**Bug corrigé pendant le développement** : la fonction
-`build_feature_matrix` calculait l'imputation des valeurs manquantes
-mais ne la réinjectait pas dans le dataframe retourné (les NaN
-persistaient silencieusement). Corrigé et couvert par un test de
-non-régression (`test_build_feature_matrix_imputes_missing_values`).
+**Bug fixed during development**: the `build_feature_matrix` function
+computed the imputation of missing values but did not put it back into the
+returned dataframe (the NaN silently persisted). Fixed and covered by a
+non-regression test (`test_build_feature_matrix_imputes_missing_values`).
 
-**À faire avant la version finale** :
-- Décider d'une stratégie de combinaison des deux méthodes (union,
-  score composite, ou présentation séparée à l'utilisateur final).
+**To do before the final version**:
+- Decide on a strategy for combining the two methods (union, composite score,
+  or separate presentation to the end user).
 
-### Passage à l'échelle (tests sur dataset complet, 3,09M marchés)
+### Scaling (tests on the full dataset, 3.09M contracts)
 
-| Méthode | Taille testée | Temps | Résultat |
+| Method | Size tested | Time | Result |
 |---|---|---|---|
-| Isolation Forest | 3 089 375 (dataset complet) | 41,2 s | ✅ Fonctionne, scale bien |
-| LOF | 20 000 | 0,3 s | ✅ |
-| LOF | 100 000 | 1,8 s | ✅ |
-| LOF | 500 000 | 23,9 s | ✅ |
-| LOF | 1 000 000 | 58,2 s | ✅ |
-| LOF | 2 000 000 | 189,8 s (~3 min 10) | ✅ |
-| LOF | 3 089 375 (dataset complet) | — | ❌ **Process tué (OOM)** |
+| Isolation Forest | 3,089,375 (full dataset) | 41.2 s | ✅ Works, scales well |
+| LOF | 20,000 | 0.3 s | ✅ |
+| LOF | 100,000 | 1.8 s | ✅ |
+| LOF | 500,000 | 23.9 s | ✅ |
+| LOF | 1,000,000 | 58.2 s | ✅ |
+| LOF | 2,000,000 | 189.8 s (~3 min 10) | ✅ |
+| LOF | 3,089,375 (full dataset) | — | ❌ **Process killed (OOM)** |
 
-**Conclusion** : Isolation Forest passe à l'échelle sans problème sur le
-dataset complet. **LOF ne passe pas à l'échelle** au-delà d'un seuil situé
-entre 2M et 3,09M lignes (testé sur une machine à 3,9 Go de RAM
-disponible — le seuil réel dépend de la RAM disponible, à revérifier sur
-la machine de déploiement finale).
+**Conclusion**: Isolation Forest scales without problems on the full dataset.
+**LOF does not scale** beyond a threshold between 2M and 3.09M rows (tested on
+a machine with 3.9 GB of available RAM — the real threshold depends on the
+available RAM, to be rechecked on the final deployment machine).
 
-**Décision** : pour un usage en production sur le dataset complet, LOF
-doit être appliqué sur un échantillon représentatif (ex: 1-2M lignes max
-selon la RAM disponible), jamais sur l'intégralité brute. Isolation Forest
-peut lui tourner sur tout le dataset sans souci.
+**Decision**: for production use on the full dataset, LOF must be applied to a
+representative sample (e.g. 1-2M rows max depending on the available RAM),
+never to the raw whole. Isolation Forest, for its part, can run on the whole
+dataset without any problem.
 
-**Ceci est un exemple concret de "cas où le modèle doit refuser de
-conclure"** (prévu dans le périmètre du bloc 5) : plutôt que de laisser
-LOF planter silencieusement sur un trop gros volume, le pipeline final
-devra détecter la taille du dataset en amont et basculer automatiquement
-sur un échantillon si nécessaire, avec un message explicite plutôt qu'un
-crash.
+**This is a concrete example of a "case where the model must refuse to
+conclude"** (planned in the block 5 scope): rather than letting LOF crash
+silently on too large a volume, the final pipeline will have to detect the
+dataset size upstream and switch automatically to a sample if needed, with an
+explicit message rather than a crash.
 
-### Stabilité / reproductibilité du taux d'accord
+### Stability / reproducibility of the agreement rate
 
-**Mesure initiale (avant correction de la déduplication par marché,
-voir docs/decisions.md)** : taux d'accord de 5,3% entre Isolation Forest
-et LOF, revérifié sur 5 échantillons indépendants de 20 000 marchés
-chacun (seeds différentes) via
-`src/anomaly/robustness.py::check_agreement_stability`.
+**Initial measurement (before the deduplication-by-contract fix, see
+docs/decisions.md)**: agreement rate of 5.3% between Isolation Forest and
+LOF, rechecked on 5 independent samples of 20,000 contracts each (different
+seeds) through `src/anomaly/robustness.py::check_agreement_stability`.
 
-| Seed | n anomalies IF | n anomalies LOF | n accord | taux accord |
+| Seed | n IF anomalies | n LOF anomalies | n agreement | agreement rate |
 |---|---|---|---|---|
-| 1 | 1000 | 1000 | 121 | 0,064 |
-| 2 | 1000 | 1000 | 77 | 0,040 |
-| 3 | 1000 | 1000 | 134 | 0,072 |
-| 42 | 986 | 1000 | 100 | 0,053 |
-| 100 | 999 | 1000 | 82 | 0,043 |
+| 1 | 1000 | 1000 | 121 | 0.064 |
+| 2 | 1000 | 1000 | 77 | 0.040 |
+| 3 | 1000 | 1000 | 134 | 0.072 |
+| 42 | 986 | 1000 | 100 | 0.053 |
+| 100 | 999 | 1000 | 82 | 0.043 |
 
-Moyenne : 5,4% — écart-type : 1,4%.
+Mean: 5.4% — standard deviation: 1.4%.
 
-**Mesure après correction** (déduplication par marché appliquée dans
-`build_feature_matrix`, bug trouvé lors d'une revue externe — voir
-docs/decisions.md) :
+**Measurement after the fix** (deduplication by contract applied in
+`build_feature_matrix`, a bug found in an external review — see
+docs/decisions.md):
 
-| Seed | n anomalies IF | n anomalies LOF | n accord | taux accord |
+| Seed | n IF anomalies | n LOF anomalies | n agreement | agreement rate |
 |---|---|---|---|---|
-| 1 | 969 | 969 | 97 | 0,053 |
-| 2 | 969 | 969 | 79 | 0,042 |
-| 3 | 967 | 967 | 96 | 0,052 |
-| 42 | 969 | 969 | 60 | 0,032 |
-| 100 | 968 | 968 | 86 | 0,046 |
+| 1 | 969 | 969 | 97 | 0.053 |
+| 2 | 969 | 969 | 79 | 0.042 |
+| 3 | 967 | 967 | 96 | 0.052 |
+| 42 | 969 | 969 | 60 | 0.032 |
+| 100 | 968 | 968 | 86 | 0.046 |
 
-**Moyenne : 4,5% — écart-type : 0,85%**
+**Mean: 4.5% — standard deviation: 0.85%**
 
-**Conclusion** : le faible taux d'accord reste **stable et
-reproductible** après correction (écart-type resserré, pas élargi) —
-toujours pas un artefact du tirage. La correction elle-même a un effet
-mesuré modeste sur cette métrique précise (5,4% → 4,5%), parce qu'un
-tirage aléatoire uniforme sur 3M lignes a statistiquement peu de chances
-de piocher plusieurs lignes du même marché en cotraitance. L'effet le
-plus visible de la correction n'est pas ce taux global mais l'absence
-de `uid` dupliqués dans les listes d'anomalies présentées à
-l'utilisateur (vérifié : 10/10 `uid` uniques dans le top 10 après
-correction, contre des répétitions visibles dans le dashboard avant —
-voir capture d'écran discutée lors de la revue externe).
+**Conclusion**: the low agreement rate stays **stable and reproducible**
+after the fix (standard deviation tightened, not widened) — still not an
+artefact of the draw. The fix itself has a modest measured effect on this
+precise metric (5.4% → 4.5%), because a uniform random draw over 3M rows is
+statistically unlikely to pick several rows of the same co-contracted
+contract. The most visible effect of the fix is not this global rate but the
+absence of duplicated `uid` in the anomaly lists shown to the user (checked:
+10/10 unique `uid` in the top 10 after the fix, against visible repetitions
+in the dashboard before — see the screenshot discussed during the external
+review).
 
-## Bloc 3 — Recherche hybride
+## Block 3 — Hybrid search
 
-**Architecture** : filtres stricts (région, montant) → réduction du
-dataset → BM25 + embeddings sur le sous-ensemble filtré → fusion par
-Reciprocal Rank Fusion (RRF). Voir `docs/decisions.md` pour le
-raisonnement détaillé.
+**Architecture**: strict filters (region, amount) → dataset reduction → BM25
++ embeddings on the filtered subset → fusion with Reciprocal Rank Fusion
+(RRF). See `docs/decisions.md` for the detailed reasoning.
 
-**Dépendance réseau à connaître** : le module
-`src/search/embeddings_search.py` télécharge un modèle depuis
-huggingface.co au premier lancement (~470 Mo, une seule fois, mis en
-cache ensuite). Nécessite un accès internet complet la première fois.
-Validé en conditions réelles :
-- l'extraction de filtres (`filters.py`) — 5 tests, aucune dépendance externe ;
-- BM25 (`bm25_search.py`) — 4 tests, sur données synthétiques et un
-  échantillon réel de `objet` (fonctionne, exemple : requête "cybersécurité
-  systèmes information" retrouve en premier un marché intitulé "Analyse
-  et remédiation des événements de sécurité des systèmes d'information") ;
-- la fusion RRF (`fusion.py`) — 4 tests, logique pure sans dépendance
-  externe ;
-- `apply_strict_filters` (`engine.py`) — 2 tests sur la logique de
-  filtrage seule.
+**Network dependency to be aware of**: the
+`src/search/embeddings_search.py` module downloads a model from
+huggingface.co at first launch (~470 MB, only once, cached afterwards). Needs
+full internet access the first time. Validated in real conditions:
+- filter extraction (`filters.py`) — 5 tests, no external dependency;
+- BM25 (`bm25_search.py`) — 4 tests, on synthetic data and a real sample of
+  `objet` (works, example: the query "cybersécurité systèmes information"
+  first finds a contract titled "Analyse et remédiation des événements de
+  sécurité des systèmes d'information");
+- the RRF fusion (`fusion.py`) — 4 tests, pure logic with no external
+  dependency;
+- `apply_strict_filters` (`engine.py`) — 2 tests on the filtering logic alone.
 
-> ⚠️ **État historique** — les points ci-dessous étaient présentés comme
-> "reste à valider" avant l'exécution complète du pipeline. **Tout a
-> depuis été fait** : le modèle a été téléchargé et testé, le pipeline
-> complet a été exécuté de bout en bout sur données réelles, et le temps
-> de calcul a été mesuré précisément. Voir "Confirmation finale" et
-> "Temps de réponse" plus bas pour les résultats définitifs.
+> ⚠️ **Historical state** — the points below were presented as "still to
+> validate" before the full pipeline run. **Everything has since been done**:
+> the model was downloaded and tested, the full pipeline was run end to end on
+> real data, and the computation time was measured precisely. See "Final
+> confirmation" and "Response time" below for the final results.
 
-~~**Reste à valider**~~ (nécessitait un accès internet complet pour le
-téléchargement initial du modèle) :
-- le téléchargement effectif du modèle `paraphrase-multilingual-MiniLM-L12-v2` ;
-- le pipeline complet `engine.search()` de bout en bout sur un vrai
-  échantillon, en particulier la pertinence des résultats sur des
-  requêtes avec synonymes (ex: "cybersécurité" vs "sécurité des systèmes
-  d'information") ;
-- le temps de calcul de l'encodage des embeddings sur un sous-ensemble
-  filtré de taille réaliste.
+~~**Still to validate**~~ (needed full internet access for the initial model
+download):
+- the actual download of the `paraphrase-multilingual-MiniLM-L12-v2` model;
+- the full `engine.search()` pipeline end to end on a real sample, in
+  particular the relevance of the results on queries with synonyms (e.g.
+  "cybersécurité" vs "sécurité des systèmes d'information");
+- the computation time of the embedding encoding on a filtered subset of
+  realistic size.
 
-**Point d'architecture à surveiller pour la suite** : l'encodage des
-embeddings recalcule les vecteurs à chaque requête sur le sous-ensemble
-filtré. Acceptable tant que les filtres stricts réduisent significativement
-le dataset (quelques milliers de lignes), mais si une requête ne filtre
-presque rien (ex: pas de région ni montant précisés), l'encodage pourrait
-devenir coûteux sur un sous-ensemble encore proche des 3M lignes — à
-mesurer une fois le modèle testable, et éventuellement pré-calculer/mettre
-en cache les embeddings de tout le corpus plutôt que de les recalculer
-à la volée (via FAISS/Qdrant, prévu dans la stack technique initiale).
+**Architecture point to watch going forward**: the embedding encoding
+recomputes the vectors at each query on the filtered subset. Acceptable as
+long as the strict filters reduce the dataset significantly (a few thousand
+rows), but if a query filters almost nothing (e.g. no region or amount
+given), the encoding could become expensive on a subset still close to the
+3M rows — to be measured once the model can be tested, and possibly
+precompute/cache the embeddings of the whole corpus rather than recompute
+them on the fly (with FAISS/Qdrant, planned in the initial tech stack).
 
-### Premier test en conditions réelles
+### First test in real conditions
 
-**Bug trouvé et corrigé** : la requête *"marchés de cybersécurité en
-Île-de-France de montant élevé"* donnait un texte libre pollué par des
-mots de liaison orphelins (`'marchés de cybersécurité en de'` au lieu de
-`'marchés de cybersécurité'`), car les mots ("en", "de") entourant la
-région et le montant extraits n'étaient pas nettoyés après extraction.
-Corrigé dans `filters.py` (`_nettoyer_mots_orphelins`), avec test de
-non-régression associé.
+**Bug found and fixed**: the query *"marchés de cybersécurité en
+Île-de-France de montant élevé"* gave a free text polluted by orphan linking
+words (`'marchés de cybersécurité en de'` instead of
+`'marchés de cybersécurité'`), because the words ("en", "de") surrounding the
+extracted region and amount were not cleaned after extraction. Fixed in
+`filters.py` (`_nettoyer_mots_orphelins`), with an associated non-regression
+test.
 
-**Limite réelle observée, pas un bug** : sur un échantillon de 5 000
-marchés, filtré sur Île-de-France + 90e percentile de montant, seuls
-54 marchés passaient le filtre strict. Vérification manuelle : sur les
-5 000 marchés de l'échantillon, seulement 10 contenaient un terme lié à
-la cybersécurité — et la plupart étaient des **faux positifs dus à un
-homonyme** : le sigle `SSI` désigne le plus souvent, dans ce corpus,
-un **Système de Sécurité Incendie** (bâtiment), pas un Système
-d'Information. Résultat : le sous-ensemble filtré (54 marchés) ne
-contenait probablement aucun vrai marché de cybersécurité, donc BM25
-et les embeddings ne pouvaient renvoyer que "le moins hors-sujet" d'un
-lot déjà non pertinent — pas un défaut du moteur de recherche, mais une
-conséquence directe d'un échantillon de test trop petit.
+**Real limitation observed, not a bug**: on a sample of 5,000 contracts,
+filtered on Île-de-France + 90th percentile of amount, only 54 contracts
+passed the strict filter. Manual check: of the 5,000 contracts in the sample,
+only 10 contained a cybersecurity-related term — and most were **false
+positives due to a homonym**: in this corpus, the acronym `SSI` most often
+means a **Système de Sécurité Incendie** (fire safety system, buildings), not
+a Système d'Information (information system). Result: the filtered subset (54
+contracts) probably contained no real cybersecurity contract, so BM25 and the
+embeddings could only return "the least off-topic" of an already irrelevant
+batch — not a flaw of the search engine, but a direct consequence of too
+small a test sample.
 
-**Implications** :
-- Refaire le test sur un échantillon plus grand (ou le dataset complet)
-  pour vérifier la pertinence des résultats quand de vrais candidats
-  existent réellement dans le sous-ensemble filtré.
-- L'ambiguïté d'acronymes comme `SSI` est une vraie limite du texte
-  libre en langage administratif français : ni BM25 ni les embeddings
-  ne désambiguïsent un sigle sans contexte suffisant. À garder en tête
-  pour l'interprétation des résultats, pas nécessairement à "corriger"
-  (il n'y a pas de règle générale fiable pour distinguer les deux sens
-  sans context supplémentaire).
+**Implications**:
+- Rerun the test on a larger sample (or the full dataset) to check the
+  relevance of the results when real candidates actually exist in the
+  filtered subset.
+- The ambiguity of acronyms such as `SSI` is a real limitation of free text in
+  French administrative language: neither BM25 nor the embeddings
+  disambiguate an acronym without enough context. To keep in mind when
+  interpreting the results, not necessarily to "fix" (there is no reliable
+  general rule to distinguish the two meanings without extra context).
 
-### Deuxième test réel, sur 100 000 lignes : résultat pertinent trouvé, et un second bug
+### Second real test, on 100,000 rows: relevant result found, and a second bug
 
-**Bon résultat** : avec un échantillon plus grand (100 000 lignes,
-1 086 marchés après filtre strict), le moteur trouve un vrai résultat
-pertinent : *"SÉCURITÉ DES SYSTÈMES D'INFORMATION"* (150 M€) apparaît
-en position 9 sur la requête cybersécurité + Île-de-France + montant
-élevé. Ça valide que le pipeline fonctionne quand assez de candidats
-pertinents existent dans le sous-ensemble filtré.
+**Good result**: with a larger sample (100,000 rows, 1,086 contracts after the
+strict filter), the engine finds a really relevant result: *"SÉCURITÉ DES
+SYSTÈMES D'INFORMATION"* (EUR 150M) appears in position 9 for the
+cybersecurity + Île-de-France + high amount query. This validates that the
+pipeline works when enough relevant candidates exist in the filtered subset.
 
-**Bug trouvé** : plusieurs marchés apparaissaient dupliqués à l'identique
-dans les résultats (un même marché jusqu'à 9 fois). Cause : cotraitance /
-accord-cadre multi-attributaire — un même marché (`uid`) peut avoir
-jusqu'à une dizaine de titulaires, donc autant de lignes dans les
-données brutes (exactement le phénomène documenté dans le bloc 1). Le
-moteur de recherche n'appliquait pas la déduplication par marché avant
-de classer/afficher les résultats, contrairement à l'audit qualité qui
-la gérait déjà (`group_by_marche`).
+**Bug found**: several contracts appeared duplicated identically in the
+results (the same contract up to 9 times). Cause: co-contracting /
+multi-supplier framework agreement — the same contract (`uid`) can have up to
+about ten suppliers, hence as many rows in the raw data (exactly the
+phenomenon documented in block 1). The search engine did not apply the
+deduplication by contract before ranking/showing the results, unlike the
+quality audit, which already handled it (`group_by_marche`).
 
-**Corrigé** : `apply_strict_filters` (dans `engine.py`) déduplique
-maintenant par `uid` après application des filtres région/montant, avant
-de construire les index BM25/embeddings. Testé avec un cas de cotraitance
-synthétique (3 titulaires, même `uid`) : un seul résultat retourné, pas
-trois.
+**Fixed**: `apply_strict_filters` (in `engine.py`) now deduplicates by `uid`
+after applying the region/amount filters, before building the BM25/embedding
+indexes. Tested with a synthetic co-contracting case (3 suppliers, same
+`uid`): a single result returned, not three.
 
-**Leçon methodologique** : une décision prise dans un bloc (bloc 1 :
-dédupliquer par marché) doit être appliquée de façon cohérente dans
-tous les blocs suivants qui manipulent les mêmes données brutes — sinon
-le même problème réapparaît ailleurs sous une autre forme. À vérifier
-aussi dans le bloc 4 (dashboard) le moment venu.
+**Methodological lesson**: a decision taken in one block (block 1:
+deduplicate by contract) must be applied consistently in every later block
+that handles the same raw data — otherwise the same problem reappears
+elsewhere in another form. To check in block 4 (dashboard) too when the time
+comes.
 
-### Troisième observation : limite de BM25 sur les mots composés/synonymes
+### Third observation: BM25 limitation on compound words/synonyms
 
-Après correction de la déduplication, le marché *"SÉCURITÉ DES SYSTÈMES
-D'INFORMATION"* (150 M€, très pertinent pour la requête cybersécurité) a
-disparu du top 10, alors qu'il y était avant. Diagnostic (BM25 isolé,
-sans les embeddings) :
+After the deduplication fix, the contract *"SÉCURITÉ DES SYSTÈMES
+D'INFORMATION"* (EUR 150M, very relevant for the cybersecurity query)
+disappeared from the top 10, although it was there before. Diagnosis (BM25
+alone, without the embeddings):
 
-- Le mot "cybersécurité" de la requête ne matche **littéralement aucun**
-  marché du corpus — ils disent tous "sécurité des systèmes
-  d'information", jamais "cybersécurité". Pour BM25 (correspondance
-  exacte de tokens), `cybersécurité` ≠ `sécurité` : score **0,00** pour
-  tous les marchés SSI pertinents (vérifié : rang BM25 seul de 121 à 717
-  sur 931 candidats).
-- Le mot "marchés" de la requête, en revanche, matche presque tous les
-  documents (très fréquent dans ce corpus administratif, faible pouvoir
-  discriminant), ce qui fait remonter en tête des documents répétant
-  souvent "marché(s)" sans rapport avec la cybersécurité.
-- Conséquence sur la fusion RRF : même si les embeddings classent
-  probablement bien les marchés SSI (similarité sémantique réelle avec
-  "cybersécurité"), un très mauvais rang côté BM25 peut suffire à faire
-  sortir un résultat pertinent du top 10 final.
+- The word "cybersécurité" in the query matches **literally no** contract in
+  the corpus — they all say "sécurité des systèmes d'information", never
+  "cybersécurité". For BM25 (exact token matching), `cybersécurité` ≠
+  `sécurité`: score **0.00** for all the relevant SSI contracts (checked:
+  BM25-only rank from 121 to 717 out of 931 candidates).
+- The word "marchés" (contracts) in the query, on the other hand, matches
+  almost every document (very frequent in this administrative corpus, low
+  discriminating power), which brings to the top documents that often repeat
+  "marché(s)" with no connection to cybersecurity.
+- Consequence on the RRF fusion: even if the embeddings probably rank the SSI
+  contracts well (real semantic similarity with "cybersécurité"), a very bad
+  rank on the BM25 side can be enough to push a relevant result out of the
+  final top 10.
 
-**Ce n'est pas un bug, c'est une illustration concrète du problème que
-l'architecture hybride est censée résoudre** — et une limite réelle de
-RRF : un signal très faible sur une méthode n'est pas toujours compensé
-par un signal fort sur l'autre, contrairement à ce qu'on pourrait
-attendre naïvement d'une "moyenne" entre deux avis.
+**This is not a bug, it is a concrete illustration of the problem the hybrid
+architecture is meant to solve** — and a real limitation of RRF: a very weak
+signal from one method is not always offset by a strong signal from the
+other, contrary to what one might naively expect from an "average" of two
+opinions.
 
-**Pistes d'amélioration identifiées, non implémentées à ce stade**
-(à explorer si le temps du bloc 5 le permet, ou à assumer comme limite
-documentée) :
-- Décomposer les mots composés ("cyber" + "sécurité") ou étendre la
-  requête avec des synonymes avant BM25 — ajouterait de la complexité et
-  nécessiterait un dictionnaire de synonymes métier, non trivial à
-  maintenir.
-- Pondérer différemment les deux méthodes dans la fusion plutôt qu'un
-  RRF à poids égal (ce qui reviendrait à abandonner en partie l'argument
-  initial contre les poids arbitraires — compromis à assumer explicitement
-  si choisi).
-- Augmenter le nombre de candidats retenus par méthode avant fusion
-  (actuellement 200) pour laisser plus de marge à un bon score embeddings
-  de compenser un mauvais rang BM25.
+**Improvement leads identified, not implemented at this stage** (to explore
+if block 5 time allows, or to accept as a documented limitation):
+- Split compound words ("cyber" + "sécurité") or expand the query with
+  synonyms before BM25 — would add complexity and require a business synonym
+  dictionary, not trivial to maintain.
+- Weight the two methods differently in the fusion rather than an
+  equal-weight RRF (which would amount to partly giving up the initial
+  argument against arbitrary weights — a trade-off to accept explicitly if
+  chosen).
+- Increase the number of candidates kept per method before fusion (currently
+  200) to leave more room for a good embedding score to offset a bad BM25
+  rank.
 
-### Quatrième observation et correction majeure : accents et mots composés
+### Fourth observation and major fix: accents and compound words
 
-Investigation plus poussée du problème précédent (BM25 rang 121-717 pour
-les marchés SSI pertinents). Deux causes identifiées et corrigées dans
-`bm25_search.py` :
+Deeper investigation of the previous problem (BM25 rank 121-717 for the
+relevant SSI contracts). Two causes identified and fixed in
+`bm25_search.py`:
 
-**Cause principale (la plus impactante)** : une partie du corpus est
-écrite en majuscules sans accents (ex: `"SECURITE DES SYSTEMES D
-INFORMATION"`, `"AMO SECURITE DES SYSTEMES D INFORMATION"`). Sans
-normalisation, `"sécurité"` (requête, avec accent) et `"securite"`
-(donnée brute, sans accent) sont deux tokens différents pour BM25 —
-score de correspondance nul même sur un mot identique. **C'est le même
-principe que la normalisation de `nature` découverte dans le bloc 1**
-(casse/accents incohérents), mais dans un nouveau module : la leçon
-n'avait pas été réappliquée ici avant ce test.
+**Main cause (the most impactful)**: part of the corpus is written in
+capitals without accents (e.g. `"SECURITE DES SYSTEMES D
+INFORMATION"`, `"AMO SECURITE DES SYSTEMES D INFORMATION"`). Without
+normalisation, `"sécurité"` (query, with an accent) and `"securite"` (raw
+data, without an accent) are two different tokens for BM25 — a zero match
+score even on an identical word. **It is the same principle as the `nature`
+normalisation found in block 1** (inconsistent case/accents), but in a new
+module: the lesson had not been reapplied here before this test.
 
-**Cause secondaire** : "cybersécurité" ne partage aucun token avec
-"sécurité" (mots composés — voir observation précédente). Une petite
-liste de préfixes composés courants (`cyber`, `télé`, `multi`, etc.)
-est maintenant décomposée en préfixe + radical.
+**Secondary cause**: "cybersécurité" shares no token with "sécurité"
+(compound words — see the previous observation). A short list of common
+compound prefixes (`cyber`, `télé`, `multi`, etc.) is now split into prefix +
+stem.
 
-**Correction** : `_tokenize` normalise désormais les accents (fonction
-`_normaliser_accents`, même technique NFKD que `cleaning.py`) avant
-tokenisation, en plus de la décomposition de mots composés déjà en place.
+**Fix**: `_tokenize` now normalises accents (function `_normaliser_accents`,
+same NFKD technique as `cleaning.py`) before tokenisation, in addition to the
+compound word splitting already in place.
 
-**Résultat mesuré** : le meilleur rang BM25 du marché *"SÉCURITÉ DES
-SYSTÈMES D'INFORMATION"* passe de **121/931 à 3/931** — largement dans
-un top 10 utilisable. Plusieurs autres marchés SSI pertinents apparaissent
-également aux rangs 2, 4 et 6 après correction, alors qu'aucun n'était
-visible dans le top 10 avant.
+**Measured result**: the best BM25 rank of the contract *"SÉCURITÉ DES
+SYSTÈMES D'INFORMATION"* goes from **121/931 to 3/931** — well within a
+usable top 10. Several other relevant SSI contracts also appear at ranks 2, 4
+and 6 after the fix, whereas none was visible in the top 10 before.
 
-**Tests ajoutés** : `test_tokenize_ignores_accents` et
-`test_tokenize_decomposes_compound_prefix`, non-régression sur les deux
-mécanismes. Un test existant (`test_tokenize_removes_stopwords`) a dû
-être adapté : il vérifiait un token accentué (`"sécurité"`), qui n'est
-plus produit tel quel après la normalisation (devient `"securite"`) —
-changement de comportement volontaire, pas une régression.
+**Tests added**: `test_tokenize_ignores_accents` and
+`test_tokenize_decomposes_compound_prefix`, non-regression on both
+mechanisms. An existing test (`test_tokenize_removes_stopwords`) had to be
+adapted: it checked an accented token (`"sécurité"`), which is no longer
+produced as is after normalisation (it becomes `"securite"`) — an intentional
+behaviour change, not a regression.
 
-**Leçon méthodologique (renforce celle du bloc précédent)** : deux
-leçons du bloc 1 (normalisation casse/accents, déduplication par marché)
-ont dû être réappliquées indépendamment dans le bloc 3, dans deux
-modules différents. Signal clair qu'il faudrait à terme centraliser ces
-normalisations de texte dans une fonction commune partagée entre
-`cleaning.py` et `bm25_search.py`, plutôt que de dupliquer la logique.
+**Methodological lesson (reinforces the previous block's)**: two lessons from
+block 1 (case/accent normalisation, deduplication by contract) had to be
+reapplied independently in block 3, in two different modules. A clear signal
+that these text normalisations should eventually be centralised in a common
+function shared between `cleaning.py` and `bm25_search.py`, rather than
+duplicating the logic.
 
-> **Fait par la suite** : voir plus bas ("Bug bonus corrigé en marge",
-> bloc prédiction) pour la création du module partagé, puis sa mise à
-> jour finale : `cleaning.py` et `bm25_search.py` délèguent maintenant
-> tous les deux à la même primitive `retirer_accents()`, sans
-> changement de comportement.
+> **Done afterwards**: see below ("Bonus bug fixed on the side", prediction
+> block) for the creation of the shared module, then its final update:
+> `cleaning.py` and `bm25_search.py` both now delegate to the same
+> `retirer_accents()` primitive, with no behaviour change.
 
-### Confirmation finale : pipeline complet (BM25 + embeddings + RRF)
+### Final confirmation: full pipeline (BM25 + embeddings + RRF)
 
-Après correction, le pipeline complet (`engine.search()`, avec le vrai
-modèle d'embeddings, testé en conditions réelles) donne pour la
-requête *"marchés de cybersécurité en Île-de-France de montant élevé"* :
-**8 résultats pertinents sur 10** (contre 0/10 avant la correction),
-incluant *"SÉCURITÉ DES SYSTÈMES D'INFORMATION"* en position 3.
+After the fix, the full pipeline (`engine.search()`, with the real embedding
+model, tested in real conditions) gives for the query *"marchés de
+cybersécurité en Île-de-France de montant élevé"*: **8 relevant results out of
+10** (against 0/10 before the fix), including *"SÉCURITÉ DES SYSTÈMES
+D'INFORMATION"* in position 3.
 
-**Limite résiduelle assumée** : 2 résultats sur 10 restent hors-sujet
-(un marché de sécurité physique de carrière, un marché pétrolier) —
-probablement portés par le mot générique "marchés", très peu
-discriminant. Non corrigé plus avant : le rapport coût/bénéfice d'une
-liste de "quasi-stopwords" métier (retirer "marché(s)", "accord-cadre",
-"prestation(s)" de la requête libre) n'a pas été jugé prioritaire face
-au gain déjà obtenu, mais reste une piste documentée pour une itération
-future si la précision doit encore être améliorée.
+**Accepted residual limitation**: 2 results out of 10 remain off-topic (a
+physical security contract for a quarry, an oil contract) — probably carried
+by the generic word "marchés", which discriminates very little. Not fixed
+further: the cost/benefit ratio of a list of business "quasi-stop words"
+(removing "marché(s)", "accord-cadre", "prestation(s)" from the free query)
+was not judged a priority given the gain already obtained, but remains a
+documented lead for a future iteration if precision still needs improving.
 
-## Bloc 4 — Dashboard
+## Block 4 — Dashboard
 
-**Ce qui est fait** : interface Streamlit à 3 onglets (qualité,
-anomalies, recherche), assemblant les blocs précédents sans nouvelle
-logique métier. Export CSV des résultats de recherche implémenté.
+**What is done**: three-tab Streamlit interface (quality, anomalies, search),
+assembling the previous blocks with no new business logic. CSV export of the
+search results implemented.
 
-**Ce qui n'est pas fait** : export PDF, initialement prévu dans le
-périmètre du bloc 4. Non implémenté à ce stade — le CSV couvre déjà le
-besoin d'export exploitable, le PDF ajouterait une dépendance
-supplémentaire (génération de rapport formaté) pour un gain jugé
-secondaire vu le temps restant. À ajouter si le temps du bloc 5 le
-permet, sinon documenté comme périmètre réduit assumé.
+**What is not done**: PDF export, initially planned in the block 4 scope. Not
+implemented at this stage — the CSV already covers the need for a usable
+export, PDF would add an extra dependency (formatted report generation) for a
+gain judged secondary given the remaining time. To add if block 5 time
+allows, otherwise documented as an accepted reduced scope.
 
-**Couverture de test automatisée** : le serveur Streamlit démarre sans
-erreur (`streamlit run`, réponse HTTP 200), le module s'importe sans
-erreur (`test_dashboard.py`), et la logique sous-jacente (audit qualité,
-détection d'anomalies) est déjà testée et validée dans les blocs 1 et 2.
+**Automated test coverage**: the Streamlit server starts without error
+(`streamlit run`, HTTP 200 response), the module imports without error
+(`test_dashboard.py`), and the underlying logic (quality audit, anomaly
+detection) is already tested and validated in blocks 1 and 2.
 
-> ⚠️ **État historique corrigé** — cette section indiquait initialement
-> "reste à valider" pour le rendu visuel. **C'est fait** : les 3 onglets
-> ont été vérifiés manuellement après toutes les corrections du bloc 5
-> (déduplication anomalies, NDCG/Precision), via export CSV de chaque
-> onglet et captures d'écran (voir README). Résultats confirmés : 10/10
-> `uid` uniques dans le top anomalies (déduplication effective), 20/20
-> résultats uniques dans la recherche, tableau qualité inchangé. Aucune
-> régression détectée.
+> ⚠️ **Historical state, corrected** — this section initially said "still to
+> validate" for the visual rendering. **It is done**: the 3 tabs were checked
+> manually after all the block 5 fixes (anomaly deduplication,
+> NDCG/Precision), through a CSV export of each tab and screenshots (see the
+> README). Confirmed results: 10/10 unique `uid` in the top anomalies
+> (deduplication effective), 20/20 unique results in the search, quality
+> table unchanged. No regression detected.
 
-**Limite persistante, non corrigée** : le test automatisé du dashboard
-reste un simple test d'import (`test_dashboard.py`), pas un test
-fonctionnel réel de rendu ou d'interaction. La vérification faite
-au-dessus est manuelle, pas reproductible automatiquement en CI — à
-améliorer si le projet évolue (ex: tests Selenium/Playwright sur
-l'interface Streamlit).
+**Persistent limitation, not fixed**: the automated dashboard test remains a
+simple import test (`test_dashboard.py`), not a real functional test of
+rendering or interaction. The check made above is manual, not automatically
+reproducible in CI — to improve if the project evolves (e.g.
+Selenium/Playwright tests on the Streamlit interface).
 
-## Bloc 5 — Consolidation robustesse
+## Block 5 — Robustness consolidation
 
-### Métriques de recherche : Precision@K et NDCG@K
+### Search metrics: Precision@K and NDCG@K
 
-**Méthodologie et limite assumée** : en l'absence d'annotation humaine,
-la vérité terrain est construite par mots-clés (`src/search/evaluation.py`)
-— un marché est jugé "pertinent" pour une requête de test s'il contient
-l'un des mots-clés associés dans son `objet`. Limite reconnue : cette
-approche avantage mécaniquement BM25 (basé sur les mots-clés) par
-rapport aux embeddings (qui pourraient capter des synonymes non couverts
-par la liste de mots-clés) — les chiffres ci-dessous doivent être lus en
-gardant ce biais méthodologique en tête, pas comme une vérité absolue.
+**Methodology and accepted limitation**: without human annotation, the ground
+truth is built from keywords (`src/search/evaluation.py`) — a contract is
+judged "relevant" for a test query if its `objet` contains one of the
+associated keywords. Acknowledged limitation: this approach mechanically
+favours BM25 (keyword-based) over the embeddings (which could capture
+synonyms not covered by the keyword list) — the figures below must be read
+with this methodological bias in mind, not as an absolute truth.
 
-**4 requêtes de test**, construites à partir des thèmes explorés
-manuellement au bloc 3 et de vérifications de présence réelle dans le
-corpus (67 à 8 046 marchés pertinents trouvés selon le thème, sur un
-échantillon de 200 000 lignes) : cybersécurité, travaux de voirie,
-restauration scolaire, espaces verts.
+**4 test queries**, built from the themes explored manually in block 3 and
+from checks of actual presence in the corpus (67 to 8,046 relevant contracts
+found depending on the theme, on a sample of 200,000 rows): cybersecurity
+(cybersécurité), road works (travaux de voirie), school catering
+(restauration scolaire), green spaces (espaces verts).
 
-**Résultats BM25 seul** (sur un échantillon de 50 000 marchés) :
+**BM25-only results** (on a sample of 50,000 contracts):
 
-| Requête | P@5 | P@10 | NDCG@5 | NDCG@10 |
+| Query | P@5 | P@10 | NDCG@5 | NDCG@10 |
 |---|---|---|---|---|
 | cybersécurité | 1.0 | 0.7 | 1.0 | 1.0 |
 | travaux de voirie | 1.0 | 1.0 | 1.0 | 1.0 |
 | restauration scolaire | 1.0 | 1.0 | 1.0 | 1.0 |
 | espaces verts | 1.0 | 1.0 | 1.0 | 1.0 |
 
-Ces scores élevés confirment concrètement l'impact de la correction du
-bloc 3 (normalisation d'accents + décomposition de mots composés) : avant
-cette correction, la requête cybersécurité obtenait un score BM25 nul
-sur les marchés pertinents (voir plus haut, "Quatrième observation").
+These high scores concretely confirm the impact of the block 3 fix (accent
+normalisation + compound word splitting): before this fix, the cybersecurity
+query got a zero BM25 score on the relevant contracts (see above, "Fourth
+observation").
 
-**Retour critique reçu et biais méthodologique reconnu** : ces scores
-"trop parfaits" ont légitimement soulevé une objection — la vérité
-terrain avait potentiellement été construite après avoir observé les
-sorties BM25 lors de l'exploration manuelle du bloc 3 (fuite
-méthodologique), sans mesure du nombre total de documents pertinents
-(pas de Recall@K), et sans tester de requêtes reformulées sans
-recouvrement lexical avec les mots-clés de vérité terrain. Les trois
-corrections suivantes ont été apportées suite à cette remarque :
+**Critical feedback received and methodological bias acknowledged**: these
+"too perfect" scores rightly raised an objection — the ground truth had
+potentially been built after observing the BM25 outputs during the manual
+exploration of block 3 (methodological leakage), without measuring the total
+number of relevant documents (no Recall@K), and without testing rephrased
+queries with no lexical overlap with the ground-truth keywords. The following
+three fixes were made after this remark:
 
-1. **Recall@K ajouté**, avec le nombre de marchés pertinents connu dans
-   le corpus (`n_pertinents_corpus`).
-2. **`REQUETES_TEST_DIFFICILES`** : les 4 mêmes thèmes reformulés sans
-   aucun mot significatif en commun avec les mots-clés de vérité terrain
-   (ex: "protection des systèmes informatiques" au lieu de
-   "cybersécurité"), pour tester spécifiquement l'apport des embeddings
-   sans recoupement lexical possible avec BM25.
-3. **Fuite reconnue explicitement** dans le code (`evaluation.py`) pour
-   le thème cybersécurité : ses mots-clés de vérité terrain ont été
-   choisis après avoir observé les résultats de recherche au bloc 3, pas
-   choisis a priori.
+1. **Recall@K added**, with the known number of relevant contracts in the
+   corpus (`n_pertinents_corpus`).
+2. **`REQUETES_TEST_DIFFICILES`**: the same 4 themes rephrased with no
+   significant word in common with the ground-truth keywords (e.g.
+   "protection des systèmes informatiques" instead of "cybersécurité"), to
+   test specifically what the embeddings add with no possible lexical overlap
+   with BM25.
+3. **Leakage acknowledged explicitly** in the code (`evaluation.py`) for the
+   cybersecurity theme: its ground-truth keywords were chosen after observing
+   the search results in block 3, not chosen a priori.
 
-**Résultats BM25 sur les requêtes difficiles** (même échantillon de
-100 000) — **métriques corrigées** suite à la revue externe (voir
-docs/decisions.md pour le détail des deux bugs corrigés : IDCG mal
-calculé pour NDCG, division par le mauvais dénominateur pour Precision) :
+**BM25 results on the hard queries** (same sample of 100,000) — **metrics
+fixed** after the external review (see docs/decisions.md for the detail of
+the two fixed bugs: IDCG miscomputed for NDCG, division by the wrong
+denominator for Precision):
 
-| Requête difficile | n_pertinents_corpus | P@5 | R@5 | NDCG@5 |
+| Hard query | n_pertinents_corpus | P@5 | R@5 | NDCG@5 |
 |---|---|---|---|---|
 | cybersécurité ("protection des systèmes informatiques") | 38 | 0.0 | 0.0 | 0.0 |
 | travaux de voirie ("entretien des routes communales") | 4066 | 0.2 | 0.0 | 0.146 |
 | restauration scolaire ("repas pour les élèves") | 614 | 1.0 | 0.008 | 1.0 |
 | espaces verts ("maintenance des parcs municipaux") | 1434 | 0.0 | 0.0 | 0.0 |
 
-**Effet concret de la correction NDCG** : pour "travaux de voirie", le
-NDCG@5 passe de **0,431 (ancien calcul, biaisé)** à **0,146 (corrigé)**.
-L'ancien calcul ignorait qu'il existe 4066 marchés pertinents dans le
-corpus et jugeait uniquement si le seul résultat trouvé était bien
-classé — le nouveau calcul pénalise correctement le fait de n'en avoir
-trouvé qu'un seul sur un potentiel de 5 positions pertinentes au top 5.
+**Concrete effect of the NDCG fix**: for "travaux de voirie", NDCG@5 goes
+from **0.431 (old, biased computation)** to **0.146 (fixed)**. The old
+computation ignored that 4066 relevant contracts exist in the corpus and only
+judged whether the single result found was well ranked — the new computation
+correctly penalises having found only one out of a potential 5 relevant
+positions in the top 5.
 
-BM25 s'effondre totalement sur 2 des 4 thèmes reformulés (score nul) —
-attendu, puisque aucun mot de la requête ne matche littéralement les
-marchés pertinents. Le thème restauration scolaire reste artificiellement
-élevé : la reformulation choisie ("repas pour les élèves") contient
-encore littéralement le mot-clé de vérité terrain "repas" — fuite
-résiduelle reconnue, pas corrigée (aurait nécessité une reformulation
-encore plus éloignée, ex: remplacer "repas" par un terme n'apparaissant
-dans aucun mot-clé, à améliorer dans une itération future).
+BM25 collapses completely on 2 of the 4 rephrased themes (zero score) —
+expected, since no word of the query literally matches the relevant
+contracts. The school catering theme stays artificially high: the chosen
+rephrasing ("repas pour les élèves") still literally contains the
+ground-truth keyword "repas" (meal) — residual leakage acknowledged, not
+fixed (would have needed an even more distant rephrasing, e.g. replacing
+"repas" with a term appearing in no keyword, to improve in a future
+iteration).
 
-**Résultats du pipeline complet (BM25 + embeddings + RRF)** : à
-compléter avec `python -m src.search.run_evaluation` (nécessite le
-téléchargement du modèle d'embeddings). C'est sur les requêtes
-difficiles (particulièrement cybersécurité et espaces verts, où BM25
-seul obtient 0,0) que la valeur ajoutée réelle des embeddings devrait se
-mesurer concrètement — si le pipeline complet fait mieux que 0,0 sur ces
-deux thèmes, c'est une preuve mesurée de leur apport, pas supposée.
+**Full pipeline results (BM25 + embeddings + RRF)**: to be completed with
+`python -m src.search.run_evaluation` (needs the embedding model download).
+It is on the hard queries (particularly cybersecurity and green spaces, where
+BM25 alone gets 0.0) that the real added value of the embeddings should be
+measured concretely — if the full pipeline does better than 0.0 on these two
+themes, that is measured, not assumed, evidence of their contribution.
 
-### Problème de performance découvert : script d'évaluation trop lent
+### Performance problem found: evaluation script too slow
 
-**Constat** : la première version de `run_evaluation.py` utilisait une
-taille d'échantillon unique (100 000) pour les 8 requêtes de test.
-Résultat en pratique : temps d'exécution de l'ordre de 20 à 30 minutes,
-inutilisable pour itérer.
+**Finding**: the first version of `run_evaluation.py` used a single sample
+size (100,000) for the 8 test queries. Result in practice: a run time of
+around 20 to 30 minutes, unusable for iterating.
 
-**Cause** : seul le thème "cybersécurité" a un filtre strict (région +
-montant) qui réduit le volume avant le calcul des embeddings (~931
-lignes après filtre). Les 3 autres thèmes ("travaux de voirie",
-"restauration scolaire", "espaces verts") n'ont aucun filtre dans leur
-requête de test — `apply_strict_filters` ne réduit donc rien, et le
-pipeline encode la totalité de l'échantillon (100 000 textes) à chaque
-fois, pour 6 des 8 requêtes évaluées (facile + difficile × 3 thèmes).
-L'encodage de dizaines de milliers de textes en embeddings sur CPU est
-lent — c'est ce qui expliquait la lenteur.
+**Cause**: only the "cybersécurité" theme has a strict filter (region +
+amount) that reduces the volume before the embedding computation (~931 rows
+after the filter). The 3 other themes ("travaux de voirie", "restauration
+scolaire", "espaces verts") have no filter in their test query —
+`apply_strict_filters` therefore reduces nothing, and the pipeline encodes the
+whole sample (100,000 texts) every time, for 6 of the 8 evaluated queries
+(easy + hard × 3 themes). Encoding tens of thousands of texts into embeddings
+on CPU is slow — that is what explained the slowness.
 
-**Correction** : taille d'échantillon différenciée par thème, pas une
-taille unique pour toutes les requêtes. Cybersécurité garde 100 000
-(nécessaire vu sa rareté et son filtre strict, voir plus haut). Les 3
-autres thèmes passent à 15 000, largement suffisant vu leur fréquence
-dans le corpus (92 à 581 marchés pertinents retrouvés à cette taille,
-contre des milliers à 100 000 — proportionnellement cohérent, largement
-assez pour des métriques stables).
+**Fix**: sample size differentiated by theme, not a single size for all
+queries. Cybersecurity keeps 100,000 (needed given its rarity and its strict
+filter, see above). The 3 other themes go down to 15,000, plenty given their
+frequency in the corpus (92 to 581 relevant contracts found at this size,
+against thousands at 100,000 — proportionally consistent, more than enough
+for stable metrics).
 
-**Limite reconnue de cette correction** : les 8 requêtes ne sont plus
-évaluées sur un échantillon strictement identique, ce qui complique
-légèrement la comparabilité brute des scores entre thèmes (une
-différence de taille d'échantillon peut influencer marginalement des
-métriques comme Recall@K). Assumé comme compromis pratique : chaque
-thème reste évalué sur un échantillon suffisamment grand pour être
-représentatif de son propre volume réel dans le corpus, ce qui est plus
-important que d'avoir une taille identique arbitraire pour tous.
+**Acknowledged limitation of this fix**: the 8 queries are no longer
+evaluated on a strictly identical sample, which slightly complicates the raw
+comparability of the scores across themes (a sample size difference can
+marginally influence metrics such as Recall@K). Accepted as a practical
+trade-off: each theme stays evaluated on a sample large enough to be
+representative of its own real volume in the corpus, which matters more than
+an arbitrary identical size for all.
 
-**Lien avec la remarque de la revue externe (point 6)** : ce problème de
-lenteur est une illustration concrète de la limite déjà notée sur le
-recalcul des embeddings à chaque recherche (`EmbeddingIndex` réencode
-tout à chaque appel, pas de cache). Une solution plus durable (hors
-périmètre de cette correction rapide) serait de précalculer et stocker
-les embeddings du corpus une fois pour toutes, plutôt que d'ajuster la
-taille d'échantillon au cas par cas.
+**Link with the external review's remark (point 6)**: this slowness problem
+is a concrete illustration of the limitation already noted about
+recomputing the embeddings at each search (`EmbeddingIndex` re-encodes
+everything at each call, no cache). A more durable solution (outside the
+scope of this quick fix) would be to precompute and store the corpus
+embeddings once and for all, rather than adjusting the sample size case by
+case.
 
-### Incohérence trouvée en comparant facile vs difficile pour cybersécurité
+### Inconsistency found when comparing easy vs hard for cybersecurity
 
-**Constat** : en comparant les deux tableaux "Pipeline complet", le
-thème cybersécurité affichait `n_pertinents_corpus = 4` en version
-facile mais `37` en version difficile — alors que les deux versions du
-même thème devraient normalement filtrer sur le même sous-ensemble
-(Île-de-France + montant élevé).
+**Finding**: comparing the two "Full pipeline" tables, the cybersecurity
+theme showed `n_pertinents_corpus = 4` in the easy version but `37` in the
+hard version — whereas both versions of the same theme should normally filter
+on the same subset (Île-de-France + high amount).
 
-**Cause** : la requête difficile initiale ("protection des systèmes
-informatiques") avait supprimé non seulement le vocabulaire thématique,
-mais aussi tout le filtre géographique/montant présent dans la version
-facile ("marchés de cybersécurité **en Île-de-France de montant
-élevé**"). Sans ce filtre, `apply_strict_filters` ne réduisait rien, et
-la requête difficile était évaluée sur l'intégralité de l'échantillon
-(100 000 lignes non filtrées) plutôt que sur les 931 candidats filtrés
-de la version facile — mélangeant involontairement deux facteurs de
-difficulté différents (absence de recouvrement lexical **et** absence
-de filtre) au lieu d'isoler uniquement le premier, qui était l'objectif
-de ce jeu de requêtes.
+**Cause**: the initial hard query ("protection des systèmes informatiques")
+had removed not only the theme vocabulary, but also the whole
+geographic/amount filter present in the easy version ("marchés de
+cybersécurité **en Île-de-France de montant élevé**"). Without this filter,
+`apply_strict_filters` reduced nothing, and the hard query was evaluated on
+the whole sample (100,000 unfiltered rows) rather than on the 931 filtered
+candidates of the easy version — unintentionally mixing two different
+difficulty factors (no lexical overlap **and** no filter) instead of
+isolating only the first, which was the goal of this query set.
 
-**Correction** : la requête difficile conserve maintenant le même filtre
-que la version facile — seul le vocabulaire thématique change
-("protection des systèmes informatiques **en Île-de-France de montant
-élevé**"). Vérifié : les deux versions donnent maintenant le même
-nombre de candidats après filtre (931).
+**Fix**: the hard query now keeps the same filter as the easy version — only
+the theme vocabulary changes ("protection des systèmes informatiques **en
+Île-de-France de montant élevé**"). Checked: both versions now give the same
+number of candidates after the filter (931).
 
-**Bonus, trouvé au passage** : le test de non-régression associé
-(`test_requetes_difficiles_meme_verite_terrain_que_faciles`) a été
-corrigé pour vérifier la bonne propriété (aucun mot-clé de vérité
-terrain ne doit apparaître littéralement dans la requête difficile),
-plutôt que l'ancienne vérification trop large (aucun mot en commun entre
-facile et difficile, ce qui aurait empêché de partager volontairement le
-même filtre). Ce test plus précis a immédiatement révélé la fuite déjà
-connue et documentée sur `restauration_scolaire_difficile` ("repas pour
-les élèves" contenait littéralement le mot-clé "repas") — corrigée du
-même coup avec une nouvelle formulation ("nourriture destinée aux
-enfants dans les établissements primaires").
+**Bonus, found along the way**: the associated non-regression test
+(`test_requetes_difficiles_meme_verite_terrain_que_faciles`) was fixed to
+check the right property (no ground-truth keyword must appear literally in
+the hard query), rather than the old, too broad check (no word in common
+between easy and hard, which would have prevented deliberately sharing the
+same filter). This more precise test immediately revealed the leakage already
+known and documented on `restauration_scolaire_difficile` ("repas pour les
+élèves" literally contained the keyword "repas") — fixed at the same time
+with a new wording ("nourriture destinée aux enfants dans les établissements
+primaires").
 
-### Résultats finaux : impact réel des embeddings sur les requêtes difficiles
+### Final results: real impact of the embeddings on the hard queries
 
-Une fois les deux incohérences ci-dessus corrigées, comparaison propre
-entre BM25 seul et le pipeline complet (BM25+embeddings+RRF) sur les 4
-requêtes difficiles (sans recouvrement lexical avec la vérité terrain) :
+Once the two inconsistencies above were fixed, a clean comparison between
+BM25 alone and the full pipeline (BM25+embeddings+RRF) on the 4 hard queries
+(no lexical overlap with the ground truth):
 
-| Thème difficile | BM25 seul (P@5) | Pipeline complet (P@5) | NDCG@5 pipeline |
+| Hard theme | BM25 alone (P@5) | Full pipeline (P@5) | Pipeline NDCG@5 |
 |---|---|---|---|
 | cybersécurité | 0.0 | **0.4** | 0.637 |
 | travaux de voirie | 0.6 | **0.2** | 0.214 |
 | restauration scolaire | 0.0 | **0.6** | 0.655 |
 | espaces verts | 0.0 | **0.0** | 0.0 |
 
-**Résultat nuancé, pas une victoire uniforme des embeddings** :
+**A nuanced result, not a uniform win for the embeddings**:
 
-- **2 succès nets** (cybersécurité, restauration scolaire) : le pipeline
-  complet retrouve des résultats pertinents là où BM25 seul échouait
-  totalement (score nul). C'est la preuve concrète de la valeur ajoutée
-  des embeddings sur des reformulations sans recouvrement lexical —
-  exactement l'hypothèse de départ de l'architecture hybride.
+- **2 clear successes** (cybersecurity, school catering): the full pipeline
+  finds relevant results where BM25 alone failed completely (zero score).
+  This is concrete evidence of the added value of the embeddings on
+  rephrasings with no lexical overlap — exactly the starting hypothesis of
+  the hybrid architecture.
 
-- **1 régression surprenante** (travaux de voirie) : le pipeline complet
-  fait **moins bien** que BM25 seul (0.2 contre 0.6). Explication
-  probable : BM25 seul profitait d'un léger recouvrement fortuit
-  ("routes communales" partage des sous-chaînes avec des termes du
-  corpus malgré la reformulation), obtenant un score correct par
-  coïncidence. La fusion RRF, en intégrant ensuite le classement des
-  embeddings (possiblement moins bon sur cette requête précise), a dilué
-  ce signal BM25 qui était en fait de bonne qualité. C'est une
-  illustration concrète de la limite de RRF déjà documentée au bloc 3 :
-  un signal fort sur une méthode n'est pas toujours préservé quand il
-  est fusionné à parts égales avec un signal plus faible sur l'autre.
+- **1 surprising regression** (road works): the full pipeline does **worse**
+  than BM25 alone (0.2 against 0.6). Probable explanation: BM25 alone
+  benefited from a slight fortuitous overlap ("routes communales" shares
+  substrings with corpus terms despite the rephrasing), getting a decent
+  score by coincidence. The RRF fusion, by then integrating the embedding
+  ranking (possibly worse on this precise query), diluted this BM25 signal,
+  which was in fact of good quality. This is a concrete illustration of the
+  RRF limitation already documented in block 3: a strong signal from one
+  method is not always preserved when it is fused with equal weight with a
+  weaker signal from the other.
 
-- **1 échec persistant** (espaces verts) : ni BM25 ni le pipeline complet
-  ne trouvent de résultat pertinent (0.0 des deux côtés). Ça suggère que
-  le modèle d'embeddings utilisé
-  (`paraphrase-multilingual-MiniLM-L12-v2`, choisi pour sa légèreté CPU)
-  ne capture pas suffisamment bien la proximité sémantique entre
-  "maintenance des parcs municipaux" et "espaces verts"/"tonte"/"élagage"
-  pour ce cas précis — limite du modèle choisi, pas de l'architecture en
-  elle-même. Un modèle plus grand (mais plus lourd) pourrait faire
-  mieux, à tester si le temps le permet.
+- **1 persistent failure** (green spaces): neither BM25 nor the full pipeline
+  finds a relevant result (0.0 on both sides). This suggests that the
+  embedding model used (`paraphrase-multilingual-MiniLM-L12-v2`, chosen for
+  being light on CPU) does not capture well enough the semantic proximity
+  between "maintenance des parcs municipaux" and
+  "espaces verts"/"tonte"/"élagage" (green spaces/mowing/pruning) for this
+  precise case — a limitation of the chosen model, not of the architecture
+  itself. A larger (but heavier) model could do better, to test if time
+  allows.
 
-**Conclusion honnête pour le README/la synthèse finale** : l'architecture
-hybride apporte une valeur mesurable et réelle (2 cas sur 4 où elle
-transforme un échec total en résultat exploitable), mais elle n'est pas
-une solution magique — elle peut aussi dégrader un résultat correct par
-coïncidence (1 cas), et reste limitée par la qualité du modèle
-d'embeddings choisi sur certains thèmes (1 cas). Ce résultat mesuré et
-nuancé est plus crédible qu'un tableau où tout fonctionnerait parfaitement.
+**Honest conclusion for the README/final summary**: the hybrid architecture
+brings measurable, real value (2 cases out of 4 where it turns a total
+failure into a usable result), but it is not a magic solution — it can also
+degrade a result that was correct by coincidence (1 case), and stays limited
+by the quality of the chosen embedding model on some themes (1 case). This
+measured, nuanced result is more credible than a table where everything would
+work perfectly.
 
-### Temps de réponse
+### Response time
 
-Mesuré avec `python -m src.search.benchmark`, sur la requête
-"marchés de cybersécurité en Île-de-France de montant élevé" (avec
-filtre région/montant), à 3 tailles d'échantillon brut :
+Measured with `python -m src.search.benchmark`, on the query
+"marchés de cybersécurité en Île-de-France de montant élevé" (with a
+region/amount filter), at 3 raw sample sizes:
 
-| Échantillon brut | Candidats après filtre | BM25 (build+search) | Embeddings (build+search) | Pipeline complet |
+| Raw sample | Candidates after filter | BM25 (build+search) | Embeddings (build+search) | Full pipeline |
 |---|---|---|---|---|
-| 10 000 | 105 | 0,009 s | 11,7 s* | 4,0 s* |
-| 50 000 | 483 | 0,027 s | 15,5 s | 18,1 s |
-| 100 000 | 931 | 0,068 s | 27,5 s | 28,9 s |
+| 10,000 | 105 | 0.009 s | 11.7 s* | 4.0 s* |
+| 50,000 | 483 | 0.027 s | 15.5 s | 18.1 s |
+| 100,000 | 931 | 0.068 s | 27.5 s | 28.9 s |
 
-*Le modèle d'embeddings est mis en cache après son premier chargement
-(voir `_get_model()` dans `embeddings_search.py`) — le premier "Pipeline
-complet" mesuré (4,0 s) est donc plus rapide que le "Construction index
-embeddings" juste au-dessus (11,7 s, qui inclut le chargement initial du
-modèle depuis le disque), puisqu'il réutilise le modèle déjà chargé.
+*The embedding model is cached after its first load (see `_get_model()` in
+`embeddings_search.py`) — the first "Full pipeline" measured (4.0 s) is
+therefore faster than the "Embedding index construction" just above (11.7 s,
+which includes the initial loading of the model from disk), since it reuses
+the already loaded model.
 
-**Conclusion sans ambiguïté** : BM25 est négligeable (moins de 0,1 s dans
-tous les cas). **Les embeddings dominent presque intégralement** le temps
-de réponse, et ce temps croît avec le nombre de candidats à encoder (pas
-avec la taille de l'échantillon brut — la construction du filtre elle-même
-est quasi instantanée).
+**Unambiguous conclusion**: BM25 is negligible (less than 0.1 s in every
+case). **The embeddings dominate almost all** of the response time, and this
+time grows with the number of candidates to encode (not with the raw sample
+size — building the filter itself is almost instantaneous).
 
-**Implication directe pour une mise en production** : sur un cas d'usage
-réaliste (~1000 candidats après filtre, comme "Île-de-France + montant
-élevé"), l'utilisateur attend **27 à 29 secondes** pour un résultat.
-C'est largement inacceptable pour une interface interactive (l'attente
-tolérée pour une recherche est généralement de 1 à 3 secondes). Ce
-chiffre confirme et quantifie, pour la première fois avec une vraie
-mesure plutôt qu'une intuition, que **le recalcul des embeddings à
-chaque requête est le principal goulot d'étranglement du projet** — plus
-impactant que n'importe quel autre point de performance déjà discuté
-(scalabilité de LOF, temps de fusion RRF, etc., tous négligeables en
-comparaison).
+**Direct implication for a production release**: on a realistic use case
+(~1000 candidates after the filter, such as "Île-de-France + high amount"),
+the user waits **27 to 29 seconds** for a result. This is far from acceptable
+for an interactive interface (the tolerated wait for a search is generally 1
+to 3 seconds). This figure confirms and quantifies, for the first time with a
+real measurement rather than an intuition, that **recomputing the embeddings
+at each query is the main bottleneck of the project** — more impactful than
+any other performance point already discussed (LOF scalability, RRF fusion
+time, etc., all negligible in comparison).
 
-**Recommandation pour une version production** (déjà évoquée comme piste,
-confirmée prioritaire par cette mesure) : précalculer et stocker les
-embeddings de l'ensemble du corpus une seule fois (via FAISS ou Qdrant,
-prévus dans la stack technique initiale), plutôt que de les recalculer à
-la volée à chaque recherche. Ça transformerait le temps de réponse d'une
-recherche de ~30 secondes à probablement moins d'une seconde (simple
-recherche de similarité dans un index déjà construit, sans ré-encodage).
+**Recommendation for a production version** (already mentioned as a lead,
+confirmed as a priority by this measurement): precompute and store the
+embeddings of the whole corpus once (with FAISS or Qdrant, planned in the
+initial tech stack), rather than recomputing them on the fly at each search.
+That would bring a search's response time from ~30 seconds to probably less
+than a second (a simple similarity search in an already built index, with no
+re-encoding).
 
-### Annotation humaine : la vérité terrain par mots-clés est-elle fiable ?
+### Human annotation: is the keyword-based ground truth reliable?
 
-> ⚠️ **État historique** — cette section décrit les instructions pour
-> lancer l'annotation, écrites avant de l'avoir fait. **Les résultats
-> réels sont disponibles plus bas**, dans la section "Résultats de
-> l'annotation humaine : la vérité terrain par mots-clés est fiable"
-> (spoiler : 100% d'accord sur 3 thèmes sur 4). Instructions conservées
-> ici pour la reproductibilité (permettent de relancer l'annotation sur
-> de nouveaux exemples si besoin).
+> ⚠️ **Historical state** — this section describes the instructions to run
+> the annotation, written before doing it. **The real results are available
+> below**, in the section "Human annotation results: the keyword-based ground
+> truth is reliable" (spoiler: 100% agreement on 3 themes out of 4).
+> Instructions kept here for reproducibility (they make it possible to rerun
+> the annotation on new examples if needed).
 
-**Instructions pour relancer/étendre l'annotation** :
+**Instructions to rerun/extend the annotation**:
 ```
 python -m src.search.run_annotation
 ```
-puis, après avoir rempli manuellement la colonne `pertinent` (0 ou 1)
-dans `docs/annotations/annotations_pertinence_top20.csv` en lisant chaque `objet` :
+then, after manually filling the `pertinent` column (0 or 1)
+in `docs/annotations/annotations_pertinence_top20.csv` by reading each `objet`:
 ```
 python -m src.search.run_annotation --comparer
 ```
 
-Ça donnera, pour chacune des 4 requêtes de test, le taux d'accord entre
-la vérité terrain par mots-clés (utilisée dans toutes les métriques
-Precision@K/NDCG du bloc 5) et un vrai jugement humain, ainsi que le
-détail des désaccords (faux positifs et faux négatifs du mot-clé).
+This gives, for each of the 4 test queries, the agreement rate between the
+keyword-based ground truth (used in all the block 5 Precision@K/NDCG metrics)
+and a real human judgement, as well as the detail of the disagreements (false
+positives and false negatives of the keyword).
 
-**Ce qu'on cherche à savoir** : est-ce que le biais méthodologique
-reconnu depuis le début du bloc 5 (vérité terrain construite après avoir
-observé BM25, avantage mécanique de BM25 sur les embeddings) se traduit
-concrètement par des faux positifs/négatifs significatifs, ou si
-l'approximation par mots-clés reste globalement fiable malgré tout. Un
-taux d'accord élevé (>90%) validerait a posteriori la méthodologie
-utilisée ; un taux plus faible remettrait en question les chiffres
-Precision@K/NDCG déjà documentés plus haut.
+**What we want to know**: whether the methodological bias acknowledged since
+the start of block 5 (ground truth built after observing BM25, mechanical
+advantage of BM25 over the embeddings) translates concretely into significant
+false positives/negatives, or whether the keyword approximation stays broadly
+reliable all the same. A high agreement rate (>90%) would validate the
+methodology used after the fact; a lower rate would call into question the
+Precision@K/NDCG figures already documented above.
 
-**Résultat obtenu (voir détail plus bas)** : taux d'accord élevé (100%
-sur 3 thèmes sur 4, 87,5% sur le 4ème) — la méthodologie par mots-clés
-est validée comme globalement fiable sur cet échantillon.
+**Result obtained (see detail below)**: high agreement rate (100% on 3 themes
+out of 4, 87.5% on the 4th) — the keyword methodology is validated as broadly
+reliable on this sample.
 
-**Même bug de lenteur reproduit une deuxième fois** : la première
-version de `run_annotation.py` utilisait un échantillon unique de 50 000
-pour les 4 requêtes, reproduisant exactement le problème déjà rencontré
-et corrigé dans `run_evaluation.py` (seule "cybersécurité" a un filtre
-qui réduit le volume ; les 3 autres thèmes forcent l'encodage de
-l'échantillon entier).
+**Same slowness bug reproduced a second time**: the first version of
+`run_annotation.py` used a single sample of 50,000 for the 4 queries,
+reproducing exactly the problem already met and fixed in `run_evaluation.py`
+(only "cybersécurité" has a filter that reduces the volume; the 3 other
+themes force the encoding of the whole sample).
 
-> **Écart trouvé a posteriori** : ce paragraphe affirmait initialement
-> que la correction ("taille d'échantillon différenciée par thème") avait
-> déjà été appliquée à `run_annotation.py` — en réalité le code gardait
-> encore une seule constante (`TAILLE_ECHANTILLON = 50_000`) pour les 4
-> thèmes, jamais corrigée. Doc et code désynchronisés, corrigé maintenant
-> des deux côtés : `run_annotation.py` utilise désormais
-> `taille_echantillon_pour()` (voir plus bas), la fonction utilitaire
-> centralisée dans `src/search/evaluation.py` — la même que
-> `run_evaluation.py`, avec les mêmes tailles (100 000 pour
-> "cybersécurité", 15 000 pour les 3 autres thèmes ; pas 5 000, chiffre
-> qui ne correspondait à aucune valeur réellement utilisée ailleurs dans
-> le projet).
+> **Discrepancy found afterwards**: this paragraph initially claimed that the
+> fix ("sample size differentiated by theme") had already been applied to
+> `run_annotation.py` — in reality the code still kept a single constant
+> (`TAILLE_ECHANTILLON = 50_000`) for the 4 themes, never fixed. Docs and code
+> out of sync, now fixed on both sides: `run_annotation.py` now uses
+> `taille_echantillon_pour()` (see below), the centralised utility function
+> in `src/search/evaluation.py` — the same as `run_evaluation.py`, with the
+> same sizes (100,000 for "cybersécurité", 15,000 for the 3 other themes; not
+> 5,000, a figure that matched no value actually used elsewhere in the
+> project).
 
-Leçon retenue : ce genre de correction ponctuelle (un seul script
-corrigé) ne suffit pas à empêcher la récidive dans un script similaire
-écrit plus tard — un signal de plus en faveur d'une fonction utilitaire
-commune de "sélection de taille d'échantillon adaptée au filtre d'une
-requête", plutôt que de la recopier à chaque nouveau script. **Fait par
-la suite** : `taille_echantillon_pour()` (dans `src/search/evaluation.py`)
-implémente exactement cette fonction utilitaire, réutilisée par
-`run_evaluation.py`, `run_annotation.py` et `compare_weighted_rrf.py` —
-plus aucune taille d'échantillon par thème dupliquée en dur dans ces
-trois scripts.
+Lesson learnt: this kind of one-off fix (a single script fixed) is not enough
+to prevent a relapse in a similar script written later — one more signal in
+favour of a common utility function for "choosing a sample size suited to a
+query's filter", rather than copying it into each new script. **Done
+afterwards**: `taille_echantillon_pour()` (in `src/search/evaluation.py`)
+implements exactly this utility function, reused by `run_evaluation.py`,
+`run_annotation.py` and `compare_weighted_rrf.py` — no per-theme sample size
+hard-coded and duplicated in these three scripts any more.
 
-### Résultats de l'annotation humaine : la vérité terrain par mots-clés est fiable
+### Human annotation results: the keyword-based ground truth is reliable
 
-**Méthodologie de cette annotation, à préciser honnêtement** : les 32
-lignes (8 par thème) ont été jugées pertinentes ou non en lisant chaque
-`objet`, jugements proposés puis relus et validés. Ce n'est pas une
-annotation aveugle réalisée par une tierce personne indépendante du
-projet — une vraie validation externe aurait plus de poids
-méthodologique — mais ça reste un jugement de lecture explicite,
-justifié ligne par ligne, plus rigoureux qu'une simple confirmation
-sans y regarder.
+**Methodology of this annotation, to state honestly**: the 32 rows (8 per
+theme) were judged relevant or not by reading each `objet`, with judgements
+proposed then reread and validated. This is not a blind annotation carried
+out by a third party independent of the project — a real external validation
+would carry more methodological weight — but it remains an explicit reading
+judgement, justified row by row, more rigorous than a mere confirmation
+without looking.
 
-**Résultat** :
+**Result**:
 
-| Requête | Taux d'accord (mots-clés vs jugement) | Faux positifs mots-clés | Faux négatifs |
+| Query | Agreement rate (keywords vs judgement) | Keyword false positives | False negatives |
 |---|---|---|---|
 | cybersécurité | 100% | 0 | 0 |
 | travaux de voirie | 100% | 0 | 0 |
-| restauration scolaire | 87,5% | 1 | 0 |
+| restauration scolaire | 87.5% | 1 | 0 |
 | espaces verts | 100% | 0 | 0 |
 
-**Interprétation** : la vérité terrain par mots-clés se révèle globalement
-fiable (3 thèmes sur 4 à 100% d'accord). Le seul écart trouvé : le marché
-*"Gros œuvre — Restructuration de la cantine scolaire"* est classé
-pertinent par les mots-clés (il contient "cantine") mais correspond en
-réalité à des **travaux de bâtiment**, pas à un service de restauration
-scolaire — un faux positif logique, dans la même famille que le cas SSI
-(Sécurité Incendie vs Système d'Information) déjà rencontré au bloc 3 :
-un mot-clé isolé ("cantine", "SSI") peut désigner un objet physique
-(le bâtiment, l'équipement) plutôt que le service qu'on cherche
-réellement.
+**Interpretation**: the keyword-based ground truth turns out to be broadly
+reliable (3 themes out of 4 at 100% agreement). The only discrepancy found:
+the contract *"Gros œuvre — Restructuration de la cantine scolaire"* is
+classed as relevant by the keywords (it contains "cantine", canteen) but in
+reality corresponds to **building works**, not a school catering service — a
+logical false positive, in the same family as the SSI case (Sécurité Incendie
+vs Système d'Information) already met in block 3: an isolated keyword
+("cantine", "SSI") can refer to a physical object (the building, the
+equipment) rather than the service actually sought.
 
-**Ce que ça valide, et ce que ça ne valide pas** : ce résultat confirme
-que la vérité terrain par mots-clés n'introduit pas de biais massif sur
-ces 4 thèmes précis — les chiffres Precision@K/NDCG documentés plus haut
-restent globalement crédibles. Ça ne prouve pas que la méthode serait
-aussi fiable sur d'autres thèmes non testés, ni que le biais de fuite
-déjà reconnu (mots-clés cybersécurité choisis après avoir vu les
-résultats BM25 du bloc 3) soit annulé — cette annotation valide la
-*précision* de la vérité terrain (peu de faux positifs), pas
-l'absence de biais dans sa *construction* (comment les mots-clés ont
-été choisis).
+**What this validates, and what it does not**: this result confirms that the
+keyword-based ground truth does not introduce a massive bias on these 4
+precise themes — the Precision@K/NDCG figures documented above stay broadly
+credible. It does not prove that the method would be as reliable on other,
+untested themes, nor that the leakage bias already acknowledged
+(cybersecurity keywords chosen after seeing the block 3 BM25 results) is
+cancelled — this annotation validates the *precision* of the ground truth
+(few false positives), not the absence of bias in its *construction* (how the
+keywords were chosen).
 
-### Extension de l'annotation à 80 exemples : un vrai bug trouvé, pas juste une limite de vocabulaire
+### Extending the annotation to 80 examples: a real bug found, not just a vocabulary limitation
 
-**Ce qui a été fait** : annotation manuelle étendue de 32 à 80 exemples
-(20 par thème au lieu de 8), même méthodologie (jugement en lisant
-chaque `objet`, proposé puis relu et validé). Fichier régénéré via
-`python -m src.search.run_annotation` (original à 32 lignes conservé
-dans `docs/annotations/annotations_pertinence_top8_v1.csv`), comparé via
+**What was done**: manual annotation extended from 32 to 80 examples (20 per
+theme instead of 8), same methodology (judgement by reading each `objet`,
+proposed then reread and validated). File regenerated with
+`python -m src.search.run_annotation` (the original 32-row file is kept in
+`docs/annotations/annotations_pertinence_top8_v1.csv`), compared with
 `python -m src.search.run_annotation --comparer`.
 
-**Résultat, avant correction du bug ci-dessous** :
+**Result, before fixing the bug below**:
 
-| Requête | Taux d'accord | Faux positifs mots-clés | Faux négatifs |
+| Query | Agreement rate | Keyword false positives | False negatives |
 |---|---|---|---|
 | cybersécurité | 75% | 0 | 5 |
 | travaux de voirie | 100% | 0 | 0 |
 | restauration scolaire | 80% | 4 | 0 |
 | espaces verts | 100% | 0 | 0 |
 
-**Restauration scolaire** : les 4 faux positifs confirment, à plus
-grande échelle, exactement le même pattern que le seul cas trouvé sur 32
-exemples (construction/rénovation d'une cantine classée pertinente par
-mot-clé "cantine"/"restauration scolaire" alors que c'est un marché de
-bâtiment, pas de service de restauration) — pas une découverte nouvelle,
-une confirmation.
+**School catering**: the 4 false positives confirm, at a larger scale,
+exactly the same pattern as the single case found on 32 examples
+(construction/renovation of a canteen classed as relevant by the keyword
+"cantine"/"restauration scolaire" whereas it is a building contract, not a
+catering service) — not a new discovery, a confirmation.
 
-**Cybersécurité, une vraie régression (100% sur 8 exemples -> 75% sur
-20) qui a mené à trouver un bug** : investigation des 5 faux négatifs —
-3 d'entre eux sont des marchés dont l'objet contient littéralement
-"SECURITE DES SYSTEMES D'INFORMATION" (donc évidemment pertinents), mais
-classés non pertinents par la vérité terrain. Cause : `_normaliser()`
-(`src/search/evaluation.py`) utilisait NFKD + encodage ASCII pour retirer
-les accents, mais l'apostrophe typographique (`’`, U+2019) n'est pas
-décomposée par NFKD — elle était donc silencieusement **supprimée**
-plutôt que remplacée par un espace, collant les mots :
-`"D’INFORMATION"` devenait `"dinformation"` au lieu de `"d information"`,
-ce qui cassait le matching avec le mot-clé `"securite des systemes d
-information"` (qui contient un espace à cet endroit). Les 2 faux
-négatifs restants sont un vrai écart de vocabulaire (ex : "solutions de
-sécurité... audit de sécurité", sans la phrase exacte) — pas liés au
-bug.
+**Cybersecurity, a real regression (100% on 8 examples -> 75% on 20) that led
+to finding a bug**: investigation of the 5 false negatives — 3 of them are
+contracts whose `objet` literally contains "SECURITE DES SYSTEMES
+D'INFORMATION" (so obviously relevant), but classed as not relevant by the
+ground truth. Cause: `_normaliser()` (`src/search/evaluation.py`) used NFKD +
+ASCII encoding to remove accents, but the typographic apostrophe (`’`,
+U+2019) is not decomposed by NFKD — it was therefore silently **removed**
+rather than replaced by a space, gluing the words together:
+`"D’INFORMATION"` became `"dinformation"` instead of `"d information"`, which
+broke the match with the keyword `"securite des systemes d
+information"` (which contains a space at that point). The 2 remaining false
+negatives are a real vocabulary gap (e.g. "solutions de sécurité... audit de
+sécurité", without the exact phrase) — not related to the bug.
 
-**Corrigé** : `_normaliser()` remplace maintenant l'apostrophe (droite et
-typographique) par un espace avant l'encodage ASCII, avec un test de
-non-régression dédié (`test_est_pertinent_apostrophe_typographique_ne_colle_pas_les_mots`
-dans `tests/test_evaluation.py`). Après correction : cybersécurité passe
-de 75% à **85%** d'accord (5 -> 3 faux négatifs, les 3 corrigés étant
-bien ceux liés à l'apostrophe).
+**Fixed**: `_normaliser()` now replaces the apostrophe (straight and
+typographic) with a space before the ASCII encoding, with a dedicated
+non-regression test
+(`test_est_pertinent_apostrophe_typographique_ne_colle_pas_les_mots`
+in `tests/test_evaluation.py`). After the fix: cybersecurity goes from 75% to
+**85%** agreement (5 -> 3 false negatives, the 3 fixed being indeed the ones
+related to the apostrophe).
 
-**Portée du bug, assumée honnêtement** : `_normaliser()` est utilisée par
-`est_pertinent()`, donc par toutes les métriques Precision@K/NDCG
-calculées dans ce projet (blocs 3 et 5, comparaison RRF pondérée,
-comparaison de modèles d'embeddings) — pas seulement par cette
-annotation. Le bug ne touche que les mots-clés de vérité terrain
-contenant une expression avec espace suivie d'une apostrophe
-typographique dans le texte réel (concrètement : seul le mot-clé
-cybersécurité "securite des systemes d information" est dans ce cas
-parmi tous les mots-clés du projet — voir la liste dans
-`REQUETES_TEST`). Les tableaux Precision@K/NDCG déjà documentés plus
-haut pour le thème cybersécurité ont donc pu très légèrement
-sous-compter les vrais positifs à cause de ce bug (pas re-mesurés après
-correction, faute de temps pour relancer tous les scripts concernés) ;
-les 3 autres thèmes (voirie, restauration, espaces verts) n'utilisent
-aucun mot-clé avec ce motif et ne sont pas concernés.
+**Scope of the bug, stated honestly**: `_normaliser()` is used by
+`est_pertinent()`, hence by all the Precision@K/NDCG metrics computed in this
+project (blocks 3 and 5, weighted RRF comparison, embedding model
+comparison) — not only by this annotation. The bug only affects ground-truth
+keywords containing a phrase with a space followed by a typographic
+apostrophe in the real text (concretely: only the cybersecurity keyword
+"securite des systemes d information" is in this case among all the project
+keywords — see the list in `REQUETES_TEST`). The Precision@K/NDCG tables
+already documented above for the cybersecurity theme may therefore have very
+slightly under-counted the true positives because of this bug (not
+re-measured after the fix, for lack of time to rerun all the scripts
+concerned); the 3 other themes (road works, catering, green spaces) use no
+keyword with this pattern and are not affected.
 
-## Itération post-bloc 5 : cache disque des embeddings
+## Post-block 5 iteration: on-disk embedding cache
 
-**Ce qui a été fait** : `EmbeddingIndex` accepte maintenant un
-`cache_path` (activé par défaut dans `engine.search()`) — un fichier
-`.npz` qui stocke les vecteurs déjà calculés par `uid`. Chaque recherche
-ne recalcule que les marchés jamais rencontrés auparavant. Voir
-`docs/decisions.md` pour le raisonnement complet, notamment pourquoi un
-cache disque a été choisi plutôt qu'un index FAISS/Qdrant complet
-(précalculer les 1,73M marchés uniques prendrait ~14h sur cette machine,
-irréaliste).
+**What was done**: `EmbeddingIndex` now accepts a `cache_path` (enabled by
+default in `engine.search()`) — a `.npz` file that stores the already
+computed vectors by `uid`. Each search only recomputes the contracts never
+met before. See `docs/decisions.md` for the full reasoning, notably why an
+on-disk cache was chosen rather than a full FAISS/Qdrant index (precomputing
+the 1.73M unique contracts would take ~14 h on this machine, unrealistic).
 
-**Résultats mesurés** (échantillon de 100 000, `python -m src.search.benchmark`) :
+**Measured results** (sample of 100,000, `python -m src.search.benchmark`):
 
-| | Temps |
+| | Time |
 |---|---|
-| Recherche à froid (cache vide) | 23,7 s |
-| Recherche à chaud (cache rempli) | 0,5 s |
-| **Accélération** | **47,1x** |
+| Cold search (empty cache) | 23.7 s |
+| Warm search (filled cache) | 0.5 s |
+| **Speed-up** | **47.1x** |
 
-Confirme concrètement l'hypothèse : le deuxième appel se rapproche du
-temps BM25 seul (quelques dizaines de millisecondes), l'encodage
-embeddings étant entièrement évité une fois le cache rempli. Le gain de
-47x est légèrement inférieur à l'estimation initiale ("plusieurs
-centaines de fois"), probablement parce que la recherche à chaud
-recharge quand même le cache disque et effectue le produit scalaire sur
-tous les vecteurs — pas un temps strictement nul, mais un gain massif et
-bien réel.
+This confirms the hypothesis concretely: the second call gets close to the
+BM25-only time (a few tens of milliseconds), the embedding encoding being
+entirely avoided once the cache is filled. The 47x gain is slightly below the
+initial estimate ("several hundred times"), probably because the warm search
+still reloads the on-disk cache and computes the dot product over all the
+vectors — not a strictly zero time, but a massive and very real gain.
 
-Pour rappel, également mesuré dans ce même run (comportement sans cache,
-inchangé, cohérent avec les résultats précédents) :
+As a reminder, also measured in this same run (behaviour without cache,
+unchanged, consistent with the previous results):
 
-| Échantillon | Candidats filtrés | Construction embeddings | Pipeline complet sans cache |
+| Sample | Filtered candidates | Embedding construction | Full pipeline without cache |
 |---|---|---|---|
-| 10 000 | 105 | 11,8 s | 3,3 s |
-| 50 000 | 483 | 11,6 s | 12,1 s |
-| 100 000 | 931 | 22,9 s | 25,1 s |
+| 10,000 | 105 | 11.8 s | 3.3 s |
+| 50,000 | 483 | 11.6 s | 12.1 s |
+| 100,000 | 931 | 22.9 s | 25.1 s |
 
-**Limite qui persiste malgré le cache** : le tout premier appel sur un
-nouveau sous-ensemble de marchés (jamais rencontré) reste aussi lent
-qu'avant — le cache n'aide qu'à partir de la deuxième recherche sur des
-marchés communs. Un utilisateur qui explore des filtres très variés
-(région différente à chaque fois) ne bénéficierait quasiment jamais du
-cache. Le gain réel dépend donc du profil d'usage (répétitif vs
-exploratoire), pas garanti dans tous les cas.
+**Limitation that persists despite the cache**: the very first call on a new
+subset of contracts (never met) stays as slow as before — the cache only
+helps from the second search on common contracts. A user exploring very
+varied filters (a different region each time) would almost never benefit
+from the cache. The real gain therefore depends on the usage profile
+(repetitive vs exploratory), not guaranteed in every case.
 
-### Vrai index FAISS : prototype et benchmark
+### Real FAISS index: prototype and benchmark
 
-**Ce qui a été fait** : construction d'un vrai index FAISS (pas
-seulement un cache disque) sur un échantillon réaliste de 50 000
-marchés uniques, via `src/search/faiss_index.py` (classe
-`FaissEmbeddingIndex`) et `src/search/build_faiss_index.py` (lancement :
-`python -m src.search.build_faiss_index`). Deux variantes testées :
-`IndexFlatIP` (recherche exacte, même méthode mathématique que le
-bruteforce numpy actuel) et `IndexIVFFlat` (recherche approximative par
-clustering, `nlist=100`).
+**What was done**: construction of a real FAISS index (not just an on-disk
+cache) on a realistic sample of 50,000 unique contracts, through
+`src/search/faiss_index.py` (class `FaissEmbeddingIndex`) and
+`src/search/build_faiss_index.py` (run with:
+`python -m src.search.build_faiss_index`). Two variants tested: `IndexFlatIP`
+(exact search, same mathematical method as the current numpy brute force) and
+`IndexIVFFlat` (approximate search by clustering, `nlist=100`).
 
-**Ce qui n'a pas été fait, assumé** : précalculer les 1,73M marchés
-uniques du corpus complet — l'encodage des 50 000 marchés de ce
-prototype a déjà pris **1862 s (~31 min)** sur cette machine (CPU, sans
-GPU garanti), ce qui confirme par extrapolation l'estimation déjà
-documentée (plusieurs heures pour le corpus complet, hors de portée
-d'un test ponctuel).
+**What was not done, accepted**: precomputing the 1.73M unique contracts of
+the full corpus — encoding the 50,000 contracts of this prototype already
+took **1862 s (~31 min)** on this machine (CPU, GPU not guaranteed), which
+confirms by extrapolation the estimate already documented (several hours for
+the full corpus, out of reach of a one-off test).
 
-**Résultat mesuré** (recherche répétée 20x, requête "entretien des
-espaces verts et tonte", moyenne) :
+**Measured result** (search repeated 20x, query "entretien des espaces verts
+et tonte", mean):
 
-| Méthode | Temps de recherche | Accord avec le bruteforce (top 20) |
+| Method | Search time | Agreement with brute force (top 20) |
 |---|---|---|
-| Bruteforce numpy (actuel) | 7,38 ms | — (référence) |
-| FAISS IndexFlatIP (exact) | 7,76 ms | 100% |
-| FAISS IndexIVFFlat (approx, nlist=100) | 3,20 ms | 100% |
+| Numpy brute force (current) | 7.38 ms | — (reference) |
+| FAISS IndexFlatIP (exact) | 7.76 ms | 100% |
+| FAISS IndexIVFFlat (approx, nlist=100) | 3.20 ms | 100% |
 
-**Interprétation honnête, pas la conclusion attendue naïvement** : à
-cette échelle (50 000 vecteurs), **FAISS exact (`IndexFlatIP`) n'apporte
-aucun gain** — légèrement plus lent que le simple produit scalaire numpy
-(0,95x), parce que numpy s'appuie déjà sur des routines BLAS optimisées
-pour ce type d'opération, et que l'overhead de FAISS n'est pas encore
-rentabilisé à ce volume. **FAISS approximatif (`IndexIVFFlat`) apporte un
-gain réel et mesuré de 2,31x**, tout en retrouvant exactement les mêmes
-20 résultats que le bruteforce sur cette requête (100% d'accord, pas de
-perte de pertinence observée ici).
+**Honest interpretation, not the naively expected conclusion**: at this scale
+(50,000 vectors), **exact FAISS (`IndexFlatIP`) brings no gain** — slightly
+slower than the plain numpy dot product (0.95x), because numpy already relies
+on optimised BLAS routines for this kind of operation, and the FAISS overhead
+does not pay off yet at this volume. **Approximate FAISS (`IndexIVFFlat`)
+brings a real, measured gain of 2.31x**, while finding exactly the same 20
+results as the brute force on this query (100% agreement, no loss of
+relevance observed here).
 
-**Limite de cette mesure** : un seul point de test (50 000 vecteurs, une
-requête). L'avantage de FAISS (surtout la variante exacte) devrait
-croître avec la taille du corpus — à des échelles bien plus grandes
-(centaines de milliers à millions de vecteurs), le bruteforce numpy
-devient linéairement plus coûteux alors que `IndexIVFFlat` reste
-sous-linéaire ; ce n'est pas mesuré ici (nécessiterait d'encoder un
-corpus bien plus grand, coûteux comme indiqué ci-dessus). L'accord à
-100% de l'IVF n'est pas non plus une garantie générale : `nprobe` (fixé
-ici à 10, soit 10% des clusters) contrôle un compromis vitesse/rappel
-qui devrait être revérifié avec un jeu de requêtes plus large avant
-d'être considéré fiable en production.
+**Limitation of this measurement**: a single test point (50,000 vectors, one
+query). The advantage of FAISS (especially the exact variant) should grow
+with the corpus size — at much larger scales (hundreds of thousands to
+millions of vectors), numpy brute force becomes linearly more expensive while
+`IndexIVFFlat` stays sub-linear; this is not measured here (it would require
+encoding a much larger corpus, expensive as stated above). The IVF's 100%
+agreement is not a general guarantee either: `nprobe` (set here to 10, i.e.
+10% of the clusters) controls a speed/recall trade-off that should be
+rechecked with a larger query set before being considered reliable in
+production.
 
-**Conclusion pour ce projet** : le choix déjà documenté (cache disque
-plutôt que FAISS par défaut) reste raisonnable à l'échelle actuellement
-opérée par l'application (sous-ensembles filtrés de quelques centaines à
-quelques milliers de marchés) — FAISS n'apporte de valeur mesurée qu'en
-version approximative, et seulement si le sous-ensemble à interroger
-devient significativement plus grand que ce qui est filtré aujourd'hui.
-Le prototype (index sauvegardé dans
-`data/processed/faiss_index_demo.bin`) reste disponible pour une
-itération future si le projet doit un jour interroger le corpus complet
-sans filtre strict préalable.
+**Conclusion for this project**: the choice already documented (on-disk cache
+rather than FAISS by default) stays reasonable at the scale the application
+currently operates at (filtered subsets of a few hundred to a few thousand
+contracts) — FAISS only brings measured value in its approximate version, and
+only if the subset to query becomes significantly larger than what is
+filtered today. The prototype (index saved in
+`data/processed/faiss_index_demo.bin`) remains available for a future
+iteration if the project ever has to query the full corpus without a prior
+strict filter.
 
-### Modèle d'embeddings plus grand : l'hypothèse "espaces verts" testée
+### Larger embedding model: the "green spaces" hypothesis tested
 
-**Ce qui a été fait** : réponse directe à la piste notée plus haut
-("un modèle plus grand pourrait faire mieux, à tester si le temps le
-permet") — comparaison de `paraphrase-multilingual-MiniLM-L12-v2`
-(modèle actuel, ~118M paramètres) à
-`paraphrase-multilingual-mpnet-base-v2` (~278M paramètres, même famille
-sentence-transformers), sur les 4 thèmes difficiles, via
-`src/search/compare_embedding_models.py` (lancement :
+**What was done**: a direct answer to the lead noted above ("a larger model
+could do better, to test if time allows") — comparison of
+`paraphrase-multilingual-MiniLM-L12-v2` (current model, ~118M parameters)
+with `paraphrase-multilingual-mpnet-base-v2` (~278M parameters, same
+sentence-transformers family), on the 4 hard themes, through
+`src/search/compare_embedding_models.py` (run with:
 `python -m src.search.compare_embedding_models`).
 
-**Résultat mesuré** :
+**Measured result**:
 
-| Thème | MiniLM (P@5 / P@10) | mpnet (P@5 / P@10) |
+| Theme | MiniLM (P@5 / P@10) | mpnet (P@5 / P@10) |
 |---|---|---|
-| cybersécurité | 0,4 / 0,2 | 0,4 / 0,2 |
-| travaux de voirie | 0,2 / 0,2 | **0,4** / **0,3** |
-| restauration scolaire | 0,6 / 0,3 | 0,6 / 0,3 |
-| espaces verts | 0,0 / 0,1 | 0,0 / **0,0** |
+| cybersécurité | 0.4 / 0.2 | 0.4 / 0.2 |
+| travaux de voirie | 0.2 / 0.2 | **0.4** / **0.3** |
+| restauration scolaire | 0.6 / 0.3 | 0.6 / 0.3 |
+| espaces verts | 0.0 / 0.1 | 0.0 / **0.0** |
 
-**Interprétation honnête, l'hypothèse initiale n'est pas confirmée** :
-le cas que ce test visait spécifiquement à corriger — "espaces verts",
-0,0 partout depuis le bloc 5 — **n'est pas résolu par le modèle plus
-grand**. mpnet reste à 0,0 en P@5 (comme MiniLM) et **régresse même
-légèrement en P@10** (0,1 → 0,0). L'hypothèse posée (MiniLM ne capture
-pas assez bien la proximité sémantique "maintenance des parcs
-municipaux" / "espaces verts") ne semble donc pas être la bonne
-explication — la taille du modèle n'est probablement pas le facteur
-limitant ici, plus vraisemblablement l'absence de tout candidat
-réellement pertinent dans l'échantillon interrogé, ou une reformulation
-trop éloignée pour n'importe quel modèle de cette famille.
+**Honest interpretation, the initial hypothesis is not confirmed**: the case
+this test specifically aimed to fix — "espaces verts", 0.0 everywhere since
+block 5 — **is not solved by the larger model**. mpnet stays at 0.0 in P@5
+(like MiniLM) and **even regresses slightly in P@10** (0.1 → 0.0). The
+hypothesis put forward (MiniLM does not capture well enough the semantic
+proximity "maintenance des parcs municipaux" / "espaces verts") therefore
+does not seem to be the right explanation — the model size is probably not
+the limiting factor here; more likely, there is no really relevant candidate
+in the queried sample, or the rephrasing is too distant for any model of this
+family.
 
-**Effet secondaire positif, sur un thème différent de celui visé** :
-mpnet améliore nettement "travaux de voirie" (P@5 : 0,2 → 0,4 ; P@10 :
-0,2 → 0,3), déjà identifié comme un cas où la fusion RRF diluait un
-signal BM25 correct — les deux autres thèmes (cybersécurité,
-restauration scolaire) sont inchangés.
+**Positive side effect, on a different theme from the one targeted**: mpnet
+clearly improves "travaux de voirie" (P@5: 0.2 → 0.4; P@10: 0.2 → 0.3),
+already identified as a case where the RRF fusion diluted a correct BM25
+signal — the two other themes (cybersecurity, school catering) are unchanged.
 
-**Conclusion pour ce projet** : pas de gain qui justifierait de changer
-le modèle par défaut — coût (modèle ~2,4x plus lourd, téléchargement de
-~1 Go, ré-encodage plus lent, cache dédié non partageable avec MiniLM)
-sans bénéfice sur le cas qui motivait le test. Le choix de MiniLM reste
-la meilleure décision risque/bénéfice pour ce projet ; l'amélioration
-observée sur "travaux de voirie" est un résultat secondaire intéressant
-mais insuffisant, seul, pour justifier un changement de modèle par
-défaut sur la base d'un seul thème (même prudence déjà exprimée pour la
-pondération RRF ci-dessous). Résultats complets sauvegardés dans
-`data/processed/comparaison_modeles_embeddings.csv`.
+**Conclusion for this project**: no gain that would justify changing the
+default model — a cost (model ~2.4x heavier, ~1 GB download, slower
+re-encoding, dedicated cache that cannot be shared with MiniLM) with no
+benefit on the case that motivated the test. Choosing MiniLM remains the
+best risk/benefit decision for this project; the improvement observed on
+"travaux de voirie" is an interesting secondary result but not enough, on its
+own, to justify changing the default model on the basis of a single theme
+(same caution already expressed for the RRF weighting below). Full results
+saved in `data/processed/comparaison_modeles_embeddings.csv`.
 
-## Test différé : transformation log des montants avant LOF
+## Deferred test: log transform of amounts before LOF
 
-Suggestion reçue lors de la toute première revue externe, testée
-maintenant plutôt que laissée en suspens indéfiniment.
+A suggestion received during the very first external review, tested now
+rather than left pending indefinitely.
 
-**Résultat** : avec une transformation log signée sur les montants
-(voir docs/decisions.md pour le détail), le taux d'accord entre
-Isolation Forest et LOF **triple** — de 4,5% (sans transformation) à
-**13,0%** (avec), sur les mêmes 5 tirages que la mesure de référence.
-La stabilité relative reste comparable (écart-type proportionnel
-similaire, ~19% dans les deux cas).
+**Result**: with a signed log transform on the amounts (see
+docs/decisions.md for the detail), the agreement rate between Isolation
+Forest and LOF **triples** — from 4.5% (without transform) to **13.0%**
+(with), over the same 5 draws as the reference measurement. The relative
+stability stays comparable (similar proportional standard deviation, ~19% in
+both cases).
 
-**Recommandation** : utiliser `transformation_log=True` pour toute
-analyse future — le paramètre existe (`build_feature_matrix`,
-`detect_isolation_forest`, `detect_lof`, `compare_methods`,
-`check_agreement_stability`), désactivé par défaut uniquement pour ne
-pas invalider silencieusement les chiffres déjà publiés ailleurs dans ce
-document (4,5% cité à plusieurs endroits en référence aux tirages
-initiaux).
+**Recommendation**: use `transformation_log=True` for any future analysis —
+the parameter exists (`build_feature_matrix`, `detect_isolation_forest`,
+`detect_lof`, `compare_methods`, `check_agreement_stability`), disabled by
+default only so as not to silently invalidate the figures already published
+elsewhere in this document (4.5% quoted in several places with reference to
+the initial draws).
 
-**Non fait, pour aller plus loin** : vérifier qualitativement si les
-anomalies détectées avec transformation ont plus de sens métier (pas
-seulement un meilleur taux d'accord statistique) — nécessiterait une
-inspection manuelle du contenu des nouvelles anomalies détectées,
-similaire à l'annotation humaine faite pour la recherche.
+**Not done, to go further**: check qualitatively whether the anomalies
+detected with the transform make more business sense (not just a better
+statistical agreement rate) — this would need a manual inspection of the
+content of the newly detected anomalies, similar to the human annotation done
+for search.
 
-## Bloc prédiction : régression sur offresRecues
+## Prediction block: regression on offresRecues
 
-**Ce qui fonctionne** : Random Forest bat nettement la baseline naïve
-et Ridge (R² réel = 0,676 vs -0,031 et 0,032), avec une erreur moyenne
-de 5,45 offres sur des valeurs allant de 0 à plusieurs milliers —
-raisonnable vu l'ampleur de la distribution.
+**What works**: Random Forest clearly beats the naive baseline and Ridge
+(real R² = 0.676 vs -0.031 and 0.032), with a mean error of 5.45 bids on
+values ranging from 0 to several thousand — reasonable given the spread of the
+distribution.
 
-**Limite majeure, assumée et non contournable** : le modèle n'apprend
-que sur les ~40% de marchés où `offresRecues` est renseigné, et ce
-sous-ensemble n'est **pas représentatif** du dataset complet — le taux
-de manquant varie de 31% à quasiment 100% selon le type de procédure.
-Concrètement : le modèle sera peu fiable, voire inutilisable, sur les
-procédures où `offresRecues` est presque toujours absent (ex:
-"Procédure concurrentielle avec négociation", ~100% manquant). Ce n'est
-pas un défaut du modèle en soi, mais une limite structurelle des données
-disponibles — aucune quantité d'ingénierie ne peut faire apprendre un
-modèle sur des exemples qui n'existent pas.
+**Major limitation, accepted and impossible to work around**: the model only
+learns on the ~40% of contracts where `offresRecues` is filled, and this
+subset is **not representative** of the full dataset — the missing rate
+varies from 31% to almost 100% depending on the procedure type. Concretely:
+the model will be unreliable, or even unusable, on the procedures where
+`offresRecues` is almost always missing (e.g. "Procédure concurrentielle avec
+négociation", ~100% missing). This is not a flaw of the model itself, but a
+structural limitation of the available data — no amount of engineering can
+make a model learn from examples that do not exist.
 
-**Limite secondaire** : Ridge sous-performe fortement en espace réel
-(R²=0,032) malgré un score correct en espace log (0,179) — signe que la
-régression linéaire simple ne capture pas bien les cas à très nombreuses
-offres (queue de distribution). Documenté comme illustration du fait que
-l'espace de mesure (log vs réel) peut donner des conclusions très
-différentes sur la qualité d'un modèle, pas comme un défaut de Ridge en
-tant que tel.
+**Secondary limitation**: Ridge underperforms strongly in real space
+(R²=0.032) despite a decent score in log space (0.179) — a sign that simple
+linear regression does not capture well the cases with very many bids (tail
+of the distribution). Documented as an illustration of the fact that the
+measurement space (log vs real) can lead to very different conclusions about
+a model's quality, not as a flaw of Ridge as such.
 
-**Bug bonus corrigé en marge** : `procedure` n'avait jamais été
-normalisée (16 valeurs se réduisent à 11 après correction — même
-problème que `nature` au bloc 1, jamais traité sur ce champ). Corrigé
-via un nouveau module de normalisation partagé
+**Bonus bug fixed on the side**: `procedure` had never been normalised (16
+values reduce to 11 after the fix — same problem as `nature` in block 1,
+never handled on this field). Fixed through a new shared normalisation module
 (`src/common/text_normalization.py`).
 
-**Itération suivante** : la centralisation, initialement partielle (le
-nouveau code utilisait le module commun, `cleaning.py` et
-`bm25_search.py` gardaient leur propre copie de la logique de retrait
-d'accents), a été complétée en isolant la partie sans risque de la
-duplication — le retrait d'accents NFKD lui-même, identique dans les
-trois endroits — dans une fonction `retirer_accents()` réutilisée
-partout. Comportement inchangé (mêmes tests de non-régression, toujours
-au vert) ; seule la duplication de code a disparu.
+**Next iteration**: the centralisation, initially partial (the new code used
+the common module, `cleaning.py` and `bm25_search.py` kept their own copy of
+the accent removal logic), was completed by isolating the risk-free part of
+the duplication — the NFKD accent removal itself, identical in the three
+places — in a `retirer_accents()` function reused everywhere. Behaviour
+unchanged (same non-regression tests, still green); only the code duplication
+disappeared.
 
-## Aller plus loin sur la prédiction : validation croisée et hyperparamètres
+## Going further on prediction: cross-validation and hyperparameters
 
-**Bug trouvé** : `dureeMois` contient des valeurs aberrantes (négatives,
-ou jusqu'à 31 410 mois soit ~2618 ans) — 0,09% des lignes, découvert via
-un R² catastrophique (~-10⁷¹) en validation croisée sur Ridge. Corrigé :
-`filtrer_cible_valide` exclut maintenant aussi `dureeMois` hors de la
-plage (0, 240] mois. Troisième variable (après `montant` et
-`offresRecues`) où ce dataset contient des valeurs numériquement
-aberrantes.
+**Bug found**: `dureeMois` contains aberrant values (negative, or up to
+31,410 months, i.e. ~2,618 years) — 0.09% of the rows, found through a
+catastrophic R² (~-10⁷¹) in cross-validation on Ridge. Fixed:
+`filtrer_cible_valide` now also excludes `dureeMois` outside the (0, 240]
+month range. Third variable (after `montant` and `offresRecues`) where this
+dataset contains numerically aberrant values.
 
-**Validation croisée (5-fold, confirme les résultats initiaux)** :
+**Cross-validation (5-fold, confirms the initial results)**:
 
-| Modèle | R² réel (single-split) | R² réel (5-fold CV) |
+| Model | Real R² (single split) | Real R² (5-fold CV) |
 |---|---|---|
-| Ridge | 0,032 | 0,039 ± 0,012 |
-| Random Forest | 0,676 | 0,633 ± 0,194 |
+| Ridge | 0.032 | 0.039 ± 0.012 |
+| Random Forest | 0.676 | 0.633 ± 0.194 |
 
-Random Forest a un écart-type notable entre plis (0,194, ~30% de sa
-moyenne) — sa performance n'est pas parfaitement stable, à garder en
-tête.
+Random Forest has a notable standard deviation across folds (0.194, ~30% of
+its mean) — its performance is not perfectly stable, to keep in mind.
 
-**Recherche d'hyperparamètres — résultat contre-intuitif, persistant même
-après correction** : le modèle sélectionné par `RandomizedSearchCV`
-optimisé sur le R² en espace log est moins bon en espace réel que le
-modèle par défaut (0,515 vs 0,596). Un scorer personnalisé en espace
-réel (`SCORER_ESPACE_REEL`) a été ajouté pour corriger ça — mais même
-avec ce scorer corrigé, le modèle sélectionné (0,517) reste **toujours
-moins bon** que la configuration par défaut sur le jeu de test retenu.
-Interprétation honnête : soit le budget de recherche (15 combinaisons,
-sous-échantillon de 50 000) est trop limité, soit les paramètres par
-défaut étaient déjà une configuration raisonnablement bonne pour ce
-problème — non tranché, rapporté tel quel plutôt que caché.
+**Hyperparameter search — a counter-intuitive result, persisting even after
+the fix**: the model selected by `RandomizedSearchCV` optimised on R² in log
+space is worse in real space than the default model (0.515 vs 0.596). A
+custom real-space scorer (`SCORER_ESPACE_REEL`) was added to fix this — but
+even with this fixed scorer, the selected model (0.517) stays **still worse**
+than the default configuration on the held-out test set. Honest
+interpretation: either the search budget (15 combinations, subsample of
+50,000) is too limited, or the default parameters were already a reasonably
+good configuration for this problem — not settled, reported as is rather than
+hidden.
 
-**Non fait, pour aller plus loin** : augmenter le budget de recherche
-(plus d'itérations, dataset complet) ; analyse plus fine du sous-ensemble
-où le modèle échoue le plus (au-delà du simple constat du biais de
-sélection).
+**Not done, to go further**: increase the search budget (more iterations,
+full dataset); a finer analysis of the subset where the model fails the most
+(beyond the mere observation of the selection bias).
 
-## Pondération RRF : résultat plus nuancé que prévu
+## RRF weighting: a more nuanced result than expected
 
-Testé sur "travaux de voirie" (requête difficile, 581 marchés pertinents) :
+Tested on "travaux de voirie" (hard query, 581 relevant contracts):
 
 | Configuration | P@5 | P@10 |
 |---|---|---|
-| Poids égal (référence) | 0,2 | 0,2 |
-| BM25 ×3 | 0,2 | **0,5** |
-| Embeddings ×3 | **0,4** | 0,3 |
+| Equal weight (reference) | 0.2 | 0.2 |
+| BM25 ×3 | 0.2 | **0.5** |
+| Embeddings ×3 | **0.4** | 0.3 |
 
-Favoriser BM25 améliore surtout le top 10 ; favoriser les embeddings
-améliore surtout le top 5 — l'inverse de l'hypothèse de départ (qui
-prévoyait que favoriser BM25 serait la bonne correction dans tous les
-cas). Pas de poids universellement meilleur identifié ; le paramètre
-`poids_fusion` reste optionnel plutôt que de changer le défaut sur la
-base d'un seul thème testé.
+Favouring BM25 mostly improves the top 10; favouring the embeddings mostly
+improves the top 5 — the opposite of the starting hypothesis (which expected
+favouring BM25 to be the right fix in every case). No universally better
+weight identified; the `poids_fusion` parameter stays optional rather than
+changing the default on the basis of a single tested theme.
 
-**Généralisation aux 3 autres thèmes** : `compare_weighted_rrf.py` a été
-étendu pour tester les 3 configurations (poids égal, BM25 x3,
-embeddings x3) sur les 4 thèmes difficiles plutôt qu'un seul (script
-disponible via `python -m src.search.compare_weighted_rrf`, résultats
-complets sauvegardés dans `data/processed/comparaison_rrf_pondere.csv`) :
+**Generalisation to the 3 other themes**: `compare_weighted_rrf.py` was
+extended to test the 3 configurations (equal weight, BM25 x3, embeddings x3)
+on the 4 hard themes rather than just one (script available through
+`python -m src.search.compare_weighted_rrf`, full results saved in
+`data/processed/comparaison_rrf_pondere.csv`):
 
-| Thème | Poids égal (P@5 / P@10) | BM25 x3 (P@5 / P@10) | Embeddings x3 (P@5 / P@10) |
+| Theme | Equal weight (P@5 / P@10) | BM25 x3 (P@5 / P@10) | Embeddings x3 (P@5 / P@10) |
 |---|---|---|---|
-| cybersécurité | 0,4 / 0,2 | 0,4 / 0,2 | 0,4 / 0,2 |
-| travaux de voirie | 0,2 / 0,2 | 0,2 / **0,5** | **0,4** / 0,3 |
-| restauration scolaire | 0,6 / 0,3 | 0,2 / 0,1 | 0,6 / **0,6** |
-| espaces verts | 0,0 / 0,1 | 0,0 / 0,0 | 0,0 / 0,0 |
+| cybersécurité | 0.4 / 0.2 | 0.4 / 0.2 | 0.4 / 0.2 |
+| travaux de voirie | 0.2 / 0.2 | 0.2 / **0.5** | **0.4** / 0.3 |
+| restauration scolaire | 0.6 / 0.3 | 0.2 / 0.1 | 0.6 / **0.6** |
+| espaces verts | 0.0 / 0.1 | 0.0 / 0.0 | 0.0 / 0.0 |
 
-**Conclusion, la question initiale est tranchée : le poids ne généralise
-pas.** Chaque thème réagit différemment, parfois en sens opposé :
-- **Favoriser BM25 (x3)** améliore nettement `travaux_voirie` (P@10 :
-  0,2 → 0,5) mais **dégrade fortement** `restauration_scolaire` (P@5 :
-  0,6 → 0,2 ; P@10 : 0,3 → 0,1) — l'inverse de ce qu'on observe sur
-  l'autre thème.
-- **Favoriser les embeddings (x3)** améliore `restauration_scolaire`
-  (P@10 : 0,3 → 0,6) et un peu `travaux_voirie` (P@5 : 0,2 → 0,4), sans
-  jamais faire pire que le poids égal sur aucun thème testé.
-- **cybersécurité et espaces verts sont insensibles au poids** : les
-  trois configurations donnent des scores identiques. Explication
-  probable : sur cybersécurité, BM25 et embeddings sont déjà globalement
-  d'accord sur le classement (peu de candidats à départager) ; sur
-  espaces verts, aucune des deux méthodes ne trouve de résultat pertinent
-  (0,0 partout, cf. limite du modèle d'embeddings déjà documentée
-  ci-dessus), donc changer leur pondération relative n'a rien à
-  redistribuer.
+**Conclusion, the initial question is settled: the weight does not
+generalise.** Each theme reacts differently, sometimes in opposite
+directions:
+- **Favouring BM25 (x3)** clearly improves `travaux_voirie` (P@10:
+  0.2 → 0.5) but **strongly degrades** `restauration_scolaire` (P@5:
+  0.6 → 0.2; P@10: 0.3 → 0.1) — the opposite of what is observed on the other
+  theme.
+- **Favouring the embeddings (x3)** improves `restauration_scolaire`
+  (P@10: 0.3 → 0.6) and slightly `travaux_voirie` (P@5: 0.2 → 0.4), without
+  ever doing worse than equal weight on any tested theme.
+- **Cybersecurity and green spaces are insensitive to the weight**: the three
+  configurations give identical scores. Probable explanation: on
+  cybersecurity, BM25 and the embeddings already broadly agree on the ranking
+  (few candidates to separate); on green spaces, neither method finds a
+  relevant result (0.0 everywhere, see the embedding model limitation already
+  documented above), so changing their relative weighting has nothing to
+  redistribute.
 
-Ceci confirme, avec des données sur les 4 thèmes plutôt qu'un seul, la
-prudence déjà exprimée : il n'existe pas de poids universellement
-meilleur pour ce corpus, et un poids optimisé sur un seul thème
-(`travaux_voirie` initialement) peut activement nuire à un autre
-(`restauration_scolaire`). Le paramètre `poids_fusion` reste donc
-optionnel, non activé par défaut.
+This confirms, with data on the 4 themes rather than just one, the caution
+already expressed: there is no universally better weight for this corpus,
+and a weight optimised on a single theme (`travaux_voirie` initially) can
+actively harm another (`restauration_scolaire`). The `poids_fusion` parameter
+therefore stays optional, not enabled by default.
 
-## Tests fonctionnels du dashboard (Playwright)
+## Dashboard functional tests (Playwright)
 
-**Ce qui est fait** : `tests/test_dashboard_functional.py`, teste
-réellement le rendu via un navigateur headless, au-delà du simple test
-d'import déjà existant.
+**What is done**: `tests/test_dashboard_functional.py` actually tests the
+rendering through a headless browser, beyond the existing import test.
 
-**Protection CI** : ces tests se sautent automatiquement si
-`data/raw/decp.parquet` est absent (toujours le cas sur la machine CI,
-le fichier n'étant jamais versionné) — pas d'échec en CI, juste un skip
-propre et rapide.
+**CI protection**: these tests skip automatically if `data/raw/decp.parquet`
+is missing (always the case on the CI machine, the file is never versioned) —
+no failure in CI, just a clean and fast skip.
 
-**Résultat final, après 9 tentatives indépendantes de correction (voir
-docs/decisions.md pour le détail complet de chacune : portabilité
-Windows, sélecteurs ARIA, délais progressifs, éléments plutôt que texte,
-attente de disparition du squelette, clic souris OS, isolation
-serveur+page par test, attente de fin de script, changement de version
-Streamlit)** :
+**Final result, after 9 independent fix attempts (see docs/decisions.md for
+the full detail of each: Windows portability, ARIA selectors, progressive
+timeouts, elements rather than text, waiting for the skeleton to disappear,
+OS mouse click, server+page isolation per test, waiting for the end of the
+script, Streamlit version change)**:
 
-| Test | Statut |
+| Test | Status |
 |---|---|
-| Titre de l'app affiché | ✅ Fiable |
-| Les 3 onglets présents | ✅ Fiable |
-| Tableau qualité affiché | ✅ Fiable |
-| Widgets onglet anomalies | ⚠️ `xfail` (limite headless documentée) |
-| Widgets onglet recherche | ⚠️ `xfail` (limite headless documentée) |
+| App title shown | ✅ Reliable |
+| The 3 tabs present | ✅ Reliable |
+| Quality table shown | ✅ Reliable |
+| Anomalies tab widgets | ⚠️ `xfail` (documented headless limitation) |
+| Search tab widgets | ⚠️ `xfail` (documented headless limitation) |
 
-**Les 2 derniers tests échouent de façon parfaitement reproductible**,
-y compris après changement de version de Streamlit (1.60.0 → 1.32.0,
-aucun effet — élimine l'hypothèse d'un bug de version spécifique).
-Théorie retenue : les widgets interactifs dépendent d'API de détection
-de visibilité qui se comportent différemment en mode headless qu'avec
-un vrai affichage — cohérent avec le fait que l'onglet actif au
-chargement initial (qualité) fonctionne parfaitement, mais pas ceux
-activés après coup par clic automatisé. **Le dashboard fonctionne
-correctement en usage réel** — validé à de multiples reprises par
-captures d'écran manuelles tout au long de ce projet (voir
-`docs/images/`) — ce n'est donc pas un bug du dashboard, mais une
-limite spécifique à l'automatisation headless.
+**The last 2 tests fail in a perfectly reproducible way**, including after a
+Streamlit version change (1.60.0 → 1.32.0, no effect — rules out the
+hypothesis of a version-specific bug). Theory adopted: the interactive
+widgets depend on visibility detection APIs that behave differently in
+headless mode than with a real display — consistent with the fact that the
+tab active at the initial load (quality) works perfectly, but not the ones
+activated afterwards by an automated click. **The dashboard works correctly
+in real use** — validated many times with manual screenshots throughout this
+project (see `docs/images/`) — so this is not a dashboard bug, but a
+limitation specific to headless automation.
 
-**Décision assumée** : marquer ces 2 tests `xfail` plutôt que de
-continuer à itérer indéfiniment. 3 tests sur 5 fiables représentent déjà
-un gain réel par rapport au simple test d'import qui existait avant, et
-ce point était explicitement le moins prioritaire des 5 recommandations
-de la synthèse finale — un cas clair où il fallait savoir s'arrêter
-plutôt que de poursuivre un problème à rendement décroissant.
+**Accepted decision**: mark these 2 tests `xfail` rather than keep iterating
+indefinitely. 3 reliable tests out of 5 already represent a real gain over
+the simple import test that existed before, and this point was explicitly
+the lowest priority of the 5 recommendations of the final summary — a clear
+case where one had to know when to stop rather than pursue a problem with
+diminishing returns.

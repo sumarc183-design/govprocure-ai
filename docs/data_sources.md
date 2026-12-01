@@ -1,57 +1,65 @@
-# Sources de données
+# Data sources
 
-## Données de la commande publique (open data)
+## Public procurement data (open data)
 
-- Source principale envisagée : data.economie.gouv.fr (données essentielles de la commande publique)
-- À vérifier avant de figer l'architecture (semaine 0.5) :
-  - granularité réelle (marché individuel vs agrégé) ;
-  - couverture temporelle (nombre d'années disponibles, continuité) ;
-  - complétude des champs clés (montant, durée, catégorie/CPV, localisation, procédure) ;
-  - fréquence de mise à jour ;
-  - format(s) disponibles (CSV, JSON, API).
+- Main source considered: data.economie.gouv.fr (données essentielles de la commande publique, the French public procurement "essential data")
+- To check before freezing the architecture (week 0.5):
+  - actual granularity (individual contract vs aggregated);
+  - time coverage (number of years available, continuity);
+  - completeness of the key fields (amount, duration, category/CPV, location, procedure);
+  - update frequency;
+  - available format(s) (CSV, JSON, API).
 
-## Notes d'audit
+## Audit notes
 
-**Source retenue** : fichier consolidé Parquet, décp.info / data.gouv.fr
+**Chosen source**: consolidated Parquet file, decp.info / data.gouv.fr
 ("données essentielles de la commande publique consolidées, format tabulaire").
-Choisi plutôt que le fichier officiel `decp_augmente` du ministère (obsolète)
-car plus exhaustif et directement exploitable en Parquet.
+Chosen over the ministry's official `decp_augmente` file (obsolete) because it
+is more exhaustive and directly usable as Parquet.
 
-**Volumétrie** : 3 141 176 lignes, 58 colonnes (22 colonnes conservées pour l'analyse).
+**Volume**: 3,141,176 rows, 58 columns (22 columns kept for the analysis).
 
-**Granularité réelle** : 1 ligne = (marché × titulaire), pas 1 ligne = 1 marché.
-Un même `uid` peut apparaître plusieurs fois si plusieurs titulaires sont
-associés à un même marché (cotraitance / groupement). Ce n'est **pas** un
-doublon — vérifié en comparant `titulaire_id` sur les lignes partageant un uid.
-Après regroupement (`group_by_marche`), on obtient environ 1,73M marchés
-uniques (sur la version "actuelle" du dataset).
+**Actual granularity**: 1 row = (contract × supplier), not 1 row = 1 contract.
+The same `uid` can appear several times when several suppliers are attached to
+the same contract (co-contracting / consortium). This is **not** a duplicate —
+checked by comparing `titulaire_id` across rows sharing a uid. After grouping
+(`group_by_marche`), there are about 1.73M unique contracts (on the "current"
+version of the dataset).
 
-**Versioning** : le champ `donneesActuelles` (bool) distingue la version
-actuelle d'un marché de ses versions historiques (modifications, via
-`modification_id`). Filtrer sur `donneesActuelles == True` pour une vue
-"état actuel".
+**Versioning**: the `donneesActuelles` field (bool) separates the current
+version of a contract from its historical versions (amendments, through
+`modification_id`). Filter on `donneesActuelles == True` for a "current state"
+view.
 
-**Résultats de l'audit qualité (`src/quality/audit.py`)** — voir aussi
-[limitations.md](limitations.md) :
+**Quality audit results (`src/quality/audit.py`)** — see also
+[limitations.md](limitations.md):
 
-| Colonne | Score | % manquant | Problème principal |
+| Column | Score | % missing | Main problem |
 |---|---|---|---|
-| `offresRecues` | 0.40 | ~60% | Très forte proportion de valeurs manquantes |
-| `montant` | 0.88 | ~2% | Valeurs négatives/nulles + valeurs extrêmes (>1 Md€) |
-| `procedure` | 0.90 | ~5% | Variantes de casse à normaliser |
-| `datePublicationDonnees` | 0.90 | ~5% | Quelques dates hors plage plausible |
-| `dateNotification` | 0.94 | ~1% | Quelques dates hors plage plausible |
-| `donneesActuelles` | 0.94 | ~1% | Valeurs nulles sur un champ censé être booléen |
-| `nature` | 0.95 | <1% | Variantes de casse à normaliser (ex: "Marché"/"MARCHE"/"marché") |
+| `offresRecues` | 0.40 | ~60% | Very high share of missing values |
+| `montant` | 0.88 | ~2% | Negative/zero values + extreme values (>EUR 1bn) |
+| `procedure` | 0.90 | ~5% | Case variants to normalise |
+| `datePublicationDonnees` | 0.90 | ~5% | A few dates outside the plausible range |
+| `dateNotification` | 0.94 | ~1% | A few dates outside the plausible range |
+| `donneesActuelles` | 0.94 | ~1% | Null values on a field supposed to be boolean |
+| `nature` | 0.95 | <1% | Case variants to normalise (e.g. "Marché"/"MARCHE"/"marché") |
 
-Les autres colonnes conservées ont un score ≥ 0.96.
+The other kept columns have a score ≥ 0.96.
 
-**Décisions prises suite à l'audit** :
-- Ne jamais dédupliquer naïvement sur `uid` seul (risque de perdre des
-  titulaires légitimes en cotraitance).
-- Normaliser `nature` et `procedure` (casse, accents) avant tout regroupement.
-- Traiter les montants négatifs/nuls et les montants > 1 Md€ comme des
-  candidats de premier plan pour le bloc détection d'anomalies (bloc 2),
-  plutôt que de simplement les exclure — à trancher selon le cas.
-- `offresRecues` : décider si le taux de complétude (~40%) le rend
-  exploitable tel quel ou seulement comme signal partiel.
+**Decisions taken after the audit**:
+- Never deduplicate naively on `uid` alone (risk of losing legitimate
+  co-contracting suppliers).
+- Normalise `nature` and `procedure` (case, accents) before any grouping.
+- Treat negative/zero amounts and amounts > EUR 1bn as prime candidates for
+  the anomaly detection block (block 2), rather than simply excluding them —
+  to be decided case by case.
+- `offresRecues`: decide whether its completeness rate (~40%) makes it usable
+  as is or only as a partial signal.
+
+## Demo sample
+
+`data/demo/decp_demo.parquet` holds a fixed random sample (seed 42) of 20,000
+contracts in their current version, and `data/demo/embeddings_demo.npz` their
+precomputed embeddings; both are built by `python -m src.dashboard.build_demo_data`.
+The DECP data is published under the Licence Ouverte / Open Licence 2.0
+(Etalab), which allows reuse provided the source is credited.

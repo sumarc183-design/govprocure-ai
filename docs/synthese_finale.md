@@ -1,143 +1,131 @@
-# Synthèse finale
+# Final summary
 
-Ce document résume, en une lecture, ce que le projet sait faire, ce
-qu'il ne sait pas faire, et ce qui serait fait différemment avant une
-mise en production réelle. Le détail complet de chaque résultat, bug,
-et décision se trouve dans `docs/decisions.md` (le pourquoi) et
-`docs/limitations.md` (les résultats et limites chiffrés).
+This document sums up, in one read, what the project can do, what it cannot
+do, and what would be done differently before a real production release. The
+full detail of each result, bug and decision is in `docs/decisions.md` (the
+why) and `docs/limitations.md` (the quantified results and limitations).
 
-## Ce que le projet sait faire
+## What the project can do
 
-**Qualité des données** — Score de fiabilité par colonne sur 3,14M
-lignes, détectant automatiquement montants incohérents (négatifs, ou
-supérieurs à 1 Md€), dates hors plage, catégories mal normalisées
-(casse/accents), sans jamais supprimer de données (flags plutôt que
-suppression, pour garder la traçabilité).
+**Data quality** — Reliability score per column on 3.14M rows, automatically
+detecting inconsistent amounts (negative, or above EUR 1bn), out-of-range
+dates and poorly normalised categories (case/accents), without ever deleting
+data (flags rather than deletion, to keep traceability).
 
-**Détection d'anomalies** — Isolation Forest et Local Outlier Factor
-comparés en profondeur sur les marchés (dédupliqués par cotraitance).
-Les deux méthodes ne sont d'accord que sur ~4,5% des cas — résultat
-stable et reproductible (écart-type 0,85% sur 5 tirages), cohérent avec
-des notions différentes de l'anomalie (globale vs contextuelle) plutôt
-qu'un signe de dysfonctionnement. Ce constat ne prouve pas à lui seul
-une réelle complémentarité utile — une validation métier resterait
-nécessaire pour le confirmer. Isolation Forest passe à l'échelle sur les
-3M lignes ; LOF non (limite mémoire au-delà de 2-3M lignes).
+**Anomaly detection** — Isolation Forest and Local Outlier Factor compared in
+depth on the contracts (deduplicated for co-contracting). The two methods
+agree on only ~4.5% of cases — a stable, reproducible result (standard
+deviation 0.85% over 5 draws), consistent with different notions of anomaly
+(global vs contextual) rather than a sign of malfunction. This finding alone
+does not prove a genuinely useful complementarity — a business validation
+would still be needed to confirm it. Isolation Forest scales to the 3M rows;
+LOF does not (memory limit beyond 2-3M rows).
 
-**Recherche hybride** — Filtres stricts (région, montant) + BM25 +
-embeddings sémantiques, fusionnés par Reciprocal Rank Fusion. Sur des
-requêtes reformulées sans aucun recouvrement lexical avec les mots
-attendus, le pipeline complet transforme un échec total de BM25 seul
-(score nul) en résultat exploitable sur 2 thèmes testés sur 4
-(cybersécurité, restauration scolaire) — preuve mesurée, pas supposée,
-de la valeur ajoutée des embeddings.
+**Hybrid search** — Strict filters (region, amount) + BM25 + semantic
+embeddings, fused with Reciprocal Rank Fusion. On queries rephrased with no
+lexical overlap with the expected words, the full pipeline turns a total
+failure of BM25 alone (zero score) into a usable result on 2 of the 4 tested
+themes (cybersecurity, school catering) — measured, not assumed, evidence of
+the value added by the embeddings.
 
-**Évaluation rigoureuse** — Precision@K, Recall@K et NDCG@K implémentés
-selon leur définition standard (après correction de deux bugs trouvés
-lors d'une revue externe), vérité terrain par mots-clés elle-même
-validée par un échantillon d'annotation humaine (100% d'accord sur 3
-thèmes sur 4).
+**Rigorous evaluation** — Precision@K, Recall@K and NDCG@K implemented
+according to their standard definition (after fixing two bugs found in an
+external review), with a keyword-based ground truth itself validated by a
+human annotation sample (100% agreement on 3 of the 4 themes).
 
-**Dashboard fonctionnel** — Interface Streamlit à 3 onglets, validée de
-bout en bout après chaque correction majeure, export CSV des résultats.
+**Working dashboard** — Three-tab Streamlit interface, validated end to end
+after each major fix, with CSV export of the results; an online demo runs on
+a 20,000-contract sample.
 
-**Documentation du raisonnement** — Chaque décision technique
-(pourquoi cette méthode plutôt qu'une autre) et chaque bug trouvé (y
-compris via une revue externe du code) sont documentés avec leur
-correction, pas seulement listés.
+**Documented reasoning** — Each technical decision (why this method rather
+than another) and each bug found (including through an external code review)
+is documented with its fix, not merely listed.
 
-**Régression supervisée** — Prédiction du nombre d'offres reçues par un
-marché (Random Forest, R² réel = 0,676, MAE = 5,45 offres), comparée à
-une baseline naïve et à une régression Ridge, avec un biais de sélection
-des données (taux de manquant dépendant du type de procédure) découvert
-et documenté plutôt qu'ignoré.
+**Supervised regression** — Prediction of the number of bids received by a
+contract (Random Forest, real R² = 0.676, MAE = 5.45 bids), compared with a
+naive baseline and a Ridge regression, with a data selection bias (missing
+rate depending on the procedure type) found and documented rather than
+ignored.
 
-## Ce que le projet ne sait pas faire (limites assumées)
+## What the project cannot do (accepted limitations)
 
-- **Ne détecte pas la fraude** — uniquement des anomalies statistiques à
-  faire vérifier par un humain. Aucune vérité terrain de fraude confirmée
-  n'existe pour entraîner un modèle supervisé, et ce choix méthodologique
-  est assumé plutôt que contourné artificiellement.
-- **La prédiction supervisée reste limitée à un cas d'usage** — la
-  régression sur `offresRecues` comble le manque de compétences en
-  apprentissage supervisé, mais reste soumise à un biais de sélection
-  fort (le sous-ensemble annoté n'est pas représentatif de toutes les
-  procédures). **Mise à jour** : validation croisée (5-fold) et
-  recherche d'hyperparamètres ont depuis été réalisées. Random Forest en
-  validation croisée : R² réel = 0,633 ± 0,194 (cohérent avec le résultat
-  initial de 0,676 sur un seul découpage, confirme que ce n'était pas un
-  coup de chance). La recherche d'hyperparamètres n'a en revanche **pas**
-  amélioré le résultat — le modèle "optimisé" reste moins bon que la
-  configuration par défaut sur le jeu de test retenu (0,517 contre
-  0,596), même après correction du score utilisé pour l'optimisation
-  (voir docs/limitations.md, "Aller plus loin sur la prédiction").
-- **Recherche lente sans cache, largement corrigée avec** — ~28 secondes
-  de temps de réponse sur un cas d'usage typique sans optimisation, parce
-  que les embeddings étaient recalculés à chaque requête. **Mise à jour** :
-  un cache disque des embeddings a été ajouté après cette synthèse
-  initiale — mesuré, il donne un gain de **47x** sur une recherche
-  répétée (23,7 s → 0,5 s). Limite résiduelle : le tout premier appel sur
-  un sous-ensemble de marchés jamais rencontré reste aussi lent qu'avant;
-  le gain ne profite qu'aux recherches répétées sur des filtres communs
-  (voir docs/limitations.md, "Itération post-bloc 5").
-- **Échec persistant sur certains thèmes de recherche** — même avec les
-  embeddings, la requête "maintenance des parcs municipaux" (reformulation
-  de "espaces verts") reste à 0% de précision. Le modèle d'embeddings
-  choisi (léger, pour tourner sur CPU) ne capture pas cette proximité
-  sémantique précise.
-- **Vérité terrain d'évaluation imparfaite** — construite par mots-clés,
-  partiellement biaisée pour le thème cybersécurité (mots-clés choisis
-  après avoir observé des résultats de recherche), validée seulement sur
-  32 exemples annotés, pas sur un jeu de test à grande échelle.
-- **RRF peut dégrader un résultat correct** — observé concrètement sur le
-  thème "travaux de voirie" : la fusion à poids égal entre BM25 et
-  embeddings a fait chuter la précision par rapport à BM25 seul, quand
-  BM25 avait par coïncidence un bon score et les embeddings un moins bon.
+- **It does not detect fraud** — only statistical anomalies to be checked by a
+  human. No confirmed fraud ground truth exists to train a supervised model,
+  and this methodological choice is accepted rather than artificially worked
+  around.
+- **Supervised prediction stays limited to one use case** — the regression on
+  `offresRecues` fills the supervised learning skills gap, but remains subject
+  to a strong selection bias (the labelled subset is not representative of
+  all procedures). **Update**: cross-validation (5-fold) and a hyperparameter
+  search have since been carried out. Random Forest in cross-validation: real
+  R² = 0.633 ± 0.194 (consistent with the initial 0.676 on a single split,
+  confirming it was not luck). The hyperparameter search, however, did **not**
+  improve the result — the "optimised" model stays worse than the default
+  configuration on the held-out test set (0.517 against 0.596), even after
+  fixing the score used for the optimisation (see docs/limitations.md, "Going
+  further on prediction").
+- **Slow search without cache, largely fixed with it** — ~28 seconds of
+  response time on a typical use case without optimisation, because the
+  embeddings were recomputed at each query. **Update**: an on-disk embedding
+  cache was added after this initial summary — measured, it gives a **47x**
+  gain on a repeated search (23.7 s → 0.5 s). Remaining limitation: the very
+  first call on a never-seen subset of contracts stays as slow as before; the
+  gain only benefits repeated searches on common filters (see
+  docs/limitations.md, "Post-block 5 iteration").
+- **Persistent failure on some search themes** — even with the embeddings, the
+  query "maintenance des parcs municipaux" (a rephrasing of "espaces verts",
+  green spaces) stays at 0% precision. The chosen embedding model
+  (lightweight, to run on CPU) does not capture this precise semantic
+  proximity.
+- **Imperfect evaluation ground truth** — built from keywords, partly biased
+  for the cybersecurity theme (keywords chosen after observing search
+  results), validated only on 32 annotated examples (since extended to 80),
+  not on a large-scale test set.
+- **RRF can degrade a correct result** — observed concretely on the "travaux de
+  voirie" (road works) theme: equal-weight fusion between BM25 and the
+  embeddings lowered the precision compared with BM25 alone, when BM25
+  happened to score well and the embeddings less so.
 
-## Ce qui serait fait différemment en production
+## What would be done differently in production
 
-1. ✅ **Fait (partiellement) — Précalculer les embeddings.** Un cache
-   disque a été ajouté (gain mesuré : 47x, 23,7s → 0,5s sur une
-   recherche répétée). Reste non fait : un vrai index FAISS/Qdrant
-   couvrant l'intégralité du corpus (1,73M marchés), qui nécessiterait un
-   calcul batch d'environ 14h sur cette machine sans GPU — hors
-   périmètre réalisé, mais chemin clair pour la suite.
-2. ✅ **Fait — Centraliser la normalisation.** Un module commun
-   (`src/common/text_normalization.py`) a été créé après avoir trouvé un
-   4e cas du même problème (`procedure`, jamais normalisée), d'abord
-   utilisé uniquement pour le nouveau code (bloc prédiction). **Mise à
-   jour** : la primitive réellement dupliquée (le retrait d'accents NFKD)
-   a depuis été extraite (`retirer_accents()`) et est maintenant réutilisée
-   par `cleaning.py` et `bm25_search.py` aussi, sans changement de
-   comportement (mêmes tests de non-régression, toujours au vert) — voir
-   docs/decisions.md.
-3. **Tester un modèle d'embeddings plus grand** pour les cas où le modèle
-   léger actuel échoue (ex: "espaces verts"), en évaluant le compromis
-   avec le temps de calcul supplémentaire.
-4. **Étendre l'annotation humaine** au-delà de 32 exemples et de 4 thèmes,
-   avec un vrai annotateur indépendant du projet, pour une validation
-   plus robuste de la méthodologie d'évaluation.
-5. **Reconsidérer la stratégie de fusion RRF** à la lumière du cas
-   "travaux de voirie" — envisager une pondération non uniforme ou un
-   score composite, en testant empiriquement si ça corrige la régression
-   observée sans introduire de nouveaux problèmes.
-6. ✅ **Fait — Transformation log des montants avant LOF.** Testée
-   (log signé, gère les montants négatifs) : taux d'accord Isolation
-   Forest/LOF triplé (4,5% → 13,0%). Recommandée pour tout usage futur.
-7. ✅ **Fait (partiellement) — Tests de non-régression du dashboard.**
-   `tests/test_dashboard_functional.py` (Playwright), au-delà du smoke
-   test d'import. 3 tests sur 5 fiables (titre, onglets, tableau
-   qualité). 2 tests (interaction avec les widgets après clic
-   automatisé) marqués `xfail` après 9 tentatives de correction
-   indépendantes — limite documentée de l'automatisation headless de
-   Streamlit, pas un bug du dashboard (fonctionne normalement en usage
-   réel, validé à de multiples reprises par captures d'écran manuelles).
+1. ✅ **Done (partly) — Precompute the embeddings.** An on-disk cache was added
+   (measured gain: 47x, 23.7 s → 0.5 s on a repeated search). Not done yet: a
+   real FAISS/Qdrant index covering the whole corpus (1.73M contracts), which
+   would need a batch computation of about 14 hours on this machine without a
+   GPU — outside the completed scope, but a clear path forward.
+2. ✅ **Done — Centralise normalisation.** A common module
+   (`src/common/text_normalization.py`) was created after finding a fourth
+   case of the same problem (`procedure`, never normalised), first used only
+   for new code (prediction block). **Update**: the primitive actually
+   duplicated (NFKD accent removal) has since been extracted
+   (`retirer_accents()`) and is now reused by `cleaning.py` and
+   `bm25_search.py` too, with no behaviour change (same non-regression tests,
+   still green) — see docs/decisions.md.
+3. **Test a larger embedding model** for the cases where the current
+   lightweight model fails (e.g. "espaces verts"), weighing the trade-off with
+   the extra compute time.
+4. **Extend human annotation** beyond the current examples and 4 themes, with a
+   real annotator independent of the project, for a more robust validation of
+   the evaluation methodology.
+5. **Reconsider the RRF fusion strategy** in light of the "travaux de voirie"
+   case — consider non-uniform weighting or a composite score, testing
+   empirically whether it fixes the observed regression without introducing
+   new problems.
+6. ✅ **Done — Log transform of amounts before LOF.** Tested (signed log,
+   handles negative amounts): the Isolation Forest/LOF agreement rate tripled
+   (4.5% → 13.0%). Recommended for any future use.
+7. ✅ **Done (partly) — Dashboard non-regression tests.**
+   `tests/test_dashboard_functional.py` (Playwright), beyond the import smoke
+   test. 3 of the 5 tests are reliable (title, tabs, quality table). 2 tests
+   (widget interaction after an automated click) are marked `xfail` after 9
+   independent fix attempts — a documented limitation of Streamlit headless
+   automation, not a dashboard bug (it works normally in real use, validated
+   many times with manual screenshots).
 
-## En une phrase
+## In one sentence
 
-Le projet démontre une chaîne complète et fonctionnelle (qualité →
-anomalies → recherche → interface), avec des résultats mesurés
-honnêtement plutôt qu'idéalisés, plusieurs bugs réels trouvés et
-corrigés en cours de route (dont certains via une revue externe), et une
-compréhension claire de ses propres limites — ce qui compte, pour ce
-projet, autant que le code lui-même.
+The project demonstrates a complete, working chain (quality → anomalies →
+search → interface), with results measured honestly rather than idealised,
+several real bugs found and fixed along the way (some through an external
+review), and a clear understanding of its own limitations — which matters, for
+this project, as much as the code itself.

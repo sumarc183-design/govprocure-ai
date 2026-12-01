@@ -1,51 +1,52 @@
-# Statut de livraison
+# Delivery status
 
-## Résumé exécutif
+## Executive summary
 
-**GovProcure AI v1.0 est finalisé comme démonstrateur professionnel de data science appliquée à la commande publique.** Il met à disposition une chaîne cohérente allant de l'audit des données au dashboard, avec une documentation explicite des compromis et limites.
+**GovProcure AI v1.0 is completed as a professional demonstrator of data science applied to public procurement.** It provides a coherent chain from data audit to dashboard, with explicit documentation of the trade-offs and limitations.
 
-| Élément | Statut |
+| Item | Status |
 |---|---|
-| Périmètre fonctionnel v1.0 | Terminé |
-| Documentation produit et technique | Disponible |
-| Tests, lint et typage | Intégrés à la CI GitHub Actions |
-| Jeu de données | Externe et non versionné ; procédure de récupération documentée |
-| Déploiement public / production | Hors périmètre |
+| v1.0 functional scope | Done |
+| Product and technical documentation | Available |
+| Tests, lint and typing | Part of the GitHub Actions CI |
+| Dataset | External and not versioned; download procedure documented; a 20,000-contract demo sample is versioned |
+| Online demo | [govprocure-ai.streamlit.app](https://govprocure-ai.streamlit.app/) |
+| Public deployment / production | Out of scope |
 
-## Ce qui est livré
+## What is delivered
 
-- Audit de qualité et nettoyage non destructif des données DECP.
-- Détection d'anomalies par Isolation Forest et LOF, interprétée comme aide à la priorisation humaine.
-- Recherche hybride associant filtres, BM25, embeddings multilingues et Reciprocal Rank Fusion.
-- Évaluation de la recherche avec Precision@K, Recall@K et NDCG@K.
-- Interface Streamlit et export CSV.
-- Modèle de régression pour `offresRecues`, comparé à une baseline et à Ridge.
-- Tests automatisés, lint Ruff, vérification de types Mypy et CI.
+- Quality audit and non-destructive cleaning of the DECP data.
+- Anomaly detection with Isolation Forest and LOF, interpreted as a human prioritisation aid.
+- Hybrid search combining filters, BM25, multilingual embeddings and Reciprocal Rank Fusion.
+- Search evaluation with Precision@K, Recall@K and NDCG@K.
+- Streamlit interface and CSV export.
+- Regression model for `offresRecues`, compared with a baseline and Ridge.
+- Automated tests, Ruff lint, Mypy type checking and CI.
 
-## Conditions de reproduction
+## Reproduction conditions
 
-1. Installer les dépendances avec `pip install -r requirements.txt`.
-2. Télécharger le Parquet DECP et le placer dans `data/raw/decp.parquet`.
-3. Lancer `streamlit run src/dashboard/app.py` ou les scripts de chaque module.
-4. Exécuter `pytest tests/ -v`, `ruff check src/ tests/` et `mypy --ignore-missing-imports src/`.
+1. Install the dependencies with `pip install -r requirements.txt`.
+2. Download the DECP Parquet file and place it in `data/raw/decp.parquet` (otherwise the dashboard uses the demo sample).
+3. Run `streamlit run src/dashboard/app.py` or each module's scripts.
+4. Run `pytest tests/ -v`, `ruff check src/ tests/` and `mypy --ignore-missing-imports src/`.
 
-Les tests fonctionnels du dashboard dépendent volontairement du jeu de données local et de Playwright. Ils sont donc séparés des contrôles exécutés en CI sans dataset.
+The functional dashboard tests deliberately depend on the local dataset and Playwright. They are therefore separate from the checks run in CI without the dataset.
 
-## Validation de livraison
+## Delivery validation
 
-La livraison v1.0 est considérée terminée lorsque :
+The v1.0 delivery is considered complete when:
 
-- les dépendances sont résolubles avec des versions épinglées ;
-- la CI est verte sur la branche principale ;
-- le README explique l'installation, les données, l'utilisation et les limites ;
-- les résultats chiffrés et les choix méthodologiques restent traçables dans `docs/` ;
-- aucune fonctionnalité annoncée ne transforme une anomalie statistique en preuve de fraude.
+- the dependencies can be resolved with pinned versions;
+- CI is green on the main branch;
+- the README explains installation, data, usage and limitations;
+- the figures and methodological choices remain traceable in `docs/`;
+- no announced feature turns a statistical anomaly into evidence of fraud.
 
-## Limites importantes
+## Important limitations
 
-- Les résultats dépendent de la version téléchargée d'un dataset mis à jour fréquemment.
-- Le modèle supervisé ne couvre que les marchés dont `offresRecues` est renseigné ; ce sous-ensemble est biaisé.
-- Les embeddings sont calculés sur CPU et le premier appel sur un nouveau sous-ensemble reste coûteux.
-- Une mise en production demanderait notamment un index vectoriel, un mécanisme d'actualisation, une validation métier, une authentification et une supervision.
+- The results depend on the downloaded version of a frequently updated dataset.
+- The supervised model only covers contracts where `offresRecues` is filled; this subset is biased.
+- The embeddings are computed on CPU, and the first call on a new subset remains expensive.
+- A production release would notably need a vector index, a refresh mechanism, business validation, authentication and monitoring.
 
-Pour les résultats détaillés, consulter la [synthèse finale](synthese_finale.md), les [limites](limitations.md) et la [roadmap](roadmap.md).
+For the detailed results, see the [final summary](synthese_finale.md), the [limitations](limitations.md) and the [roadmap](roadmap.md).

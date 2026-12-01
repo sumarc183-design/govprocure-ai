@@ -1,51 +1,51 @@
-# Roadmap produit et technique
+# Product and technical roadmap
 
-## Statut actuel
+## Current status
 
-**Version : v1.0 — finalisée**
-**Positionnement : démonstrateur data/IA reproductible pour l'analyse de la commande publique française.**
+**Version: v1.0 — completed**
+**Positioning: reproducible data/AI demonstrator for analysing French public procurement.**
 
-La version v1.0 couvre le périmètre annoncé. Les éléments ci-dessous sont livrés, documentés et couverts par la chaîne de qualité du dépôt. Les pistes post-v1.0 sont des améliorations identifiées ; elles ne sont pas présentées comme des fonctionnalités déjà disponibles.
+Version v1.0 covers the announced scope. The items below are delivered, documented and covered by the repository's quality chain. The post-v1.0 leads are identified improvements; they are not presented as features already available.
 
-## Livré en v1.0
+## Delivered in v1.0
 
-| Domaine | État | Livrable | Preuve / documentation |
+| Area | Status | Deliverable | Evidence / documentation |
 |---|---|---|---|
-| Fondations | Terminé | Repo Python, dépendances épinglées, CI, données externes documentées | `README.md`, `.github/workflows/tests.yml` |
-| Qualité des données | Terminé | Audit par colonne, normalisation et règles de cohérence | `src/quality/`, `docs/data_sources.md` |
-| Anomalies | Terminé | Isolation Forest + LOF, déduplication par marché, tests de stabilité | `src/anomaly/`, `docs/limitations.md` |
-| Recherche hybride | Terminé | Filtres, BM25, embeddings, RRF et métriques d'évaluation | `src/search/`, `docs/decisions.md` |
-| Interface | Terminé | Dashboard Streamlit et export CSV | `src/dashboard/` |
-| Prédiction | Terminé | Baseline, Ridge et Random Forest sur `offresRecues` | `src/prediction/` |
-| Consolidation | Terminé | Documentation des biais, correctifs méthodologiques, tests et validation CI | `docs/synthese_finale.md`, `tests/` |
+| Foundations | Done | Python repository, pinned dependencies, CI, documented external data | `README.md`, `.github/workflows/tests.yml` |
+| Data quality | Done | Per-column audit, normalisation and consistency rules | `src/quality/`, `docs/data_sources.md` |
+| Anomalies | Done | Isolation Forest + LOF, deduplication by contract, stability tests | `src/anomaly/`, `docs/limitations.md` |
+| Hybrid search | Done | Filters, BM25, embeddings, RRF and evaluation metrics | `src/search/`, `docs/decisions.md` |
+| Interface | Done | Streamlit dashboard and CSV export; online demo on a 20,000-contract sample ([govprocure-ai.streamlit.app](https://govprocure-ai.streamlit.app/)) | `src/dashboard/` |
+| Prediction | Done | Baseline, Ridge and Random Forest on `offresRecues` | `src/prediction/` |
+| Consolidation | Done | Bias documentation, methodological fixes, tests and CI validation | `docs/synthese_finale.md`, `tests/` |
 
-## Améliorations post-v1.0
+## Post-v1.0 improvements
 
-| Priorité | Sujet | Objectif | Critère de complétion |
+| Priority | Topic | Goal | Completion criterion |
 |---|---|---|---|
-| Haute | Index vectoriel persistant | Pré-calculer les embeddings de tout le corpus dans FAISS ou Qdrant | Recherche sémantique sur le corpus complet sans recalcul à la requête |
-| Haute | Jeu d'évaluation humain | Étendre et séparer l'annotation de la personne qui construit les requêtes | Jeu de test versionné, protocole d'annotation et accord inter-annotateur mesurés |
-| Moyenne | Modèle d'embeddings | Comparer un modèle multilingue plus performant au modèle CPU léger | Gain de qualité mesuré sur les requêtes difficiles, avec coût documenté |
-| Moyenne | Fusion des rangs | Évaluer les poids RRF sur un corpus de requêtes plus large | Poids sélectionnés sur validation, sans dégrader les requêtes de référence |
-| Moyenne | Observabilité des données | Suivre volume, schéma, taux de manquants et dérive entre deux téléchargements | Rapport de drift automatisé et seuils d'alerte documentés |
-| Basse | Déploiement | Ajouter API, authentification, stockage et supervision | Architecture, sécurité et SLA définis avant toute mise à disposition externe |
+| High | Persistent vector index | Precompute the embeddings of the whole corpus in FAISS or Qdrant | Semantic search on the full corpus with no recomputation at query time |
+| High | Human evaluation set | Extend the annotation and separate it from the person who builds the queries (80 judgements today, 1 annotator, 4 easy queries) | Versioned test set, annotation protocol and measured inter-annotator agreement |
+| Medium | Embedding model | Compare a stronger multilingual model with the lightweight CPU model | Quality gain measured on the difficult queries, with a documented cost |
+| Medium | Rank fusion | Evaluate the RRF weights on a larger query set | Weights selected on validation, without degrading the reference queries |
+| Medium | Data observability | Track volume, schema, missing rates and drift between two downloads | Automated drift report and documented alert thresholds |
+| Low | Deployment | Add an API, authentication, storage and monitoring | Architecture, security and SLA defined before any external release |
 
-## Hors périmètre v1.0
+## Out of scope for v1.0
 
-Les sujets suivants nécessitent une décision produit, des données supplémentaires ou une infrastructure dédiée. Ils ne font pas partie du livrable actuel :
+The following topics need a product decision, more data or dedicated infrastructure. They are not part of the current deliverable:
 
-- qualification juridique ou détection automatique de fraude ;
-- décision automatisée sur un marché public ;
-- mise à jour temps réel des données ;
-- index vectoriel complet et hébergé ;
-- gestion des utilisateurs, droits d'accès, API publique et SLA.
+- legal qualification or automatic fraud detection;
+- automated decision on a public contract;
+- real-time data updates;
+- a complete, hosted vector index;
+- user management, access rights, public API and SLA.
 
-## Principes d'évolution
+## Evolution principles
 
-Toute évolution significative doit :
+Any significant change must:
 
-1. partir d'un besoin métier ou d'une limite documentée ;
-2. inclure des critères de succès quantifiés ;
-3. préserver la traçabilité des données et des décisions ;
-4. être testée dans la CI et documentée dans le changelog ;
-5. ne jamais transformer une anomalie statistique en accusation de fraude.
+1. start from a business need or a documented limitation;
+2. include quantified success criteria;
+3. preserve the traceability of data and decisions;
+4. be tested in CI and documented in the changelog;
+5. never turn a statistical anomaly into a fraud accusation.
