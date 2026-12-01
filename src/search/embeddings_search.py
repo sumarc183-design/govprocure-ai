@@ -42,6 +42,8 @@ import numpy as np
 import pandas as pd
 from sentence_transformers import SentenceTransformer
 
+from src.search.bm25_search import trier_par_score
+
 _MODEL_NAME = "paraphrase-multilingual-MiniLM-L12-v2"
 _model_cache: dict[str, SentenceTransformer] = {}
 
@@ -160,5 +162,4 @@ class EmbeddingIndex:
 
         result = self.df.copy()
         result["embedding_score"] = scores
-        result = result.sort_values("embedding_score", ascending=False).head(top_k)
-        return result
+        return trier_par_score(result, "embedding_score").head(top_k)

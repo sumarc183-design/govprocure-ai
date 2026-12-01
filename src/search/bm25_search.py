@@ -134,5 +134,17 @@ class BM25Index:
 
         result = self.df.copy()
         result["bm25_score"] = scores
-        result = result.sort_values("bm25_score", ascending=False).head(top_k)
-        return result
+        # Only documents sharing at least one term with the query are
+        # candidates: a zero score is no lexical signal, and giving such
+        # documents a rank would let them weigh in the RRF fusion (independent
+        # audit, 1 December 2026).
+        result = result[result["bm25_score"] > 0]
+        return trier_par_score(result, "bm25_score").head(top_k)
+
+
+def trier_par_score(df: pd.DataFrame, score_column: str, id_column: str = "uid") -> pd.DataFrame:
+    """Sorts by decreasing score; equal scores are ordered by id (when the
+    column exists) so that the ranking never depends on the row order."""
+    if id_column in df.columns:
+        return df.sort_values([score_column, id_column], ascending=[False, True], kind="mergesort")
+    return df.sort_values(score_column, ascending=False, kind="mergesort")

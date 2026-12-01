@@ -103,8 +103,17 @@ def search(
         "n_marches_apres_filtre_strict": len(df_filtre),
     }
 
-    if len(df_filtre) == 0 or not parsed.texte_libre.strip():
+    if len(df_filtre) == 0:
         return df_filtre.head(top_k), explication
+
+    if not parsed.texte_libre.strip():
+        # Filters only, nothing to rank by relevance: the largest contracts
+        # first, then by uid, an explicit order rather than the file order.
+        explication["ordre"] = "amount, largest first (query without free text)"
+        ordonne = df_filtre.sort_values(
+            ["montant", "uid"], ascending=[False, True], na_position="last", kind="mergesort"
+        )
+        return ordonne.head(top_k).reset_index(drop=True), explication
 
     bm25_index = BM25Index(df_filtre)
     ranking_bm25 = bm25_index.search(parsed.texte_libre, top_k=bm25_candidates)
@@ -126,9 +135,18 @@ def search(
     result = df_filtre[df_filtre["uid"].isin(fused_top["uid"])].merge(
         fused_top, on="uid"
     )
-    result = result.sort_values("rrf_score", ascending=False).reset_index(drop=True)
+    result = result.sort_values(
+        ["rrf_score", "uid"], ascending=[False, True], kind="mergesort"
+    ).reset_index(drop=True)
 
+    explication["ordre"] = "relevance (RRF fusion of BM25 and embeddings)"
     explication["n_candidats_bm25"] = len(ranking_bm25)
     explication["n_candidats_embeddings"] = len(ranking_embeddings)
+    # No abstention threshold yet (it would need calibrating on off-topic
+    # queries): the best semantic similarity is reported so that a weak
+    # result set can at least be spotted.
+    explication["meilleur_score_embeddings"] = (
+        float(ranking_embeddings["embedding_score"].max()) if len(ranking_embeddings) else None
+    )
 
     return result, explication

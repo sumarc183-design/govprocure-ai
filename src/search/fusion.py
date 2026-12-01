@@ -70,5 +70,11 @@ def reciprocal_rank_fusion(
         [{"uid": uid, "rrf_score": score} for uid, score in scores.items()]
     )
     result = result.rename(columns={"uid": id_column})
-    result = result.sort_values("rrf_score", ascending=False).reset_index(drop=True)
+    if result.empty:
+        return pd.DataFrame(columns=[id_column, "rrf_score"])
+    # Equal scores are ordered by id, so the fused ranking never depends on
+    # the order in which contracts were met.
+    result = result.sort_values(
+        ["rrf_score", id_column], ascending=[False, True], kind="mergesort"
+    ).reset_index(drop=True)
     return result
