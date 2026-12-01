@@ -3,14 +3,14 @@ line-length = 100
 target-version = "py311"
 
 [tool.ruff.lint]
-# Règles activées volontairement limitées à ce qui attrape des bugs réels
-# (imports/variables inutilisés, f-strings sans placeholder, bugs classiques
-# pyflakes) plutôt qu'une configuration de style exhaustive — cohérent avec
-# le reste du projet (pragmatique, pas de complexité ajoutée sans bénéfice
-# mesuré).
+# Enabled rules deliberately limited to what catches real bugs
+# (unused imports/variables, f-strings without placeholders, classic pyflakes
+# bugs) rather than an exhaustive style configuration — consistent with the
+# rest of the project (pragmatic, no complexity added without a measured
+# benefit).
 select = ["E", "F", "W", "I"]
 ignore = [
-    "E501",  # ligne trop longue : déjà couvert en pratique par line-length, non bloquant
+    "E501",  # line too long: already covered in practice by line-length, non-blocking
 ]
 
 [tool.mypy]

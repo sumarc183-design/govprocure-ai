@@ -1,25 +1,25 @@
 """
-Script d'évaluation du moteur de recherche sur le jeu de requêtes de test.
+Search engine evaluation script on the set of test queries.
 
-Lancement : python -m src.search.run_evaluation
+Run: python -m src.search.run_evaluation
 
-Affiche Precision@K, Recall@K et NDCG@K pour BM25 seul et pour le
-pipeline hybride complet (BM25 + embeddings + RRF), sur :
-- REQUETES_TEST : requêtes "faciles" (vocabulaire proche des mots-clés
-  de vérité terrain) ;
-- REQUETES_TEST_DIFFICILES : mêmes thèmes reformulés sans recouvrement
-  lexical avec la vérité terrain, pour évaluer spécifiquement l'apport
-  des embeddings (voir docs/decisions.md, section Bloc 5).
+Shows Precision@K, Recall@K and NDCG@K for BM25 alone and for the full
+hybrid pipeline (BM25 + embeddings + RRF), on:
+- REQUETES_TEST: "easy" queries (vocabulary close to the ground-truth
+  keywords);
+- REQUETES_TEST_DIFFICILES: the same themes rephrased with no lexical
+  overlap with the ground truth, to evaluate specifically what the
+  embeddings bring (see docs/decisions.md, Block 5 section).
 
-Nécessite un accès internet la première fois (téléchargement du modèle
-d'embeddings) pour la partie pipeline complet.
+Needs internet access the first time (embedding model download) for the
+full pipeline part.
 
-Taille d'échantillon PAR REQUÊTE (pas une taille unique pour toutes) :
-voir `src.search.evaluation.TAILLE_ECHANTILLON_PAR_THEME` pour le détail
-et le raisonnement (centralisé là, réutilisé aussi par run_annotation.py
-et compare_weighted_rrf.py, pour éviter que ce problème de lenteur déjà
-rencontré une fois ici ne se reproduise dans un script similaire — ce
-qui est arrivé une première fois avant cette centralisation).
+Sample size PER QUERY (not a single size for all): see
+`src.search.evaluation.TAILLE_ECHANTILLON_PAR_THEME` for the detail and the
+reasoning (centralised there, also reused by run_annotation.py and
+compare_weighted_rrf.py, so that this slowness problem already met once
+here does not recur in a similar script — which did happen once before this
+centralisation).
 """
 
 from src.quality.loader import load_current_only
@@ -39,7 +39,7 @@ def _afficher_tableau(titre, lignes):
     print("=" * 78)
     print(titre)
     print("=" * 78)
-    print(f"{'Requête':<30} {'n_ech':>7} {'n_pert':>7} {'P@5':>6} {'R@5':>6} {'NDCG@5':>8} {'P@10':>6} {'R@10':>6}")
+    print(f"{'Query':<30} {'n_samp':>7} {'n_rel':>7} {'P@5':>6} {'R@5':>6} {'NDCG@5':>8} {'P@10':>6} {'R@10':>6}")
     for r in lignes:
         print(
             f"{r['nom']:<30} {r.get('n_echantillon', '-'):>7} {r.get('n_pertinents_corpus', '-'):>7} "
@@ -82,12 +82,12 @@ def main():
         columns=["uid", "objet", "montant", "acheteur_region_nom"],
     )
     df = df.dropna(subset=["objet"])
-    print(f"Corpus disponible : {len(df):,} marchés (taille d'échantillon adaptée par thème, voir en-tête du script)")
+    print(f"Available corpus: {len(df):,} contracts (sample size adapted per theme, see the script header)")
 
-    _afficher_tableau("BM25 seul — requêtes faciles", evaluer_bm25_seul(df, REQUETES_TEST))
-    _afficher_tableau("BM25 seul — requêtes difficiles (sans recouvrement lexical)", evaluer_bm25_seul(df, REQUETES_TEST_DIFFICILES))
-    _afficher_tableau("Pipeline complet (BM25+embeddings+RRF) — requêtes faciles", evaluer_pipeline_complet(df, REQUETES_TEST))
-    _afficher_tableau("Pipeline complet (BM25+embeddings+RRF) — requêtes difficiles", evaluer_pipeline_complet(df, REQUETES_TEST_DIFFICILES))
+    _afficher_tableau("BM25 only — easy queries", evaluer_bm25_seul(df, REQUETES_TEST))
+    _afficher_tableau("BM25 only — difficult queries (no lexical overlap)", evaluer_bm25_seul(df, REQUETES_TEST_DIFFICILES))
+    _afficher_tableau("Full pipeline (BM25+embeddings+RRF) — easy queries", evaluer_pipeline_complet(df, REQUETES_TEST))
+    _afficher_tableau("Full pipeline (BM25+embeddings+RRF) — difficult queries", evaluer_pipeline_complet(df, REQUETES_TEST_DIFFICILES))
 
 
 if __name__ == "__main__":

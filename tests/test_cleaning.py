@@ -26,9 +26,9 @@ def dirty_df():
 
 def test_normalize_nature_unifies_variants(dirty_df):
     result = normalize_nature(dirty_df)
-    # Les 3 premières variantes de "marché" doivent devenir identiques
+    # The first 3 variants of "marché" must become identical
     assert result.loc[0, "nature"] == result.loc[1, "nature"] == result.loc[2, "nature"]
-    # L'original est conservé
+    # The original is kept
     assert result.loc[1, "nature_original"] == "MARCHE"
 
 
@@ -44,14 +44,14 @@ def test_flag_date_issues_ignores_missing(dirty_df):
     result = flag_date_issues(dirty_df)
     assert result.loc[1, "dateNotification_hors_plage"] == True  # noqa: E712
     assert result.loc[0, "dateNotification_hors_plage"] == False  # noqa: E712
-    # Une date manquante (NaT) ne doit pas être flaggée comme hors plage
+    # A missing date (NaT) must not be flagged as out of range
     assert result.loc[2, "dateNotification_hors_plage"] == False  # noqa: E712
 
 
 def test_clean_pipeline_preserves_row_count(dirty_df):
     result = clean_pipeline(dirty_df)
     assert len(result) == len(dirty_df)
-    # Aucune ligne perdue, uniquement des colonnes ajoutées
+    # No row lost, only columns added
     assert "nature_original" in result.columns
     assert "montant_extreme" in result.columns
     assert "dateNotification_hors_plage" in result.columns

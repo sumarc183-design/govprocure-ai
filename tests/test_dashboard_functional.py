@@ -1,37 +1,34 @@
 """
-Tests fonctionnels du dashboard Streamlit, via Playwright.
+Functional tests of the Streamlit dashboard, through Playwright.
 
-Va au-delà du simple smoke test d'import (test_dashboard.py) : lance
-réellement le serveur Streamlit et un navigateur headless, pour vérifier
-que l'interface se rend correctement et que la navigation entre onglets
-fonctionne — attrape des régressions visuelles/fonctionnelles qu'un test
-d'import ne peut pas voir.
+Goes beyond the plain import smoke test (test_dashboard.py): actually starts
+the Streamlit server and a headless browser, to check that the interface
+renders correctly and that navigating between tabs works — catches
+visual/functional regressions that an import test cannot see.
 
-Nécessite :
-- `pip install -r requirements-dev.txt` (playwright n'est pas dans les
-  dépendances principales de `requirements.txt` — c'est un outil de
-  test, pas une dépendance de l'application elle-même)
-- `playwright install chromium` (télécharge le navigateur, une seule fois,
-  accès internet requis — non exécutable dans un environnement sans accès
-  réseau, voir docs/limitations.md)
+Requires:
+- `pip install -r requirements-dev.txt` (playwright is not among the main
+  dependencies of `requirements.txt` — it is a testing tool, not a
+  dependency of the application itself)
+- `playwright install chromium` (downloads the browser, once, internet
+  access required — cannot run in an environment without network access,
+  see docs/limitations.md)
 
-Ne teste PAS l'onglet Recherche avec le vrai modèle d'embeddings (trop
-lent pour un test automatisé, ~28 secondes par recherche sans cache
-selon le benchmark du bloc 5) — seulement que l'onglet s'affiche et que
-les widgets (champ de texte, slider) sont présents.
+Does NOT test the Search tab with the real embedding model (too slow for an
+automated test, ~28 seconds per search without cache according to the
+block 5 benchmark) — only that the tab shows up and that the widgets (text
+field, slider) are present.
 
-Isolation complète (serveur ET page, function-scoped) :
-après plusieurs échecs reproductibles (widgets bloqués en état
-"squelette de chargement", `page.goto()` qui ne se termine jamais même
-après 120s), diagnostic final : le serveur Streamlit lui-même reste
-bloqué de façon permanente après le calcul lourd de l'audit qualité
-(3,14M lignes), pas seulement lent. La seule protection fiable est de
-donner à CHAQUE test son propre serveur Streamlit indépendant (port
-différent), en plus de sa propre page/navigateur — élimine toute
-possibilité de corruption ou de blocage côté serveur entre les tests.
-Coût : chaque test repaye le prix du démarrage complet (imports lourds
-sentence-transformers/torch, ~30-90s) ; suite de tests nettement plus
-longue (potentiellement 5-10 minutes), mais isolation réellement totale.
+Full isolation (server AND page, function-scoped): after several
+reproducible failures (widgets stuck in a "loading skeleton" state,
+`page.goto()` never finishing even after 120s), final diagnosis: the
+Streamlit server itself stays permanently stuck after the heavy quality
+audit computation (3.14M rows), not just slow. The only reliable protection
+is to give EACH test its own independent Streamlit server (different port),
+in addition to its own page/browser — removes any possibility of corruption
+or blocking on the server side between tests. Cost: each test pays the full
+startup price again (heavy sentence-transformers/torch imports, ~30-90s); a
+much longer test suite (possibly 5-10 minutes), but truly total isolation.
 """
 
 import socket
@@ -48,19 +45,19 @@ DONNEES_PRESENTES = Path("data/raw/decp.parquet").exists()
 pytestmark = pytest.mark.skipif(
     not DONNEES_PRESENTES,
     reason=(
-        "data/raw/decp.parquet absent (fichier volontairement non versionné, "
-        "voir .gitignore) — ces tests fonctionnels nécessitent le vrai dataset "
-        "pour que le dashboard puisse se charger. Normal que ce test soit "
-        "sauté en CI ; à exécuter en local avec le fichier téléchargé (voir "
-        "README, section 'Récupérer les données')."
+        "data/raw/decp.parquet missing (deliberately unversioned file, "
+        "see .gitignore) — these functional tests need the real dataset "
+        "for the dashboard to load. It is normal for this test to be "
+        "skipped in CI; run it locally with the downloaded file (see the "
+        "README, 'Getting the data' section)."
     ),
 )
 
 
 def _port_libre() -> int:
-    """Trouve un port TCP libre sur la machine, pour que chaque test lance
-    son serveur sur un port différent (évite tout conflit avec un port
-    précédent pas encore totalement libéré par l'OS).
+    """Finds a free TCP port on the machine, so that each test starts its
+    server on a different port (avoids any clash with a previous port not
+    yet fully released by the OS).
     """
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
         s.bind(("localhost", 0))
@@ -69,14 +66,14 @@ def _port_libre() -> int:
 
 @pytest.fixture(scope="function")
 def serveur_streamlit():
-    """Démarre un serveur Streamlit INDÉPENDANT (port dédié) pour CHAQUE
-    test, l'arrête proprement à la fin de ce test précis.
+    """Starts an INDEPENDENT Streamlit server (dedicated port) for EACH test,
+    and stops it cleanly at the end of that precise test.
 
-    Function-scoped (pas module-scoped comme au départ) : voir la
-    docstring du module pour le diagnostic complet qui a mené à ce choix
-    (le serveur partagé restait bloqué de façon permanente après le
-    calcul lourd de l'audit qualité, dans TOUS les tests suivants, quel
-    que soit le mécanisme de navigation/clic essayé).
+    Function-scoped (not module-scoped as at first): see the module
+    docstring for the full diagnosis that led to this choice (the shared
+    server stayed permanently stuck after the heavy quality audit
+    computation, in ALL the following tests, whatever the
+    navigation/click mechanism tried).
     """
     port = _port_libre()
     url = f"http://localhost:{port}"
@@ -106,8 +103,8 @@ def serveur_streamlit():
                 f"--- stderr ---\n{stderr.decode(errors='replace')}"
             )
         except subprocess.TimeoutExpired:
-            details = "(impossible de récupérer les logs du process)"
-        pytest.fail(f"Le serveur Streamlit n'a pas démarré à temps.\n{details}")
+            details = "(unable to retrieve the process logs)"
+        pytest.fail(f"The Streamlit server did not start in time.\n{details}")
 
     yield url
 
@@ -120,24 +117,24 @@ def serveur_streamlit():
 
 @pytest.fixture(scope="function")
 def page(serveur_streamlit, tmp_path_factory):
-    """Ouvre une nouvelle page de navigateur headless sur un serveur tout
-    juste démarré, dédié à ce test précis (voir fixture serveur_streamlit).
+    """Opens a new headless browser page on a freshly started server,
+    dedicated to this precise test (see the serveur_streamlit fixture).
 
-    Note importante : `app.py` importe (via engine.py -> embeddings_search.py)
-    sentence-transformers/torch au niveau module, donc AVANT même que
-    Streamlit exécute le script et affiche quoi que ce soit. Ces imports
-    peuvent prendre 30-90s au premier lancement selon la machine (souvent
-    plus lent sur Windows que Linux pour ces bibliothèques).
+    Important note: `app.py` imports (through engine.py ->
+    embeddings_search.py) sentence-transformers/torch at module level, hence
+    BEFORE Streamlit even runs the script and displays anything. These
+    imports can take 30-90s on first launch depending on the machine (often
+    slower on Windows than on Linux for these libraries).
     """
     playwright_module = pytest.importorskip(
-        "playwright.sync_api", reason="playwright non installé (pip install playwright)"
+        "playwright.sync_api", reason="playwright not installed (pip install playwright)"
     )
     with playwright_module.sync_playwright() as p:
         try:
             browser = p.chromium.launch()
         except Exception as e:
             pytest.skip(
-                f"Navigateur Chromium non installé (playwright install chromium) : {e}"
+                f"Chromium browser not installed (playwright install chromium): {e}"
             )
         page = browser.new_page()
         page.goto(serveur_streamlit, timeout=120_000)
@@ -153,17 +150,17 @@ def page(serveur_streamlit, tmp_path_factory):
             except Exception:
                 pass
             pytest.fail(
-                f"Le contenu de la page n'est jamais apparu après 120s.\n"
-                f"Capture d'écran : {capture}\n"
-                f"HTML de la page : {html}"
+                f"The page content never appeared after 120s.\n"
+                f"Screenshot: {capture}\n"
+                f"Page HTML: {html}"
             )
         yield page
         browser.close()
 
 
 def _capturer_diagnostic(page, nom: str):
-    """Sauvegarde une capture d'écran + le HTML de la page, pour diagnostiquer
-    visuellement un échec plutôt que de deviner à l'aveugle.
+    """Saves a screenshot + the page HTML, to diagnose a failure visually
+    rather than guessing blindly.
     """
     import os
 
@@ -175,15 +172,15 @@ def _capturer_diagnostic(page, nom: str):
         page.screenshot(path=capture, full_page=True)
         with open(html, "w", encoding="utf-8") as f:
             f.write(page.content())
-        print(f"\nDiagnostic sauvegardé : {capture} et {html}")
+        print(f"\nDiagnostic saved: {capture} and {html}")
     except Exception as e:
-        print(f"\nImpossible de sauvegarder le diagnostic : {e}")
+        print(f"\nUnable to save the diagnostic: {e}")
 
 
 def _cliquer_onglet(page, nom_onglet: str):
-    """Clique sur un onglet Streamlit via un clic souris brut aux
-    coordonnées du centre de l'élément (plus proche d'une vraie
-    interaction matérielle qu'un locator.click() synthétique).
+    """Clicks a Streamlit tab through a raw mouse click at the coordinates of
+    the element's centre (closer to a real hardware interaction than a
+    synthetic locator.click()).
     """
     try:
         locator = page.get_by_role("tab", name=nom_onglet)
@@ -207,64 +204,63 @@ def test_dashboard_affiche_le_titre(page):
 
 def test_dashboard_affiche_les_trois_onglets(page):
     contenu = page.content()
-    assert "Qualité des données" in contenu
-    assert "Détection d'anomalies" in contenu
-    assert "Recherche" in contenu
+    assert "Data quality" in contenu
+    assert "Anomaly detection" in contenu
+    assert "Search" in contenu
 
 
 def test_onglet_qualite_affiche_le_tableau(page):
-    """L'onglet Qualité est affiché par défaut au chargement — son tableau
-    doit être visible sans avoir à cliquer sur quoi que ce soit.
+    """The Quality tab is shown by default on load — its table must be
+    visible without clicking anything.
     """
     try:
-        page.wait_for_selector("text=marchés analysés", timeout=90_000)
+        page.wait_for_selector("text=contracts analysed", timeout=90_000)
     except Exception:
         _capturer_diagnostic(page, "qualite")
         raise
     contenu = page.content()
-    assert "marchés analysés" in contenu
+    assert "contracts analysed" in contenu
 
 
 @pytest.mark.xfail(
     reason=(
-        "Limite connue et acceptée après 9 tentatives indépendantes de "
-        "correction (voir docs/decisions.md, 'Tests fonctionnels du "
-        "dashboard' pour le détail complet) : portabilité Windows, "
-        "sélecteurs ARIA, délais progressifs (10s->120s), éléments plutôt "
-        "que texte, attente de disparition du squelette, clic souris brut "
-        "OS, isolation serveur+page par test, attente de fin de script, et "
-        "changement de version Streamlit (1.60.0->1.32.0, aucun effet). "
-        "Théorie retenue : les widgets interactifs Streamlit dépendent "
-        "d'API de détection de visibilité (type IntersectionObserver) qui "
-        "se comportent différemment en mode headless qu'avec un vrai "
-        "affichage — l'onglet actif au chargement initial s'hydrate "
-        "normalement, ceux activés après coup par un clic automatisé non. "
-        "Le dashboard fonctionne correctement en usage réel (validé à de "
-        "nombreuses reprises par captures d'écran manuelles tout au long "
-        "du projet) — ce n'est pas un bug du dashboard, mais une limite "
-        "de l'automatisation headless elle-même."
+        "Known limitation, accepted after 9 independent fix attempts "
+        "(see docs/decisions.md, 'Dashboard functional "
+        "tests' for the full detail): Windows portability, "
+        "ARIA selectors, progressive delays (10s->120s), elements rather "
+        "than text, waiting for the skeleton to disappear, raw OS mouse "
+        "click, server+page isolation per test, waiting for the script to end, and "
+        "a Streamlit version change (1.60.0->1.32.0, no effect). "
+        "Retained theory: Streamlit interactive widgets depend "
+        "on visibility-detection APIs (IntersectionObserver-like) that "
+        "behave differently in headless mode than with a real "
+        "display — the tab active on initial load hydrates "
+        "display normally, those activated afterwards by an automated click do not. "
+        "The dashboard works correctly in real use (validated "
+        "many times with manual screenshots throughout "
+        "the project) — this is not a dashboard bug, but a limitation "
+        "of headless automation itself."
     ),
     strict=False,
 )
 def test_onglet_anomalies_affiche_le_bouton_et_le_slider(page):
-    """Vérifie la présence des éléments widgets eux-mêmes (slider, bouton).
+    """Checks the presence of the widget elements themselves (slider, button).
 
-    Attend d'abord que le script Streamlit COMPLET ait fini de s'exécuter
-    (signal : le caption "marchés analysés" de l'onglet qualité) avant de
-    cliquer sur cet onglet — cause racine trouvée après de nombreuses
-    itérations : Streamlit exécute tout le script Python dans l'ordre en
-    une seule passe (titre -> audit qualité -> onglets suivants). Le
-    titre "GovProcure AI" apparaît quasi instantanément (première ligne
-    du script), bien avant que l'audit qualité (bloquant, plusieurs
-    dizaines de secondes) ait fini de tourner — et donc bien avant que le
-    code de CET onglet (exécuté après, dans le même script linéaire) ait
-    seulement eu la chance de s'exécuter et d'envoyer son contenu au
-    navigateur. Cliquer trop tôt bascule l'affichage sur un panneau
-    d'onglet qui n'a tout simplement rien reçu du serveur pour l'instant
-    (pas un widget bloqué : du contenu qui n'existe pas encore).
+    First waits for the COMPLETE Streamlit script to finish running
+    (signal: the "contracts analysed" caption of the quality tab) before
+    clicking this tab — root cause found after many iterations: Streamlit
+    runs the whole Python script in order in a single pass (title -> quality
+    audit -> next tabs). The "GovProcure AI" title appears almost instantly
+    (first line of the script), well before the quality audit (blocking,
+    several tens of seconds) has finished — and therefore well before the
+    code of THIS tab (run afterwards, in the same linear script) has even had
+    a chance to run and send its content to the browser. Clicking too early
+    switches the display to a tab panel that has simply received nothing
+    from the server yet (not a stuck widget: content that does not exist
+    yet).
     """
-    page.wait_for_selector("text=marchés analysés", timeout=90_000)
-    _cliquer_onglet(page, "Détection d'anomalies")
+    page.wait_for_selector("text=contracts analysed", timeout=90_000)
+    _cliquer_onglet(page, "Anomaly detection")
     try:
         panneau_actif = page.locator("[data-testid='stTabPanel']:not([inert])")
         panneau_actif.locator("[data-testid='stSkeleton']").first.wait_for(
@@ -279,23 +275,22 @@ def test_onglet_anomalies_affiche_le_bouton_et_le_slider(page):
 
 @pytest.mark.xfail(
     reason=(
-        "Même limite connue que test_onglet_anomalies_affiche_le_bouton_et_le_slider "
-        "— voir docs/decisions.md, 'Tests fonctionnels du dashboard' pour "
-        "le détail complet des 9 tentatives de correction."
+        "Same known limitation as test_onglet_anomalies_affiche_le_bouton_et_le_slider "
+        "— see docs/decisions.md, 'Dashboard functional tests' for "
+        "the full detail of the 9 fix attempts."
     ),
     strict=False,
 )
 def test_onglet_recherche_affiche_le_champ_de_requete(page):
-    """Ne lance PAS de vraie recherche (nécessiterait le modèle
-    d'embeddings, ~28s) — vérifie seulement que le champ de saisie est
-    présent.
+    """Does NOT run a real search (would need the embedding model, ~28s) —
+    only checks that the input field is present.
 
-    Même attente préalable que le test anomalies (voir sa docstring pour
-    le diagnostic complet) : le script complet doit avoir fini de
-    s'exécuter avant de cliquer sur cet onglet.
+    Same preliminary wait as the anomaly test (see its docstring for the full
+    diagnosis): the complete script must have finished running before
+    clicking this tab.
     """
-    page.wait_for_selector("text=marchés analysés", timeout=90_000)
-    _cliquer_onglet(page, "Recherche")
+    page.wait_for_selector("text=contracts analysed", timeout=90_000)
+    _cliquer_onglet(page, "Search")
     try:
         panneau_actif = page.locator("[data-testid='stTabPanel']:not([inert])")
         panneau_actif.locator("[data-testid='stSkeleton']").first.wait_for(

@@ -1,32 +1,31 @@
 """
-Fusion de plusieurs classements via Reciprocal Rank Fusion (RRF).
+Fusion of several rankings through Reciprocal Rank Fusion (RRF).
 
-Pourquoi RRF plutôt qu'une moyenne pondérée des scores bruts : voir
-docs/decisions.md, section "Bloc 3 — Recherche hybride". En résumé,
-BM25 et la similarité cosinus des embeddings n'ont pas la même échelle ;
-RRF ne compare que les rangs (positions dans chaque classement), ce qui
-évite le problème de normalisation et de pondération arbitraire.
+Why RRF rather than a weighted average of raw scores: see
+docs/decisions.md, section "Block 3 — Hybrid search". In short, BM25 and the
+cosine similarity of embeddings do not share the same scale; RRF only
+compares ranks (positions in each ranking), which avoids the normalisation
+problem and arbitrary weighting.
 
-Formule : pour un document apparaissant au rang r dans un classement,
-son score RRF pour ce classement est poids * 1 / (k + r). k est une
-constante (60 par défaut, valeur standard dans la littérature) qui
-amortit l'écart entre les tout premiers rangs — sans k, la différence
-entre le rang 1 et le rang 2 serait disproportionnée par rapport à la
-différence entre le rang 50 et le rang 51.
+Formula: for a document at rank r in a ranking, its RRF score for that
+ranking is weight * 1 / (k + r). k is a constant (60 by default, the
+standard value in the literature) that dampens the gap between the very
+first ranks — without k, the difference between rank 1 and rank 2 would be
+disproportionate compared with the difference between rank 50 and rank 51.
 
-Pondération (weights) : ajoutée suite à la découverte du bloc 5 (cas
-"travaux de voirie") où la fusion à poids égal a dégradé un résultat
-BM25 pourtant correct par coïncidence lexicale. Poids égaux (1.0, 1.0)
-par défaut — reproduit le comportement d'origine sans changement. Voir
-docs/decisions.md pour le résultat empirique de la comparaison
-pondérée/non pondérée sur ce cas précis.
+Weighting (weights): added after the block 5 finding ("travaux de voirie",
+road works, case) where equal-weight fusion degraded a BM25 result that was
+correct thanks to a lexical coincidence. Equal weights (1.0, 1.0) by
+default — reproduces the original behaviour unchanged. See
+docs/decisions.md for the empirical result of the weighted/unweighted
+comparison on this precise case.
 """
 
 from __future__ import annotations
 
 import pandas as pd
 
-RRF_K = 60  # constante standard, voir docstring du module
+RRF_K = 60  # standard constant, see the module docstring
 
 
 def reciprocal_rank_fusion(
@@ -35,32 +34,30 @@ def reciprocal_rank_fusion(
     k: int = RRF_K,
     weights: list[float] | None = None,
 ) -> pd.DataFrame:
-    """Fusionne plusieurs classements (dataframes triés par pertinence) en un seul.
+    """Fuses several rankings (dataframes sorted by relevance) into one.
 
-    Chaque dataframe dans `rankings` doit être trié du plus pertinent au
-    moins pertinent (l'ordre des lignes fait foi, pas une colonne de score
-    particulière) et contenir la colonne `id_column` pour identifier les
-    marchés de façon unique.
+    Each dataframe in `rankings` must be sorted from most to least relevant
+    (the row order is what counts, not a particular score column) and
+    contain the `id_column` column to identify contracts uniquely.
 
-    weights : poids appliqué à chaque classement (même ordre que
-    `rankings`). None (par défaut) = poids égaux (1.0 chacun), comportement
-    identique à la version non pondérée d'origine. Un poids plus élevé
-    donne plus d'importance au classement correspondant dans la fusion
-    finale.
+    weights: weight applied to each ranking (same order as `rankings`). None
+    (default) = equal weights (1.0 each), identical behaviour to the original
+    unweighted version. A higher weight gives more importance to the
+    corresponding ranking in the final fusion.
 
-    Un marché absent d'un classement (ex: filtré en amont, ou score nul)
-    ne contribue simplement pas au score RRF pour ce classement — il n'est
-    pas pénalisé au-delà de son absence.
+    A contract missing from a ranking (e.g. filtered upstream, or zero score)
+    simply does not contribute to the RRF score for that ranking — it is not
+    penalised beyond its absence.
 
-    Retourne un dataframe avec les colonnes [id_column, rrf_score], trié
-    par rrf_score décroissant.
+    Returns a dataframe with the columns [id_column, rrf_score], sorted by
+    decreasing rrf_score.
     """
     if weights is None:
         weights = [1.0] * len(rankings)
     if len(weights) != len(rankings):
         raise ValueError(
-            f"weights doit avoir la même longueur que rankings "
-            f"({len(weights)} fourni(s) pour {len(rankings)} classement(s))"
+            f"weights must have the same length as rankings "
+            f"({len(weights)} given for {len(rankings)} ranking(s))"
         )
 
     scores: dict = {}

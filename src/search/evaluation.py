@@ -1,19 +1,19 @@
 """
-Métriques d'évaluation du moteur de recherche : Precision@K et NDCG@K.
+Search engine evaluation metrics: Precision@K and NDCG@K.
 
-Méthodologie assumée et limite honnête : en l'absence d'annotation humaine
-(coûteuse et hors périmètre raisonnable pour ce projet), la "vérité
-terrain" est construite par mots-clés — un marché est considéré pertinent
-pour une requête de test s'il contient l'un des mots-clés associés dans
-son `objet`. C'est une approximation, pas une vérité terrain parfaite :
-- Elle peut sous-estimer la pertinence (un marché pertinent mais formulé
-  différemment des mots-clés choisis sera compté comme non pertinent).
-- Elle peut légèrement biaiser en faveur de BM25 (qui matche aussi des
-  mots-clés) par rapport aux embeddings (qui pourraient capter des
-  synonymes non couverts par la liste de mots-clés).
-Malgré cette limite, elle permet de mesurer objectivement si le pipeline
-s'améliore ou se dégrade au fil des itérations — plus utile qu'aucune
-mesure du tout.
+Accepted methodology and honest limitation: without human annotation
+(costly and beyond reasonable scope for this project), the "ground truth" is
+built from keywords — a contract is considered relevant for a test query if
+its `objet` contains one of the associated keywords. This is an
+approximation, not a perfect ground truth:
+- It may underestimate relevance (a relevant contract phrased differently
+  from the chosen keywords will count as not relevant).
+- It may slightly favour BM25 (which also matches keywords) over the
+  embeddings (which might capture synonyms not covered by the keyword list).
+Despite this limitation, it measures objectively whether the pipeline
+improves or degrades across iterations — more useful than no measure at all.
+
+The test queries and keywords are in French, like the corpus.
 """
 
 from __future__ import annotations
@@ -26,18 +26,16 @@ import pandas as pd
 
 
 def _normaliser(text: str) -> str:
-    """Même normalisation (minuscules, sans accents) que bm25_search.py,
-    pour que la vérité terrain et le moteur de recherche jugent le texte
-    de la même façon.
+    """Same normalisation (lowercase, no accents) as bm25_search.py, so that the
+    ground truth and the search engine judge the text the same way.
 
-    Bug trouvé lors de l'extension de l'annotation manuelle à 80 exemples :
-    l'apostrophe typographique (’, U+2019) n'est pas décomposée par NFKD et
-    était donc silencieusement supprimée par l'encodage ASCII, collant les
-    mots ("D’INFORMATION" -> "dinformation" au lieu de "d information") et
-    cassant le matching avec des mots-clés contenant un espace à cet
-    endroit ("securite des systemes d information"). Remplacée par un
-    espace avant l'encodage pour que les deux formes convergent vers la
-    même chaîne normalisée.
+    Bug found while extending the manual annotation to 80 examples: the
+    typographic apostrophe (’, U+2019) is not decomposed by NFKD and was
+    therefore silently dropped by the ASCII encoding, gluing the words
+    together ("D’INFORMATION" -> "dinformation" instead of "d information")
+    and breaking matches with keywords containing a space at that position
+    ("securite des systemes d information"). Replaced with a space before
+    encoding so that both forms converge to the same normalised string.
     """
     text = text.lower().replace("’", " ").replace("'", " ")
     text = unicodedata.normalize("NFKD", text).encode("ascii", errors="ignore").decode("ascii")
@@ -45,25 +43,24 @@ def _normaliser(text: str) -> str:
 
 
 def est_pertinent(objet: str, mots_cles: list[str]) -> bool:
-    """Un marché est jugé pertinent si son objet contient au moins un des
-    mots-clés (normalisés, insensibles à la casse/accents)."""
+    """A contract is judged relevant if its subject contains at least one of the
+    keywords (normalised, case/accent-insensitive)."""
     objet_norm = _normaliser(str(objet))
     return any(_normaliser(mc) in objet_norm for mc in mots_cles)
 
 
 def precision_at_k(objets_retournes: list[str], mots_cles: list[str], k: int) -> float:
-    """Proportion de résultats pertinents parmi les k premiers retournés.
+    """Share of relevant results among the first k returned.
 
-    Définition standard en recherche d'information : on divise toujours
-    par k, pas par le nombre réel de résultats retournés. Si le moteur ne
-    retourne que 2 résultats pour k=10, les 8 positions manquantes comptent
-    comme non pertinentes (précision pénalisée), plutôt que d'être ignorées.
+    Standard definition in information retrieval: always divide by k, not by
+    the actual number of results returned. If the engine returns only 2
+    results for k=10, the 8 missing positions count as not relevant
+    (penalised precision), instead of being ignored.
 
-    Correction suite à une revue externe : la version précédente divisait
-    par len(top_k) (le nombre réel de résultats), ce qui masquait
-    silencieusement les cas où le moteur retourne trop peu de résultats —
-    un moteur qui ne retourne qu'un seul résultat parfaitement pertinent
-    obtenait Precision@10 = 1.0 au lieu de 0.1.
+    Fix after an external review: the previous version divided by
+    len(top_k) (the actual number of results), which silently hid the cases
+    where the engine returns too few results — an engine returning a single,
+    perfectly relevant result got Precision@10 = 1.0 instead of 0.1.
     """
     top_k = objets_retournes[:k]
     if k == 0:
@@ -78,33 +75,30 @@ def ndcg_at_k(
     k: int,
     n_pertinents_corpus: int,
 ) -> float:
-    """NDCG@K avec pertinence binaire (1 = pertinent, 0 = non pertinent).
+    """NDCG@K with binary relevance (1 = relevant, 0 = not relevant).
 
-    DCG : somme des pertinences pondérées par la position (1/log2(rang+1)),
-    pour valoriser un résultat pertinent trouvé tôt plus qu'un résultat
-    pertinent trouvé tard.
+    DCG: sum of relevances weighted by position (1/log2(rank+1)), to value a
+    relevant result found early more than one found late.
 
-    IDCG : DCG du classement idéal, qui doit tenir compte du nombre TOTAL
-    de documents pertinents existant dans le corpus (n_pertinents_corpus),
-    pas seulement de ceux effectivement trouvés dans le top k. Le
-    classement idéal contient min(n_pertinents_corpus, k) résultats
-    pertinents en tête.
+    IDCG: DCG of the ideal ranking, which must account for the TOTAL number
+    of relevant documents in the corpus (n_pertinents_corpus), not only those
+    actually found in the top k. The ideal ranking holds
+    min(n_pertinents_corpus, k) relevant results at the top.
 
-    n_pertinents_corpus est donc un paramètre obligatoire, volontairement
-    sans valeur par défaut : NDCG ne peut pas être calculé correctement
-    sans connaître ce nombre.
+    n_pertinents_corpus is therefore a required parameter, deliberately
+    without a default value: NDCG cannot be computed correctly without
+    knowing this number.
 
-    Correction suite à une revue externe : la version précédente calculait
-    l'IDCG à partir du nombre de pertinents *trouvés* dans le top k
-    (n_pertinents = sum(pertinences)), ce qui rendait NDCG=1.0 dès que
-    tous les résultats trouvés étaient bien classés — même si le moteur
-    en avait raté beaucoup d'autres qui existaient dans le corpus. Ça
-    expliquait des cas observés en pratique comme Precision@10=0.7 avec
-    NDCG@10=1.0 (incohérent : un classement qui rate 30% des pertinents
-    ne devrait jamais avoir un NDCG parfait).
+    Fix after an external review: the previous version computed the IDCG
+    from the number of relevant results *found* in the top k
+    (n_pertinents = sum(pertinences)), which gave NDCG=1.0 as soon as all the
+    found results were well ranked — even if the engine had missed many
+    others present in the corpus. This explained cases seen in practice such
+    as Precision@10=0.7 with NDCG@10=1.0 (inconsistent: a ranking that misses
+    30% of the relevant documents should never get a perfect NDCG).
 
-    NDCG = DCG / IDCG, entre 0 et 1. Retourne 0 si IDCG = 0 (aucun
-    document pertinent dans le corpus pour cette requête).
+    NDCG = DCG / IDCG, between 0 and 1. Returns 0 if IDCG = 0 (no relevant
+    document in the corpus for this query).
     """
     top_k = objets_retournes[:k]
     pertinences = [1 if est_pertinent(o, mots_cles) else 0 for o in top_k]
@@ -124,20 +118,20 @@ class RequeteTest:
     mots_cles_pertinence: list[str]
 
 
-# Jeu de requêtes de test, construites à partir des explorations manuelles
-# faites sur données réelles au bloc 3 (thème cybersécurité) et de
-# vérifications similaires sur d'autres thèmes du corpus DECP.
+# Set of test queries, built from the manual explorations
+# done on real data in block 3 (cybersecurity theme) and from
+# similar checks on other themes of the DECP corpus.
 #
-# ATTENTION - biais de fuite reconnu (data leakage) : les mots-clés de
-# vérité terrain du thème "cybersécurité" ont été choisis après avoir vu
-# les résultats de recherche BM25 lors de l'exploration manuelle du bloc 3
-# (ex: "sécurité des systèmes d'information" a été identifié en observant
-# les sorties du moteur, pas choisi a priori). C'est une fuite
-# méthodologique : elle avantage artificiellement la méthode qui a servi
-# à découvrir ces mots-clés. Les autres thèmes (voirie, restauration,
-# espaces verts) sont moins à risque mais partagent le même principe de
-# construction. Voir REQUETES_TEST_DIFFICILES ci-dessous, conçu
-# spécifiquement pour limiter ce biais.
+# WARNING - acknowledged leakage bias (data leakage): the ground-truth
+# keywords of the "cybersécurité" theme were chosen after seeing
+# the BM25 search results during the manual exploration of block 3
+# (e.g. "sécurité des systèmes d'information" was identified by observing
+# the engine's output, not chosen a priori). This is a
+# methodological leak: it artificially favours the method that was used
+# to discover these keywords. The other themes (roads, catering,
+# green spaces) are less at risk but share the same construction
+# principle. See REQUETES_TEST_DIFFICILES below, designed
+# specifically to limit this bias.
 REQUETES_TEST = [
     RequeteTest(
         nom="cybersecurite",
@@ -165,27 +159,27 @@ REQUETES_TEST = [
 ]
 
 
-# Requêtes "difficiles" : mêmes thèmes et même vérité terrain (mots-clés)
-# que REQUETES_TEST, mais reformulées avec un vocabulaire qui ne partage
-# volontairement AUCUN mot avec les mots-clés de vérité terrain. Objectif :
-# tester spécifiquement la capacité des embeddings à retrouver un document
-# pertinent par similarité sémantique, sans recoupement lexical avec BM25
-# ni avec la vérité terrain elle-même — corrige le biais de fuite reconnu
-# ci-dessus. C'est sur ce jeu de requêtes que les embeddings devraient, en
-# théorie, faire mieux que BM25 seul ; si ce n'est pas le cas en pratique,
-# c'est un résultat à documenter honnêtement, pas à ignorer.
+# "Difficult" queries: same themes and same ground truth (keywords)
+# as REQUETES_TEST, but rephrased with a vocabulary that deliberately
+# shares NO word with the ground-truth keywords. Goal:
+# specifically test the embeddings' ability to find a relevant document
+# through semantic similarity, with no lexical overlap with BM25
+# or with the ground truth itself — fixes the acknowledged leakage bias
+# above. On this query set, the embeddings should in
+# theory beat BM25 alone; if they do not in practice,
+# it is a result to document honestly, not to ignore.
 REQUETES_TEST_DIFFICILES = [
     RequeteTest(
         nom="cybersecurite_difficile",
-        # Garde le même filtre (région + montant) que la version facile —
-        # bug corrigé : la première reformulation ("protection des
-        # systèmes informatiques") avait supprimé aussi le filtre
-        # géographique/montant, pas seulement le vocabulaire thématique,
-        # ce qui mélangeait deux facteurs de difficulté différents
-        # (absence de recouvrement lexical ET absence de filtre) au lieu
-        # d'isoler uniquement le premier. Trouvé en comparant n_pertinents
-        # entre facile (4, après filtre) et difficile (37, sans filtre)
-        # pour un même thème censé être filtré de façon identique.
+        # Keeps the same filter (region + amount) as the easy version —
+        # fixed bug: the first rephrasing ("protection des
+        # systèmes informatiques") had also removed the
+        # geographic/amount filter, not only the thematic vocabulary,
+        # which mixed two different difficulty factors
+        # (no lexical overlap AND no filter)
+        # instead of isolating only the first one. Found by comparing n_pertinents
+        # between easy (4, after filter) and difficult (37, without filter)
+        # for the same theme supposed to be filtered identically.
         requete="protection des systèmes informatiques en Île-de-France de montant élevé",
         mots_cles_pertinence=REQUETES_TEST[0].mots_cles_pertinence,
     ),
@@ -196,11 +190,11 @@ REQUETES_TEST_DIFFICILES = [
     ),
     RequeteTest(
         nom="restauration_scolaire_difficile",
-        # Reformulé pour éviter toute fuite lexicale avec les mots-clés de
-        # vérité terrain ("repas", "cantine", "restauration scolaire") —
-        # la première version ("repas pour les élèves") contenait
-        # littéralement "repas", ce qui faussait artificiellement le score
-        # de BM25 seul sur cette requête soi-disant "difficile".
+        # Rephrased to avoid any lexical leak with the ground-truth
+        # keywords ("repas", "cantine", "restauration scolaire") —
+        # the first version ("repas pour les élèves") literally contained
+        # "repas", which artificially inflated the BM25-only score
+        # on this supposedly "difficult" query.
         requete="nourriture destinée aux enfants dans les établissements primaires",
         mots_cles_pertinence=REQUETES_TEST[2].mots_cles_pertinence,
     ),
@@ -212,26 +206,26 @@ REQUETES_TEST_DIFFICILES = [
 ]
 
 
-# Taille d'échantillon brut adaptée par thème, centralisée ici pour être
-# réutilisée par tous les scripts qui échantillonnent sur ces mêmes thèmes
+# Raw sample size adapted per theme, centralised here to be
+# reused by every script that samples on these same themes
 # (run_evaluation.py, run_annotation.py, compare_weighted_rrf.py).
 #
-# Pourquoi une taille différente par thème plutôt qu'une taille unique :
-# seul le thème "cybersécurité" a un filtre strict (région + montant) qui
-# réduit le volume avant tout calcul coûteux (BM25/embeddings) — il a donc
-# besoin d'un grand échantillon brut (100 000) pour garder assez de
-# candidats après filtrage. Les 3 autres thèmes n'ont aucun filtre strict
-# (rien n'est réduit par apply_strict_filters) et sont des thèmes courants
-# du corpus (des milliers de marchés pertinents) : un échantillon plus
-# petit (15 000) suffit largement et évite d'encoder inutilement des
-# dizaines de milliers de textes à chaque requête.
+# Why a different size per theme rather than a single size:
+# only the "cybersécurité" theme has a strict filter (region + amount) that
+# reduces the volume before any expensive computation (BM25/embeddings) — it therefore
+# needs a large raw sample (100,000) to keep enough
+# candidates after filtering. The other 3 themes have no strict filter
+# (nothing is reduced by apply_strict_filters) and are common themes
+# of the corpus (thousands of relevant contracts): a smaller
+# sample (15,000) is plenty and avoids needlessly encoding
+# tens of thousands of texts for each query.
 #
-# Ce problème de lenteur (~20-30 minutes avec une taille unique de 100 000)
-# a été découvert et corrigé deux fois indépendamment (run_evaluation.py
-# d'abord, puis le même bug reproduit dans run_annotation.py) avant d'être
-# enfin centralisé ici — voir docs/limitations.md, qui notait déjà ce
-# risque de récidive tant que la logique restait recopiée script par
-# script plutôt que partagée.
+# This slowness problem (~20-30 minutes with a single size of 100,000)
+# was found and fixed twice independently (run_evaluation.py
+# first, then the same bug reproduced in run_annotation.py) before
+# finally being centralised here — see docs/limitations.md, which already flagged this
+# risk of recurrence as long as the logic stayed copied script by
+# script rather than shared.
 TAILLE_ECHANTILLON_PAR_THEME = {
     "cybersecurite": 100_000,
     "travaux_voirie": 15_000,
@@ -241,9 +235,9 @@ TAILLE_ECHANTILLON_PAR_THEME = {
 
 
 def taille_echantillon_pour(nom_requete: str, defaut: int = 15_000) -> int:
-    """Retrouve la taille d'échantillon adaptée à un thème, que la requête
-    soit sa version "facile" ou "difficile" (suffixe `_difficile` retiré
-    avant la recherche dans TAILLE_ECHANTILLON_PAR_THEME).
+    """Finds the sample size suited to a theme, whether the query is its
+    "easy" or "difficult" version (the `_difficile` suffix is removed before
+    the lookup in TAILLE_ECHANTILLON_PAR_THEME).
     """
     theme = nom_requete.replace("_difficile", "")
     return TAILLE_ECHANTILLON_PAR_THEME.get(theme, defaut)
@@ -256,21 +250,20 @@ def evaluer_requete(
     colonne_objet: str = "objet",
     df_corpus: pd.DataFrame | None = None,
 ) -> dict:
-    """Calcule Precision@K, et (si df_corpus fourni) Recall@K et NDCG@K,
-    à partir des résultats déjà retournés par le moteur de recherche.
+    """Computes Precision@K and (if df_corpus is given) Recall@K and NDCG@K,
+    from the results already returned by the search engine.
 
-    Ne lance pas la recherche elle-même (voir engine.search) — prend en
-    entrée le dataframe de résultats déjà classé, pour découpler le calcul
-    des métriques (testable sans réseau) de l'exécution du pipeline
-    complet (nécessite le modèle d'embeddings).
+    Does not run the search itself (see engine.search) — takes the already
+    ranked results dataframe as input, to decouple the metric computation
+    (testable without network) from running the full pipeline (which needs
+    the embedding model).
 
-    df_corpus : dataframe du corpus complet soumis à la recherche (avant
-    filtrage/classement), utilisé pour compter le nombre total de marchés
-    pertinents, calculer Recall@K, et calculer NDCG@K correctement (voir
-    ndcg_at_k). Sans df_corpus, NDCG ne peut pas être calculé correctement
-    (il nécessite de connaître le nombre total de pertinents dans le
-    corpus) — dans ce cas, `ndcg@k` vaut `None` plutôt qu'un chiffre
-    silencieusement biaisé.
+    df_corpus: dataframe of the full corpus submitted to the search (before
+    filtering/ranking), used to count the total number of relevant
+    contracts, compute Recall@K, and compute NDCG@K correctly (see
+    ndcg_at_k). Without df_corpus, NDCG cannot be computed correctly (it
+    needs the total number of relevant documents in the corpus) — in that
+    case, `ndcg@k` is `None` rather than a silently biased figure.
     """
     k_values = k_values or [5, 10, 20]
     objets = df_resultats[colonne_objet].astype(str).tolist()

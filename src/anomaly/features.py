@@ -1,15 +1,15 @@
 """
-Préparation des variables pour la détection d'anomalies.
+Feature preparation for anomaly detection.
 
-Principe : transformer les colonnes brutes DECP en variables numériques
-exploitables par Isolation Forest / LOF, et calculer un écart par rapport
-à des marchés "comparables" (même division CPV).
+Principle: turn the raw DECP columns into numerical variables usable by
+Isolation Forest / LOF, and compute a gap relative to "comparable"
+contracts (same CPV division).
 
-Choix de granularité : on regroupe par division CPV (2 premiers chiffres
-du codeCPV, ex: '45' = travaux de construction), pas par code CPV complet.
-Le code complet (8 chiffres) donne ~8 900 catégories, beaucoup trop fines
-pour calculer des médianes fiables (certaines n'ont qu'1 ou 2 marchés).
-La division CPV donne ~174 groupes, tous bien peuplés.
+Granularity choice: grouping is done by CPV division (first 2 digits of
+codeCPV, e.g. '45' = construction work), not by full CPV code.
+The full code (8 digits) gives ~8,900 categories, far too fine to compute
+reliable medians (some have only 1 or 2 contracts).
+The CPV division gives ~174 groups, all well populated.
 """
 
 from __future__ import annotations
@@ -17,11 +17,11 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-MIN_MARCHES_PAR_GROUPE = 30  # en dessous, la médiane du groupe n'est pas fiable
+MIN_MARCHES_PAR_GROUPE = 30  # below this, the group median is not reliable
 
 
 def add_cpv_division(df: pd.DataFrame) -> pd.DataFrame:
-    """Extrait la division CPV (2 premiers chiffres) depuis codeCPV."""
+    """Extracts the CPV division (first 2 digits) from codeCPV."""
     df = df.copy()
     df["cpv_division"] = df["codeCPV"].astype(str).str[:2]
     df.loc[df["codeCPV"].isna(), "cpv_division"] = np.nan
@@ -29,13 +29,13 @@ def add_cpv_division(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def add_comparable_deviation(df: pd.DataFrame) -> pd.DataFrame:
-    """Calcule l'écart du montant et de la durée par rapport à la médiane
-    des marchés comparables (même division CPV).
+    """Computes the gap of the amount and duration relative to the median
+    of comparable contracts (same CPV division).
 
-    Ajoute :
-    - montant_ratio_mediane_cpv : montant / médiane du groupe (1.0 = dans la norme)
-    - duree_ratio_mediane_cpv : idem pour dureeMois
-    - cpv_groupe_taille : nombre de marchés dans le groupe (pour juger la fiabilité)
+    Adds:
+    - montant_ratio_mediane_cpv: amount / group median (1.0 = in line)
+    - duree_ratio_mediane_cpv: same for dureeMois
+    - cpv_groupe_taille: number of contracts in the group (to judge reliability)
     """
     df = add_cpv_division(df)
 
@@ -44,7 +44,7 @@ def add_comparable_deviation(df: pd.DataFrame) -> pd.DataFrame:
     duree_median = group["dureeMois"].transform("median")
     group_size = group["uid"].transform("size")
 
-    # Éviter division par zéro / médiane nulle
+    # Avoid division by zero / zero median
     df["montant_ratio_mediane_cpv"] = np.where(
         montant_median > 0, df["montant"] / montant_median, np.nan
     )
@@ -58,20 +58,20 @@ def add_comparable_deviation(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def deduplicate_marches(df: pd.DataFrame) -> pd.DataFrame:
-    """Déduplique par `uid` (garde une seule ligne par marché).
+    """Deduplicates by `uid` (keeps a single row per contract).
 
-    Correction d'un bug trouvé lors d'une revue externe du projet : le
-    dataset a une granularité (marché × titulaire) — un même marché en
-    cotraitance peut apparaître jusqu'à une dizaine de fois (une ligne par
-    titulaire associé). Sans cette déduplication, ces marchés sont
-    surreprésentés dans l'entraînement des modèles d'anomalie, ce qui peut
-    fausser les voisinages de LOF, le taux d'accord entre les méthodes, et
-    faire apparaître plusieurs fois le même marché dans les alertes.
+    Fix of a bug found during an external review of the project: the
+    dataset has a (contract × supplier) granularity — the same co-contracted
+    contract can appear up to about ten times (one row per attached
+    supplier). Without this deduplication, these contracts are
+    over-represented in the training of the anomaly models, which can
+    distort LOF neighbourhoods and the agreement rate between methods, and
+    show the same contract several times in the alerts.
 
-    Le même principe avait déjà été identifié et corrigé pour le moteur de
-    recherche (bloc 3, `apply_strict_filters`) mais n'avait pas été
-    réappliqué ici avant la détection d'anomalies — erreur reconnue,
-    voir docs/decisions.md.
+    The same principle had already been identified and fixed for the search
+    engine (block 3, `apply_strict_filters`) but had not been reapplied here
+    before anomaly detection — an acknowledged mistake, see
+    docs/decisions.md.
     """
     if "uid" not in df.columns:
         return df
@@ -79,19 +79,19 @@ def deduplicate_marches(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def _log_signe(x: pd.Series) -> pd.Series:
-    """Transformation log signée : sign(x) * log1p(|x|).
+    """Signed log transform: sign(x) * log1p(|x|).
 
-    Utilisée plutôt qu'un log1p classique car `montant` contient des
-    valeurs négatives (~2% du dataset, jusqu'à -7,1M€, voir audit qualité
-    du bloc 1) — un log1p standard échoue (indéfini) pour x <= -1. Le log
-    signé compresse l'échelle des deux côtés du zéro de façon symétrique,
-    en gardant le signe d'origine, plutôt que de forcer un filtrage des
-    valeurs négatives (qu'on veut justement garder comme candidates à la
-    détection d'anomalies, pas exclure comme au bloc prédiction).
+    Used instead of a plain log1p because `montant` contains negative values
+    (~2% of the dataset, down to EUR -7.1M, see the block 1 quality audit) —
+    a standard log1p fails (undefined) for x <= -1. The signed log compresses
+    the scale symmetrically on both sides of zero, keeping the original
+    sign, rather than forcing negative values to be filtered out (they are
+    precisely meant to stay as anomaly candidates, not to be excluded as in
+    the prediction block).
 
-    Suggestion reçue en revue externe (log1p sur montant, avant LOF) —
-    adaptée ici pour gérer ce cas réel non anticipé dans la suggestion
-    d'origine.
+    Suggestion received in an external review (log1p on amount, before
+    LOF) — adapted here to handle this real case not anticipated by the
+    original suggestion.
     """
     return np.sign(x) * np.log1p(np.abs(x))
 
@@ -99,25 +99,24 @@ def _log_signe(x: pd.Series) -> pd.Series:
 def build_feature_matrix(
     df: pd.DataFrame, transformation_log: bool = False
 ) -> tuple[pd.DataFrame, list[str]]:
-    """Construit la matrice de variables numériques pour les modèles d'anomalie.
+    """Builds the matrix of numerical variables for the anomaly models.
 
-    Retourne (df_enrichi, liste_des_colonnes_features).
-    Les valeurs manquantes dans les features sont imputées par la médiane
-    de la colonne (choix simple et documenté ; à raffiner si besoin).
+    Returns (enriched_df, list_of_feature_columns).
+    Missing values in the features are imputed with the column median (a
+    simple, documented choice; to be refined if needed).
 
-    Déduplique par marché (voir deduplicate_marches) avant tout calcul,
-    pour que les médianes de groupe et l'entraînement des modèles portent
-    sur des marchés uniques, pas sur des lignes (marché × titulaire).
+    Deduplicates by contract (see deduplicate_marches) before any
+    computation, so that group medians and model training rely on unique
+    contracts, not on (contract × supplier) rows.
 
-    transformation_log : si True, applique une transformation log signée
-    (voir _log_signe) sur `montant` et `montant_ratio_mediane_cpv` avant
-    la standardisation. Motivation : ces deux variables sont extrêmement
-    asymétriques (montants jusqu'à plusieurs milliards), ce qui peut faire
-    dominer les distances calculées par LOF par une poignée de valeurs
-    extrêmes. Désactivé par défaut pour ne pas changer le comportement
-    déjà validé dans les blocs précédents — à activer explicitement pour
-    comparer (voir docs/limitations.md pour le résultat de cette
-    comparaison).
+    transformation_log: if True, applies a signed log transform (see
+    _log_signe) to `montant` and `montant_ratio_mediane_cpv` before
+    standardisation. Rationale: both variables are extremely skewed
+    (amounts up to several billion), which can let a handful of extreme
+    values dominate the distances computed by LOF. Disabled by default so as
+    not to change the behaviour already validated in the previous blocks —
+    to be enabled explicitly for comparison (see docs/limitations.md for the
+    result of this comparison).
     """
     df = deduplicate_marches(df)
     df = add_comparable_deviation(df)

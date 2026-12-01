@@ -1,21 +1,21 @@
 """
-Entraînement et comparaison de modèles pour prédire `offresRecues`.
+Training and comparison of models to predict `offresRecues`.
 
-Trois modèles comparés, du plus simple au plus complexe (même principe
-que la comparaison Isolation Forest / LOF au bloc 2 : comparer plutôt
-que choisir un seul modèle à l'aveugle) :
-- Baseline naïve : prédit toujours la médiane. Sert à vérifier que les
-  modèles suivants apportent réellement quelque chose — un modèle qui
-  ne bat pas cette baseline ne vaut rien.
-- Ridge (régression linéaire régularisée) : simple, rapide, interprétable
-  (coefficients directement lisibles).
-- Random Forest : capture les relations non linéaires, donne une
-  importance des features.
+Three models compared, from simplest to most complex (same principle as the
+Isolation Forest / LOF comparison in block 2: compare rather than pick a
+single model blindly):
+- Naive baseline: always predicts the median. Used to check that the next
+  models really bring something — a model that does not beat this baseline
+  is worthless.
+- Ridge (regularised linear regression): simple, fast, interpretable
+  (directly readable coefficients).
+- Random Forest: captures non-linear relationships, gives feature
+  importances.
 
-Métriques : R² (variance expliquée), RMSE et MAE, calculées en espace
-log (celui de l'entraînement) ET reconverties en espace réel (nombre
-d'offres) via expm1, pour rester interprétables métier ("le modèle se
-trompe en moyenne de X offres", pas juste "de X en log").
+Metrics: R² (explained variance), RMSE and MAE, computed in log space (the
+training space) AND converted back to real space (number of bids) through
+expm1, to stay interpretable for the business ("the model is off by X bids
+on average", not just "by X in log").
 """
 
 from __future__ import annotations
@@ -32,29 +32,29 @@ RANDOM_STATE = 42
 
 
 def separer_train_test(X: pd.DataFrame, y: pd.Series, test_size: float = 0.2):
-    """Découpe train/test.
+    """Train/test split.
 
-    Pas de risque de fuite par cotraitance ici : X et y proviennent de
-    `construire_matrice_features`, qui déduplique déjà par marché en
-    amont (un seul `uid` par ligne) — un même marché ne peut donc pas se
-    retrouver à la fois dans le train et dans le test.
+    No co-contracting leakage risk here: X and y come from
+    `construire_matrice_features`, which already deduplicates by contract
+    upstream (one `uid` per row) — the same contract therefore cannot end up
+    both in train and in test.
     """
     return train_test_split(X, y, test_size=test_size, random_state=RANDOM_STATE)
 
 
 def evaluer_predictions(y_true_log: np.ndarray, y_pred_log: np.ndarray) -> dict:
-    """Calcule les métriques en espace log (entraînement) et en espace
-    réel (expm1, nombre d'offres) pour rester interprétable métier.
+    """Computes the metrics in log space (training) and in real space (expm1,
+    number of bids) to stay interpretable for the business.
 
-    Clip à 0 après expm1 : le modèle peut prédire une valeur log légèrement
-    négative (bruit), ce qui donnerait un nombre d'offres < 0 après
-    reconversion — non-sens métier, corrigé par un plancher à 0.
+    Clip at 0 after expm1: the model can predict a slightly negative log
+    value (noise), which would give a bid count < 0 after conversion — a
+    business nonsense, fixed with a floor at 0.
 
-    Rendue publique (préfixe `_` retiré) quand run_hyperparameter_search.py
-    en a eu besoin pour évaluer un modèle sur un jeu de test tenu à part —
-    même principe que `retirer_accents()` au bloc 3/prédiction : une
-    fonction utilisée dans un seul module au départ, formalisée en API
-    partagée dès qu'un deuxième module en a besoin, plutôt que dupliquée.
+    Made public (`_` prefix removed) when run_hyperparameter_search.py needed
+    it to evaluate a model on a held-out test set — same principle as
+    `retirer_accents()` in the search/prediction blocks: a function used in a
+    single module at first, turned into a shared API as soon as a second
+    module needs it, rather than duplicated.
     """
     y_true_reel = np.expm1(y_true_log)
     y_pred_reel = np.clip(np.expm1(y_pred_log), 0, None)
@@ -69,8 +69,8 @@ def evaluer_predictions(y_true_log: np.ndarray, y_pred_log: np.ndarray) -> dict:
 
 
 def entrainer_et_comparer(X: pd.DataFrame, y: pd.Series) -> dict:
-    """Entraîne baseline, Ridge et Random Forest, et retourne leurs
-    métriques comparées sur le même jeu de test.
+    """Trains the baseline, Ridge and Random Forest, and returns their metrics
+    compared on the same test set.
     """
     X_train, X_test, y_train, y_test = separer_train_test(X, y)
 
@@ -98,17 +98,17 @@ def entrainer_et_comparer(X: pd.DataFrame, y: pd.Series) -> dict:
 
 
 def validation_croisee(X: pd.DataFrame, y: pd.Series, modele, n_splits: int = 5) -> dict:
-    """Validation croisée K-fold pour un modèle donné (pas un seul
-    découpage train/test).
+    """K-fold cross-validation for a given model (not a single train/test
+    split).
 
-    Pourquoi : le résultat d'un seul découpage train/test (voir
-    entrainer_et_comparer) pourrait être un coup de chance ou de
-    malchance selon les marchés qui atterrissent dans le test — même
-    principe que la vérification de stabilité déjà faite pour la
-    détection d'anomalies au bloc 2 (plusieurs tirages plutôt qu'un seul).
+    Why: the result of a single train/test split (see entrainer_et_comparer)
+    could be luck or bad luck depending on which contracts land in the test
+    set — same principle as the stability check already done for anomaly
+    detection in block 2 (several draws rather than one).
 
-    Retourne les métriques moyennes et l'écart-type sur les n_splits
-    plis, en espace réel (interprétable métier), plus le détail par pli.
+    Returns the mean metrics and the standard deviation over the n_splits
+    folds, in real space (interpretable for the business), plus the per-fold
+    detail.
     """
     kfold = KFold(n_splits=n_splits, shuffle=True, random_state=RANDOM_STATE)
 
@@ -135,13 +135,13 @@ def validation_croisee(X: pd.DataFrame, y: pd.Series, modele, n_splits: int = 5)
 
 
 def _r2_espace_reel(y_true_log: np.ndarray, y_pred_log: np.ndarray) -> float:
-    """R² calculé en espace réel (nombre d'offres) plutôt qu'en espace log.
+    """R² computed in real space (number of bids) rather than in log space.
 
-    À utiliser comme fonction de score pour la recherche d'hyperparamètres
-    (via make_scorer), suite à la découverte qu'optimiser le R² en espace
-    log peut sélectionner un modèle moins bon en espace réel — voir
-    docs/decisions.md, section "Recherche d'hyperparamètres : optimiser en
-    espace log peut dégrader le résultat réel".
+    To be used as the scoring function of the hyperparameter search (through
+    make_scorer), after finding that optimising R² in log space can select a
+    model that is worse in real space — see docs/decisions.md, section
+    "Hyperparameter search: optimising in log space can degrade the real
+    result".
     """
     y_true_reel = np.expm1(y_true_log)
     y_pred_reel = np.clip(np.expm1(y_pred_log), 0, None)
@@ -154,20 +154,19 @@ SCORER_ESPACE_REEL = make_scorer(_r2_espace_reel, greater_is_better=True)
 def rechercher_hyperparametres(
     X: pd.DataFrame, y: pd.Series, n_iter: int = 15, scoring=SCORER_ESPACE_REEL
 ) -> dict:
-    """Recherche d'hyperparamètres pour Random Forest via RandomizedSearchCV.
+    """Hyperparameter search for Random Forest through RandomizedSearchCV.
 
-    RandomizedSearchCV plutôt que GridSearchCV exhaustif : avec 4
-    hyperparamètres à explorer, une grille complète serait coûteuse en
-    temps ; un tirage aléatoire de n_iter combinaisons donne un bon
-    compromis exploration/temps de calcul, cohérent avec la contrainte
-    de temps déjà rencontrée ailleurs dans ce projet (ex: la taille
-    d'échantillon du bloc recherche).
+    RandomizedSearchCV rather than an exhaustive GridSearchCV: with 4
+    hyperparameters to explore, a full grid would be time-consuming; a random
+    draw of n_iter combinations is a good exploration/compute-time trade-off,
+    consistent with the time constraint already met elsewhere in this
+    project (e.g. the sample size of the search block).
 
-    scoring : SCORER_ESPACE_REEL par défaut (pas le R² scikit-learn
-    standard, qui note en espace log). Changement suite à la découverte
-    qu'optimiser le R² en espace log peut sélectionner un modèle moins
-    bon en espace réel (voir docs/decisions.md) — corrigé ici en scorant
-    directement dans l'espace qui compte pour l'usage métier.
+    scoring: SCORER_ESPACE_REEL by default (not the standard scikit-learn R²,
+    which scores in log space). Changed after finding that optimising R² in
+    log space can select a model that is worse in real space (see
+    docs/decisions.md) — fixed here by scoring directly in the space that
+    matters for business use.
     """
     parametres = {
         "n_estimators": [50, 100, 200, 300],

@@ -1,19 +1,17 @@
 """
-Détection d'anomalies sur les marchés publics.
+Anomaly detection on public contracts.
 
-Deux méthodes comparées en profondeur (plutôt que plusieurs traitées
-superficiellement) :
-- Isolation Forest : isole les points en les séparant récursivement par
-  des coupures aléatoires ; un point isolé rapidement (peu de coupures
-  nécessaires) est considéré comme anormal. Rapide, scalable, bon pour
-  les gros volumes.
-- Local Outlier Factor (LOF) : compare la densité locale d'un point à
-  celle de ses voisins. Détecte des anomalies "locales" (un marché
-  normal dans l'absolu mais atypique dans son contexte) que Isolation
-  Forest peut manquer.
+Two methods compared in depth (rather than several covered superficially):
+- Isolation Forest: isolates points by recursively splitting them with
+  random cuts; a point isolated quickly (few cuts needed) is considered
+  anomalous. Fast, scalable, good for large volumes.
+- Local Outlier Factor (LOF): compares the local density of a point with
+  that of its neighbours. Detects "local" anomalies (a contract that is
+  normal in absolute terms but atypical in its context) that Isolation
+  Forest can miss.
 
-Important : une anomalie détectée ici n'est PAS présentée comme une
-fraude. Il s'agit uniquement d'une priorisation des dossiers à examiner.
+Important: an anomaly detected here is NOT presented as fraud. It is only a
+prioritisation of the cases to review.
 """
 
 from __future__ import annotations
@@ -29,10 +27,10 @@ RANDOM_STATE = 42
 
 
 def _scale_features(df_features: pd.DataFrame) -> pd.DataFrame:
-    """Standardise les features (moyenne 0, écart-type 1).
+    """Standardises the features (mean 0, standard deviation 1).
 
-    Nécessaire car montant et durée ont des échelles très différentes ;
-    sans ça, les modèles seraient dominés par le montant.
+    Needed because amount and duration have very different scales; without
+    it, the models would be dominated by the amount.
     """
     scaler = StandardScaler()
     scaled = scaler.fit_transform(df_features)
@@ -42,20 +40,20 @@ def _scale_features(df_features: pd.DataFrame) -> pd.DataFrame:
 def detect_isolation_forest(
     df: pd.DataFrame, contamination: float = 0.05, transformation_log: bool = False
 ) -> pd.DataFrame:
-    """Détecte les anomalies avec Isolation Forest.
+    """Detects anomalies with Isolation Forest.
 
-    contamination : proportion attendue d'anomalies dans les données
-    (0.05 = 5%, à ajuster selon le contexte métier).
+    contamination: expected share of anomalies in the data
+    (0.05 = 5%, to adjust to the business context).
 
-    transformation_log : voir build_feature_matrix. Isolation Forest sépare
-    par seuils sur les valeurs brutes (arbres de décision), pas par
-    distances — contrairement à LOF, il n'a en théorie pas besoin de cette
-    transformation. Le paramètre est quand même exposé ici pour permettre
-    une comparaison symétrique avec detect_lof (voir docs/decisions.md).
+    transformation_log: see build_feature_matrix. Isolation Forest splits on
+    thresholds over raw values (decision trees), not on distances — unlike
+    LOF, it does not need this transformation in theory. The parameter is
+    still exposed here to allow a symmetric comparison with detect_lof (see
+    docs/decisions.md).
 
-    Ajoute deux colonnes :
-    - anomaly_score_iforest : score brut (plus négatif = plus anormal)
-    - is_anomaly_iforest : booléen selon le seuil de contamination
+    Adds two columns:
+    - anomaly_score_iforest: raw score (more negative = more anomalous)
+    - is_anomaly_iforest: boolean based on the contamination threshold
     """
     df, feature_cols = build_feature_matrix(df, transformation_log=transformation_log)
     X = _scale_features(df[feature_cols])
@@ -78,21 +76,21 @@ def detect_lof(
     n_neighbors: int = 20,
     transformation_log: bool = False,
 ) -> pd.DataFrame:
-    """Détecte les anomalies avec Local Outlier Factor.
+    """Detects anomalies with Local Outlier Factor.
 
-    n_neighbors : nombre de voisins utilisés pour estimer la densité locale.
-    Attention : LOF est plus coûteux en calcul que Isolation Forest
-    (complexité proche de O(n log n) à O(n²) selon l'implémentation) —
-    à utiliser sur un échantillon si le dataset est très volumineux.
+    n_neighbors: number of neighbours used to estimate the local density.
+    Note: LOF is more expensive to compute than Isolation Forest (complexity
+    between O(n log n) and O(n²) depending on the implementation) — use it
+    on a sample if the dataset is very large.
 
-    transformation_log : voir build_feature_matrix. Pertinent pour LOF en
-    particulier, qui se base sur des distances entre points — sans cette
-    transformation, les montants extrêmes (jusqu'à plusieurs milliards)
-    peuvent dominer le calcul des voisinages.
+    transformation_log: see build_feature_matrix. Relevant for LOF in
+    particular, which relies on distances between points — without this
+    transformation, extreme amounts (up to several billion) can dominate the
+    neighbourhood computation.
 
-    Ajoute deux colonnes :
-    - anomaly_score_lof : score brut (plus négatif = plus anormal)
-    - is_anomaly_lof : booléen selon le seuil de contamination
+    Adds two columns:
+    - anomaly_score_lof: raw score (more negative = more anomalous)
+    - is_anomaly_lof: boolean based on the contamination threshold
     """
     df, feature_cols = build_feature_matrix(df, transformation_log=transformation_log)
     X = _scale_features(df[feature_cols])
@@ -112,19 +110,19 @@ def detect_lof(
 def compare_methods(
     df: pd.DataFrame, contamination: float = 0.05, transformation_log: bool = False
 ) -> dict:
-    """Compare Isolation Forest et LOF sur le même dataset.
+    """Compares Isolation Forest and LOF on the same dataset.
 
-    Retourne un dict avec :
-    - n_total : nombre de marchés analysés
-    - n_anomalies_iforest / n_anomalies_lof : nombre détecté par chaque méthode
-    - n_accord : nombre de marchés détectés par les deux méthodes à la fois
-    - taux_accord : proportion de marchés en accord entre les deux méthodes
-      (parmi ceux détectés par au moins une méthode)
+    Returns a dict with:
+    - n_total: number of contracts analysed
+    - n_anomalies_iforest / n_anomalies_lof: number detected by each method
+    - n_accord: number of contracts detected by both methods at once
+    - taux_accord: share of contracts on which the two methods agree
+      (among those detected by at least one method)
 
-    Un faible taux d'accord ne signifie pas qu'une méthode a tort : les
-    deux méthodes détectent des types d'anomalies différents par nature
-    (Isolation Forest = anomalies globales, LOF = anomalies contextuelles
-    locales). C'est une information à interpréter, pas un simple défaut.
+    A low agreement rate does not mean that one method is wrong: the two
+    methods detect different kinds of anomalies by nature (Isolation Forest
+    = global anomalies, LOF = local contextual anomalies). It is information
+    to interpret, not simply a defect.
     """
     df_if = detect_isolation_forest(
         df, contamination=contamination, transformation_log=transformation_log

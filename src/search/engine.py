@@ -1,15 +1,14 @@
 """
-Moteur de recherche hybride : orchestre l'ensemble du pipeline.
+Hybrid search engine: orchestrates the whole pipeline.
 
-1. Parser la requête en langage naturel (filtres stricts + texte libre)
-2. Appliquer les filtres stricts sur le dataset (réduction avant recherche)
-3. Recherche BM25 sur le sous-ensemble filtré
-4. Recherche par embeddings sur le même sous-ensemble filtré
-5. Fusion des deux classements par RRF
-6. Retour du top K avec une explication des critères utilisés
+1. Parse the natural-language query (strict filters + free text)
+2. Apply the strict filters to the dataset (reduction before search)
+3. BM25 search on the filtered subset
+4. Embedding search on the same filtered subset
+5. Fusion of the two rankings with RRF
+6. Return the top K with an explanation of the criteria used
 
-Voir docs/decisions.md pour le raisonnement détaillé derrière cette
-architecture.
+See docs/decisions.md for the detailed reasoning behind this architecture.
 """
 
 from __future__ import annotations
@@ -24,22 +23,22 @@ from src.search.fusion import reciprocal_rank_fusion
 
 
 def apply_strict_filters(df: pd.DataFrame, parsed: ParsedQuery) -> pd.DataFrame:
-    """Applique les filtres stricts extraits de la requête, puis déduplique
-    au niveau marché.
+    """Applies the strict filters extracted from the query, then deduplicates
+    at contract level.
 
-    Le montant qualitatif ("montant élevé") est résolu ici en percentile
-    du dataset *déjà réduit par les autres filtres* (ex: le 90e percentile
-    des marchés en Île-de-France, pas du dataset entier) — plus pertinent
-    qu'un seuil absolu qui ignorerait le contexte régional/sectoriel.
+    The qualitative amount ("montant élevé") is resolved here as a
+    percentile of the dataset *already reduced by the other filters* (e.g. the
+    90th percentile of contracts in Île-de-France, not of the whole dataset)
+    — more relevant than an absolute threshold that would ignore the
+    regional/sector context.
 
-    Déduplication par `uid` (via `deduplicate_marches`, module anomalies) :
-    cohérent avec la découverte du bloc 1 (un même marché peut avoir
-    plusieurs lignes, une par titulaire, en cas de cotraitance/accord-cadre
-    multi-attributaire — voir docs/decisions.md). Sans cette déduplication,
-    un utilisateur verrait le même marché apparaître plusieurs fois à
-    l'identique dans les résultats de recherche, ce qui dégrade l'expérience
-    alors que la pertinence de recherche (objet, montant, région) est
-    identique pour toutes ces lignes.
+    Deduplication by `uid` (through `deduplicate_marches`, anomaly module):
+    consistent with the block 1 finding (the same contract can have several
+    rows, one per supplier, in case of co-contracting/multi-award framework
+    agreement — see docs/decisions.md). Without this deduplication, a user
+    would see the same contract appear several times identically in the
+    search results, which degrades the experience while the search relevance
+    (subject, amount, region) is identical for all these rows.
     """
     result = df.copy()
 
@@ -65,34 +64,32 @@ def search(
     poids_fusion: tuple[float, float] | None = None,
     embedding_model_name: str | None = None,
 ) -> tuple[pd.DataFrame, dict]:
-    """Exécute le pipeline de recherche hybride complet.
+    """Runs the full hybrid search pipeline.
 
-    Retourne (résultats, explication) où explication détaille les
-    critères utilisés (filtres appliqués, taille du sous-ensemble
-    résultant), pour répondre à l'exigence de transparence de la mission.
+    Returns (results, explanation) where explanation details the criteria
+    used (filters applied, size of the resulting subset), to meet the
+    mission's transparency requirement.
 
-    bm25_candidates / embedding_candidates : nombre de candidats retenus
-    par chaque méthode avant fusion. Plus grand que top_k pour laisser
-    la fusion RRF un vrai choix parmi plusieurs candidats de chaque
-    méthode, pas seulement le top_k déjà tronqué par chacune.
+    bm25_candidates / embedding_candidates: number of candidates kept by each
+    method before fusion. Larger than top_k to give the RRF fusion a real
+    choice among several candidates of each method, not just the top_k
+    already truncated by each.
 
-    cache_embeddings_path : fichier de cache des embeddings (voir
-    embeddings_search.py). Activé par défaut — chaque marché déjà
-    rencontré lors d'une recherche précédente réutilise son vecteur
-    plutôt que de le recalculer. Passer None pour désactiver (utile en
-    test, pour ne pas laisser de fichier de cache derrière soi).
+    cache_embeddings_path: embedding cache file (see embeddings_search.py).
+    Enabled by default — each contract already met in a previous search
+    reuses its vector instead of recomputing it. Pass None to disable it
+    (useful in tests, so as not to leave a cache file behind).
 
-    poids_fusion : (poids_bm25, poids_embeddings) pour la fusion RRF.
-    None (par défaut) = poids égaux, comportement d'origine inchangé.
-    Ajouté suite à la découverte du bloc 5 (cas "travaux de voirie") où
-    la fusion à poids égal a dégradé un résultat BM25 correct par
-    coïncidence — voir docs/decisions.md pour le résultat empirique de
-    la comparaison.
+    poids_fusion: (bm25_weight, embeddings_weight) for the RRF fusion. None
+    (default) = equal weights, original behaviour unchanged. Added after the
+    block 5 finding ("travaux de voirie" case) where equal-weight fusion
+    degraded a BM25 result that was correct by coincidence — see
+    docs/decisions.md for the empirical result of the comparison.
 
-    embedding_model_name : None (par défaut) = MiniLM (voir
-    embeddings_search._MODEL_NAME), comportement d'origine inchangé.
-    Permet de tester un modèle d'embeddings plus grand (voir
-    compare_embedding_models.py) sans dupliquer le pipeline complet.
+    embedding_model_name: None (default) = MiniLM (see
+    embeddings_search._MODEL_NAME), original behaviour unchanged. Makes it
+    possible to test a larger embedding model (see
+    compare_embedding_models.py) without duplicating the full pipeline.
     """
     parsed = parse_query(query)
     df_filtre = apply_strict_filters(df, parsed)

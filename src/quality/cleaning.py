@@ -1,11 +1,10 @@
 """
-Nettoyage des données DECP, basé sur les règles identifiées lors de l'audit
-qualité (voir docs/data_sources.md et docs/limitations.md).
+Cleaning of the DECP data, based on the rules identified during the quality
+audit (see docs/data_sources.md and docs/limitations.md).
 
-Ce module ne supprime pas silencieusement les données problématiques :
-il les *marque* (colonnes de flags), pour que les blocs suivants
-(anomalies, recherche) puissent décider eux-mêmes quoi en faire plutôt
-que de perdre l'information.
+This module does not silently drop problematic data: it *flags* it (flag
+columns), so that the following blocks (anomalies, search) can decide for
+themselves what to do with it instead of losing the information.
 """
 
 from __future__ import annotations
@@ -17,7 +16,7 @@ from src.quality.audit import DATE_MAX_PLAUSIBLE, DATE_MIN_PLAUSIBLE, MONTANT_MA
 
 
 def _normalize_text(value: str) -> str:
-    """Normalise une valeur catégorielle : minuscules, sans accents, sans espaces superflus."""
+    """Normalises a categorical value: lowercase, no accents, no extra spaces."""
     if not isinstance(value, str):
         return value
     value = value.strip().lower()
@@ -25,8 +24,8 @@ def _normalize_text(value: str) -> str:
     return value
 
 
-# Table de correspondance vers un libellé canonique lisible, après normalisation.
-# À enrichir si de nouvelles variantes apparaissent dans de futures extractions.
+# Mapping to a readable canonical label, after normalisation.
+# To be extended if new variants appear in future extractions.
 NATURE_CANONICAL = {
     "marche": "Marché",
     "marche subsequent": "Marché subséquent",
@@ -37,11 +36,11 @@ NATURE_CANONICAL = {
 
 
 def normalize_nature(df: pd.DataFrame) -> pd.DataFrame:
-    """Normalise la colonne `nature` vers des libellés canoniques.
+    """Normalises the `nature` column to canonical labels.
 
-    Remplace les variantes de casse/accents ('MARCHE', 'marché', 'Marché')
-    par un seul libellé cohérent, sans perdre l'information d'origine
-    (conservée dans `nature_original`).
+    Replaces case/accent variants ('MARCHE', 'marché', 'Marché') with a
+    single consistent label, without losing the original information (kept
+    in `nature_original`).
     """
     df = df.copy()
     if "nature" not in df.columns:
@@ -54,14 +53,14 @@ def normalize_nature(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def flag_montant_issues(df: pd.DataFrame) -> pd.DataFrame:
-    """Ajoute des colonnes de flags sur les montants suspects, sans les supprimer.
+    """Adds flag columns on suspicious amounts, without removing them.
 
-    - montant_negatif_ou_nul : True si montant <= 0
-    - montant_extreme : True si montant > seuil plausible (1 Md€ par défaut)
+    - montant_negatif_ou_nul: True if amount <= 0
+    - montant_extreme: True if amount > plausible threshold (EUR 1bn by default)
 
-    Ces marchés restent dans le dataset : à charge du bloc anomalies de
-    décider s'ils doivent être exclus, corrigés, ou traités comme des cas
-    à examiner en priorité.
+    These contracts stay in the dataset: it is up to the anomaly block to
+    decide whether they must be excluded, fixed, or treated as cases to
+    review first.
     """
     df = df.copy()
     if "montant" not in df.columns:
@@ -73,23 +72,23 @@ def flag_montant_issues(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def flag_date_issues(df: pd.DataFrame) -> pd.DataFrame:
-    """Ajoute un flag sur les dates hors plage plausible, colonne par colonne."""
+    """Adds a flag on dates outside the plausible range, column by column."""
     df = df.copy()
     for col in ("dateNotification", "datePublicationDonnees"):
         if col not in df.columns:
             continue
         flag_col = f"{col}_hors_plage"
         df[flag_col] = (df[col] < DATE_MIN_PLAUSIBLE) | (df[col] > DATE_MAX_PLAUSIBLE)
-        # Une date manquante (NaT) n'est pas "hors plage", juste absente.
+        # A missing date (NaT) is not "out of range", just absent.
         df.loc[df[col].isna(), flag_col] = False
     return df
 
 
 def clean_pipeline(df: pd.DataFrame) -> pd.DataFrame:
-    """Applique l'ensemble des règles de nettoyage, dans l'ordre.
+    """Applies all the cleaning rules, in order.
 
-    Retourne un dataframe enrichi de colonnes de flags, sans perte
-    d'information par rapport à l'original.
+    Returns a dataframe enriched with flag columns, with no information
+    loss compared with the original.
     """
     df = normalize_nature(df)
     df = flag_montant_issues(df)

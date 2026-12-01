@@ -1,25 +1,23 @@
 """
-Préparation des données pour prédire `offresRecues` (nombre d'offres
-reçues par un marché) à partir de ses caractéristiques.
+Data preparation to predict `offresRecues` (number of bids received by a
+contract) from its features.
 
-Choix de cible : offresRecues est une vraie variable observée (pas une
-étiquette construite artificiellement), utile métier (mesure de la
-compétitivité d'un marché), qui comble un trou de compétences identifié
-dans la synthèse finale du projet (aucune régression/classification
-supervisée n'existait avant ce module).
+Target choice: offresRecues is a real observed variable (not an artificially
+built label), useful to the business (it measures how competitive a
+contract is), and fills a skills gap identified in the project's final
+summary (no supervised regression/classification existed before this
+module).
 
-Deux problèmes de qualité de données découverts en marge de ce module,
-cohérents avec ceux déjà rencontrés sur `montant` au bloc 1 :
-- ~60% de valeurs manquantes, et le taux de manquant dépend fortement
-  du type de procédure (de 31% à quasiment 100% selon la procédure) —
-  biais de sélection réel, pas un hasard. Documenté dans
-  docs/limitations.md : le modèle ne peut apprendre que sur les
-  procédures où offresRecues est majoritairement renseigné, et
-  généralisera mal aux autres.
-- valeurs négatives (impossible pour un compte d'offres, ex: -8) et
-  distribution très asymétrique (médiane 3, max 20 300) — mêmes
-  symptômes que `montant`, mêmes corrections : filtrage des valeurs
-  invalides, transformation log pour l'entraînement.
+Two data quality problems found alongside this module, consistent with
+those already met on `montant` in block 1:
+- ~60% missing values, and the missing rate depends heavily on the
+  procedure type (from 31% to almost 100% depending on the procedure) — a
+  real selection bias, not chance. Documented in docs/limitations.md: the
+  model can only learn from the procedures where offresRecues is mostly
+  filled, and will generalise poorly to the others.
+- negative values (impossible for a bid count, e.g. -8) and a very skewed
+  distribution (median 3, max 20,300) — the same symptoms as `montant`, the
+  same fixes: filtering invalid values, log transform for training.
 """
 
 from __future__ import annotations
@@ -36,30 +34,28 @@ COLONNES_REQUISES = [
 ]
 
 
-DUREE_MAX_PLAUSIBLE_MOIS = 240  # 20 ans — voir docstring filtrer_cible_valide
+DUREE_MAX_PLAUSIBLE_MOIS = 240  # 20 years — see the filtrer_cible_valide docstring
 
 
 def filtrer_cible_valide(df: pd.DataFrame) -> pd.DataFrame:
-    """Garde uniquement les lignes exploitables pour l'entraînement :
-    - offresRecues renseigné et valide (positif ou nul — un compte
-      d'offres négatif est une valeur invalide, même logique que le
-      filtrage des montants négatifs au bloc 1) ;
-    - montant strictement positif (nécessaire pour la transformation
-      log1p ; un montant négatif ou nul ferait planter log1p ou
-      produirait une valeur non exploitable — mêmes 64 408 lignes
-      identifiées comme suspectes dans l'audit qualité du bloc 1) ;
-    - dureeMois dans une plage plausible (0, 240] mois (20 ans).
+    """Keeps only the rows usable for training:
+    - offresRecues filled and valid (positive or zero — a negative bid count
+      is an invalid value, same logic as filtering negative amounts in
+      block 1);
+    - strictly positive amount (needed for the log1p transform; a negative
+      or zero amount would crash log1p or produce an unusable value — the
+      same 64,408 rows flagged as suspicious in the block 1 quality audit);
+    - dureeMois within a plausible range (0, 240] months (20 years).
 
-    Le filtre sur dureeMois a été ajouté après un bug découvert en
-    validation croisée : une ligne avec dureeMois=21886 (>1800 ans,
-    donnée manifestement erronée) a fait exploser numériquement une
-    prédiction Ridge (coefficient raisonnable × valeur aberrante = valeur
-    log extrême, qui donne un nombre quasi infini une fois reconverti via
-    expm1 — R² de l'ordre de -10^71 observé). Vérifié sur l'ensemble du
-    dataset : 1042 valeurs négatives/nulles et 1864 valeurs > 240 mois
-    (jusqu'à 31410 mois, ~2618 ans) — 0,09% des lignes au total, un
-    filtrage qui n'amputerait quasiment pas le volume d'entraînement mais
-    protège contre ce type d'instabilité numérique.
+    The dureeMois filter was added after a bug found in cross-validation: a
+    row with dureeMois=21886 (>1,800 years, obviously wrong data) made a Ridge
+    prediction blow up numerically (reasonable coefficient × aberrant value =
+    extreme log value, which gives an almost infinite number once converted
+    back with expm1 — an R² around -10^71 was observed). Checked on the whole
+    dataset: 1,042 negative/zero values and 1,864 values > 240 months (up to
+    31,410 months, ~2,618 years) — 0.09% of the rows in total, a filter that
+    barely reduces the training volume but protects against this kind of
+    numerical instability.
     """
     df = df.dropna(subset=["offresRecues"])
     df = df[df["offresRecues"] >= 0]
@@ -69,21 +65,20 @@ def filtrer_cible_valide(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def preparer_donnees_completes(df: pd.DataFrame) -> pd.DataFrame:
-    """Pipeline complet de préparation, dans l'ordre qui compte :
+    """Full preparation pipeline, in the order that matters:
 
-    1. Filtrer la cible valide (avant tout le reste, pas la peine de
-       traiter des lignes qu'on va de toute façon exclure).
-    2. Dédupliquer par marché via `deduplicate_marches` (module anomalies),
-       plutôt que de dupliquer à nouveau la même ligne de code ici — leçon
-       du bloc 1, déjà réappliquée 3 fois ailleurs dans le projet (voir
-       docs/decisions.md).
-    3. Normaliser les catégories textuelles (procedure, nature) via le
-       module commun — corrige au passage un bug jamais traité sur
-       `procedure` (16 valeurs distinctes, 11 réelles une fois
-       normalisées).
-    4. Ajouter la division CPV (réutilise la fonction du bloc anomalies,
-       même principe : le code CPV complet est trop fin, la division à
-       2 chiffres donne des groupes fiables).
+    1. Filter the valid target (before anything else, no point processing
+       rows that will be excluded anyway).
+    2. Deduplicate by contract through `deduplicate_marches` (anomaly
+       module), rather than duplicating the same line of code here again — a
+       block 1 lesson, already reapplied 3 times elsewhere in the project
+       (see docs/decisions.md).
+    3. Normalise the text categories (procedure, nature) through the common
+       module — which also fixes a never-handled bug on `procedure` (16
+       distinct values, 11 real ones once normalised).
+    4. Add the CPV division (reuses the anomaly block function, same
+       principle: the full CPV code is too fine, the 2-digit division gives
+       reliable groups).
     """
     df = filtrer_cible_valide(df)
     df = deduplicate_marches(df)
@@ -99,17 +94,17 @@ def preparer_donnees_completes(df: pd.DataFrame) -> pd.DataFrame:
 def construire_matrice_features(
     df: pd.DataFrame,
 ) -> tuple[pd.DataFrame, pd.Series, list[str]]:
-    """Construit la matrice de features (X) et la cible transformée (y)
-    pour l'entraînement.
+    """Builds the feature matrix (X) and the transformed target (y) for
+    training.
 
-    Transformation log1p sur montant et sur la cible (offresRecues) :
-    justifiée par leur asymétrie extrême, même raisonnement que pour les
-    montants au bloc 2 (recommandation reçue en revue externe, testée
-    ici). log1p plutôt que log simple pour gérer les zéros sans erreur
-    (log(0) est indéfini, log1p(0) = 0).
+    log1p transform on amount and on the target (offresRecues): justified by
+    their extreme skewness, same reasoning as for amounts in block 2
+    (recommendation received in an external review, tested here). log1p
+    rather than a plain log to handle zeros without error (log(0) is
+    undefined, log1p(0) = 0).
 
-    Retourne (X, y, feature_cols) où X contient les colonnes numériques
-    déjà transformées et les catégorielles encodées en one-hot.
+    Returns (X, y, feature_cols) where X holds the already transformed
+    numerical columns and the one-hot encoded categorical ones.
     """
     df = preparer_donnees_completes(df)
 

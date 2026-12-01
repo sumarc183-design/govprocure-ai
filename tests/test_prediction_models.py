@@ -7,9 +7,9 @@ from src.prediction.models import entrainer_et_comparer, evaluer_predictions, se
 
 @pytest.fixture
 def petit_dataset():
-    """Petit dataset synthétique, juste assez grand pour entraîner sans
-    erreur (pas pour être réaliste métier — voir tests d'intégration
-    manuels sur données réelles, documentés dans docs/limitations.md).
+    """Small synthetic dataset, just large enough to train without error (not
+    meant to be realistic — see the manual integration tests on real data,
+    documented in docs/limitations.md).
     """
     rng = np.random.default_rng(42)
     n = 200
@@ -45,13 +45,13 @@ def test_evaluer_r2_parfait_si_prediction_parfaite():
 
 
 def test_evaluer_clippe_les_predictions_negatives_en_espace_reel():
-    """Une prédiction log légèrement négative donnerait un nombre d'offres
-    négatif après expm1 — non-sens métier, doit être ramené à 0.
+    """A slightly negative log prediction would give a negative bid count
+    after expm1 — a business nonsense, it must be brought back to 0.
     """
     y_true = np.array([0.0, 0.0])
-    y_pred = np.array([-0.5, -0.3])  # prédictions log négatives
+    y_pred = np.array([-0.5, -0.3])  # negative log predictions
     resultat = evaluer_predictions(y_true, y_pred)
-    # Si le clip fonctionne, le RMSE réel reste fini et raisonnable
+    # If the clip works, the real RMSE stays finite and reasonable
     assert resultat["rmse_reel"] >= 0
     assert not np.isnan(resultat["rmse_reel"])
 
@@ -87,8 +87,8 @@ def test_validation_croisee_retourne_structure_attendue(petit_dataset):
 
 
 def test_validation_croisee_plis_disjoints(petit_dataset):
-    """Vérifie que chaque marché n'apparaît qu'une seule fois en test
-    sur l'ensemble des plis (propriété fondamentale du K-fold).
+    """Checks that each contract appears only once in test across all the
+    folds (fundamental property of K-fold).
     """
     from sklearn.model_selection import KFold
 
@@ -100,8 +100,8 @@ def test_validation_croisee_plis_disjoints(petit_dataset):
     for _, test_idx in kfold.split(X):
         tous_index_test.extend(test_idx.tolist())
 
-    assert len(tous_index_test) == len(set(tous_index_test))  # aucun doublon
-    assert len(tous_index_test) == len(X)  # chaque ligne vue exactement une fois
+    assert len(tous_index_test) == len(set(tous_index_test))  # no duplicates
+    assert len(tous_index_test) == len(X)  # each row seen exactly once
 
 
 def test_rechercher_hyperparametres_retourne_un_modele_entraine(petit_dataset):
@@ -113,28 +113,28 @@ def test_rechercher_hyperparametres_retourne_un_modele_entraine(petit_dataset):
     assert "meilleurs_parametres" in resultat
     assert "meilleur_score_cv" in resultat
     assert hasattr(resultat["modele"], "predict")
-    # Le modèle retourné doit être utilisable pour prédire directement
+    # The returned model must be directly usable for prediction
     predictions = resultat["modele"].predict(X)
     assert len(predictions) == len(X)
 
 
 def test_r2_espace_reel_identique_a_r2_score_sur_donnees_non_transformees():
-    """Vérifie que _r2_espace_reel calcule bien un R² après reconversion
-    expm1, pas juste un alias du R² standard.
+    """Checks that _r2_espace_reel computes an R² after the expm1 conversion,
+    not just an alias of the standard R².
     """
     from src.prediction.models import _r2_espace_reel
 
-    y_true_log = np.array([0.0, 1.0, 2.0])  # log1p(0)=0, correspond à des vraies valeurs 0, e-1, e²-1
-    y_pred_log = y_true_log.copy()  # prédiction parfaite
+    y_true_log = np.array([0.0, 1.0, 2.0])  # log1p(0)=0, matches real values 0, e-1, e²-1
+    y_pred_log = y_true_log.copy()  # perfect prediction
 
     resultat = _r2_espace_reel(y_true_log, y_pred_log)
-    assert resultat == pytest.approx(1.0)  # prédiction parfaite -> R²=1 peu importe l'espace
+    assert resultat == pytest.approx(1.0)  # perfect prediction -> R²=1 whatever the space
 
 
 def test_scorer_espace_reel_utilise_par_defaut(petit_dataset):
-    """Non-régression : la recherche d'hyperparamètres doit utiliser le
-    scorer en espace réel par défaut, suite à la découverte qu'optimiser
-    en espace log peut sélectionner un modèle moins bon en réel.
+    """Non-regression: the hyperparameter search must use the real-space
+    scorer by default, after finding that optimising in log space can select
+    a model that is worse in real space.
     """
     import inspect
 

@@ -1,15 +1,15 @@
 """
-Audit qualité des données DECP.
+Quality audit of the DECP data.
 
-Produit un score de qualité par variable, basé sur les règles identifiées
-lors de l'audit initial du dataset :
-- valeurs manquantes ;
-- dates aberrantes (hors plage plausible) ;
-- montants incohérents (négatifs, nuls, ou extrêmes) ;
-- catégories mal normalisées (casse incohérente) ;
-- cohérence du champ donneesActuelles / modification_id.
+Produces a quality score per variable, based on the rules identified during
+the initial audit of the dataset:
+- missing values;
+- aberrant dates (outside a plausible range);
+- inconsistent amounts (negative, zero or extreme);
+- poorly normalised categories (inconsistent case);
+- consistency of the donneesActuelles / modification_id field.
 
-Usage :
+Usage:
     python -m src.quality.audit --input data/raw/decp.parquet
 """
 
@@ -22,12 +22,12 @@ import pandas as pd
 
 from src.quality.loader import load_raw
 
-# Plage de dates jugée plausible pour une notification de marché.
-# À ajuster si le projet doit couvrir une période différente.
+# Date range deemed plausible for a contract award notice.
+# To be adjusted if the project must cover a different period.
 DATE_MIN_PLAUSIBLE = pd.Timestamp("2000-01-01")
 DATE_MAX_PLAUSIBLE = pd.Timestamp("2027-12-31")
 
-# Seuil au-delà duquel un montant est considéré comme suspect (en euros).
+# Threshold above which an amount is considered suspicious (in euros).
 MONTANT_MAX_PLAUSIBLE = 1_000_000_000  # 1 milliard d'euros
 
 
@@ -41,11 +41,11 @@ class ColumnQualityReport:
 
     @property
     def quality_score(self) -> float:
-        """Score simple entre 0 et 1 : 1 = complet et sans anomalie détectée.
+        """Simple score between 0 and 1: 1 = complete with no anomaly detected.
 
-        Pénalise les valeurs manquantes et chaque type de problème détecté.
-        C'est un score de départ volontairement simple ; à affiner avec
-        des pondérations métier si besoin.
+        Penalises missing values and each type of detected problem.
+        This is a deliberately simple starting score; to be refined with
+        business weights if needed.
         """
         score = 1.0 - self.missing_rate
         score -= 0.05 * len(self.issues)
@@ -76,7 +76,7 @@ def audit_dates(df: pd.DataFrame, reports: dict[str, ColumnQualityReport]) -> No
         )
         if n_aberrant > 0:
             reports[col].issues.append(
-                f"{n_aberrant} dates hors plage plausible "
+                f"{n_aberrant} dates outside the plausible range "
                 f"[{DATE_MIN_PLAUSIBLE.date()}, {DATE_MAX_PLAUSIBLE.date()}]"
             )
 
@@ -90,17 +90,17 @@ def audit_montant(df: pd.DataFrame, reports: dict[str, ColumnQualityReport]) -> 
 
     if n_negatif_ou_nul > 0:
         reports["montant"].issues.append(
-            f"{n_negatif_ou_nul} montants négatifs ou nuls"
+            f"{n_negatif_ou_nul} negative or zero amounts"
         )
     if n_extreme > 0:
         reports["montant"].issues.append(
-            f"{n_extreme} montants > {MONTANT_MAX_PLAUSIBLE:,.0f} € (à vérifier)"
+            f"{n_extreme} amounts > EUR {MONTANT_MAX_PLAUSIBLE:,.0f} (to check)"
         )
 
 
 def audit_categories(df: pd.DataFrame, reports: dict[str, ColumnQualityReport]) -> None:
-    """Détecte les catégories qui varient seulement par la casse/espaces
-    (ex: 'Marché', 'MARCHE', 'marché' pour la colonne nature).
+    """Detects categories that differ only by case/spaces
+    (e.g. 'Marché', 'MARCHE', 'marché' for the nature column).
     """
     for col in ("nature", "procedure", "type"):
         if col not in df.columns:
@@ -114,25 +114,25 @@ def audit_categories(df: pd.DataFrame, reports: dict[str, ColumnQualityReport]) 
         )
         if n_variantes_distinctes > n_variantes_normalisees:
             reports[col].issues.append(
-                f"{n_variantes_distinctes} variantes distinctes se réduisent à "
-                f"{n_variantes_normalisees} après normalisation (casse/accents) — "
-                "à normaliser avant tout groupby"
+                f"{n_variantes_distinctes} distinct variants boil down to "
+                f"{n_variantes_normalisees} after normalisation (case/accents) — "
+                "to normalise before any groupby"
             )
 
 
 def audit_versioning(df: pd.DataFrame, reports: dict[str, ColumnQualityReport]) -> None:
-    """Vérifie la cohérence du mécanisme donneesActuelles / uid.
+    """Checks the consistency of the donneesActuelles / uid mechanism.
 
-    Rappel : plusieurs lignes peuvent partager un même uid si plusieurs
-    titulaires sont associés (cotraitance) — ce n'est pas un doublon.
-    On vérifie ici qu'il n'y a pas d'incohérence dans le flag lui-même.
+    Reminder: several rows can share the same uid when several suppliers
+    are attached (co-contracting) — this is not a duplicate. This checks
+    that the flag itself is consistent.
     """
     if "donneesActuelles" not in df.columns:
         return
     n_null = int(df["donneesActuelles"].isna().sum())
     if n_null > 0:
         reports["donneesActuelles"].issues.append(
-            f"{n_null} valeurs nulles pour un champ censé être booléen"
+            f"{n_null} null values for a field supposed to be boolean"
         )
 
 
@@ -146,7 +146,7 @@ def run_full_audit(df: pd.DataFrame) -> dict[str, ColumnQualityReport]:
 
 
 def print_report(reports: dict[str, ColumnQualityReport]) -> None:
-    print(f"{'Colonne':<30} {'Score':>6} {'% Manquant':>12}  Problèmes détectés")
+    print(f"{'Column':<30} {'Score':>6} {'% Missing':>12}  Detected problems")
     print("-" * 100)
     for col, r in sorted(reports.items(), key=lambda x: x[1].quality_score):
         issues_str = "; ".join(r.issues) if r.issues else "-"
@@ -154,15 +154,15 @@ def print_report(reports: dict[str, ColumnQualityReport]) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Audit qualité des données DECP")
+    parser = argparse.ArgumentParser(description="Quality audit of the DECP data")
     parser.add_argument(
         "--input", type=str, default="data/raw/decp.parquet",
-        help="Chemin vers le fichier Parquet DECP",
+        help="Path to the DECP Parquet file",
     )
     args = parser.parse_args()
 
     df = load_raw(args.input)
-    print(f"Dataset chargé : {df.shape[0]:,} lignes, {df.shape[1]} colonnes\n")
+    print(f"Dataset loaded: {df.shape[0]:,} rows, {df.shape[1]} columns\n")
 
     reports = run_full_audit(df)
     print_report(reports)

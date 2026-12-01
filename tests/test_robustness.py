@@ -28,8 +28,8 @@ def test_check_agreement_stability_returns_expected_structure(synthetic_df):
 
 
 def test_check_agreement_stability_handles_small_dataset(synthetic_df):
-    """Si sample_size dépasse la taille du dataset, on ne doit pas planter :
-    on prend simplement tout le dataset disponible.
+    """If sample_size exceeds the dataset size, it must not crash: the whole
+    available dataset is simply used.
     """
     result = check_agreement_stability(
         synthetic_df, sample_size=10_000, n_repeats=2, seeds=[1, 2]

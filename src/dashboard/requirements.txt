@@ -1,6 +1,6 @@
-# Dépendances de la démo en ligne (Streamlit Community Cloud), lues en priorité car à côté
-# de app.py. torch en version CPU : l'index PyPI par défaut installerait la version CUDA
-# (plusieurs Go), inutile sans GPU. Le projet complet utilise ../../requirements.txt.
+# Dependencies of the online demo (Streamlit Community Cloud), read first because they sit
+# next to app.py. CPU build of torch: the default PyPI index would install the CUDA build
+# (several GB), useless without a GPU. The full project uses ../../requirements.txt.
 --extra-index-url https://download.pytorch.org/whl/cpu
 torch==2.15.0+cpu
 sentence-transformers==6.3.0

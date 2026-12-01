@@ -1,19 +1,18 @@
 """
-Outil d'annotation humaine, pour valider (ou invalider) la vérité
-terrain par mots-clés utilisée jusqu'ici dans evaluation.py.
+Human annotation tool, to validate (or invalidate) the keyword-based ground
+truth used so far in evaluation.py.
 
-Toutes les métriques du bloc 5 reposent sur une vérité terrain
-approximative (un marché est "pertinent" s'il contient certains
-mots-clés). Cette approximation n'a jamais été comparée à un vrai
-jugement humain. Ce module permet de :
-1. générer un fichier CSV avec les résultats de recherche à annoter
-   manuellement (colonne `pertinent` vide, à remplir avec 0 ou 1) ;
-2. recharger ce fichier une fois annoté, et comparer le jugement humain
-   à la vérité terrain par mots-clés (taux d'accord, désaccords précis).
+All the block 5 metrics rely on an approximate ground truth (a contract is
+"relevant" if it contains certain keywords). This approximation had never
+been compared with a real human judgement. This module makes it possible to:
+1. generate a CSV file with the search results to annotate manually
+   (empty `pertinent` column, to fill with 0 or 1);
+2. reload this file once annotated, and compare the human judgement with
+   the keyword-based ground truth (agreement rate, precise disagreements).
 
-Ne lance pas la recherche elle-même : prend en entrée des résultats déjà
-calculés (voir src/search/run_annotation.py pour le script qui appelle
-réellement engine.search() et génère le fichier).
+Does not run the search itself: takes already computed results as input
+(see src/search/run_annotation.py for the script that actually calls
+engine.search() and generates the file).
 """
 
 from __future__ import annotations
@@ -31,15 +30,14 @@ def generer_fichier_annotation(
     top_k: int = 8,
     colonne_objet: str = "objet",
 ) -> pd.DataFrame:
-    """Construit un CSV à annoter manuellement à partir des résultats de
-    recherche déjà obtenus pour plusieurs requêtes.
+    """Builds a CSV to annotate manually from the search results already
+    obtained for several queries.
 
-    resultats_par_requete : dict {nom_requete: dataframe de résultats
-    déjà classés par le moteur}. Prend les top_k premiers résultats de
-    chaque requête.
+    resultats_par_requete: dict {query_name: results dataframe already
+    ranked by the engine}. Takes the first top_k results of each query.
 
-    La colonne `pertinent` est laissée vide — à remplir manuellement avec
-    0 (non pertinent) ou 1 (pertinent) après avoir lu chaque `objet`.
+    The `pertinent` column is left empty — to be filled manually with 0 (not
+    relevant) or 1 (relevant) after reading each `objet`.
     """
     lignes = []
     for nom_requete, df_resultats in resultats_par_requete.items():
@@ -51,7 +49,7 @@ def generer_fichier_annotation(
                 "objet": row.get(colonne_objet, ""),
                 "montant": row.get("montant", ""),
                 "region": row.get("acheteur_region_nom", ""),
-                "pertinent": "",  # à remplir : 0 ou 1
+                "pertinent": "",  # to fill: 0 or 1
             })
 
     df_annotation = pd.DataFrame(lignes)
@@ -60,28 +58,28 @@ def generer_fichier_annotation(
 
 
 def charger_annotations(chemin: str | Path) -> pd.DataFrame:
-    """Recharge le fichier annoté (CSV ou Excel .xlsx, détecté automatiquement
-    par l'extension). Pour le CSV, détecte aussi automatiquement le
-    séparateur (`,` ou `;`) — Excel en français exporte par défaut avec
-    `;`, ce qui casserait un simple pd.read_csv(sep=',').
+    """Reloads the annotated file (CSV or Excel .xlsx, detected automatically
+    from the extension). For CSV, the separator (`,` or `;`) is also detected
+    automatically — Excel in French exports with `;` by default, which would
+    break a plain pd.read_csv(sep=',').
 
-    Lève une erreur claire si des lignes n'ont pas été annotées (colonne
-    `pertinent` vide), pour éviter de calculer des métriques sur un
-    fichier partiellement rempli sans s'en rendre compte.
+    Raises a clear error if some rows were not annotated (empty `pertinent`
+    column), to avoid computing metrics on a partially filled file without
+    noticing.
     """
     chemin = Path(chemin)
     if chemin.suffix.lower() in (".xlsx", ".xls"):
         df = pd.read_excel(chemin)
     else:
-        # sep=None + engine="python" : pandas détecte automatiquement le
-        # séparateur (virgule ou point-virgule) plutôt que d'en imposer un.
+        # sep=None + engine="python": pandas detects the
+        # separator (comma or semicolon) automatically instead of imposing one.
         df = pd.read_csv(chemin, encoding="utf-8-sig", sep=None, engine="python")
 
     n_vides = df["pertinent"].isna().sum() + (df["pertinent"] == "").sum()
     if n_vides > 0:
         raise ValueError(
-            f"{n_vides} ligne(s) non annotée(s) (colonne 'pertinent' vide). "
-            "Remplir toutes les lignes avant de comparer."
+            f"{n_vides} row(s) not annotated (empty 'pertinent' column). "
+            "Fill every row before comparing."
         )
     df["pertinent"] = df["pertinent"].astype(int)
     return df
@@ -91,12 +89,12 @@ def comparer_annotation_vs_motscles(
     df_annote: pd.DataFrame,
     requetes_test: list[RequeteTest],
 ) -> pd.DataFrame:
-    """Compare le jugement humain à la vérité terrain par mots-clés,
-    requête par requête.
+    """Compares the human judgement with the keyword-based ground truth, query
+    by query.
 
-    Retourne un dataframe avec, pour chaque requête : le taux d'accord
-    entre les deux jugements, et le nombre de désaccords dans chaque
-    sens (mots-clés dit pertinent mais humain dit non, et inversement).
+    Returns a dataframe with, for each query: the agreement rate between the
+    two judgements, and the number of disagreements in each direction
+    (keywords say relevant but the human says no, and vice versa).
     """
     mots_cles_par_nom = {rt.nom: rt.mots_cles_pertinence for rt in requetes_test}
 
@@ -113,9 +111,9 @@ def comparer_annotation_vs_motscles(
         jugement_humain = sous_df["pertinent"]
 
         accord = (jugement_motscles == jugement_humain).mean()
-        # Mots-clés dit pertinent, humain dit non pertinent (faux positif du mot-clé)
+        # Keywords say relevant, human says not relevant (keyword false positive)
         faux_positifs_motscles = ((jugement_motscles == 1) & (jugement_humain == 0)).sum()
-        # Mots-clés dit non pertinent, humain dit pertinent (faux négatif du mot-clé)
+        # Keywords say not relevant, human says relevant (keyword false negative)
         faux_negatifs_motscles = ((jugement_motscles == 0) & (jugement_humain == 1)).sum()
 
         resultats.append({

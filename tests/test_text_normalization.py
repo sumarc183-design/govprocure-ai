@@ -10,10 +10,10 @@ def test_normalise_accents():
 
 
 def test_normalise_apostrophes_variantes():
-    """Bug trouvé lors de la construction du bloc prédiction : 'procedure'
-    avait 3 variantes d'apostrophe jamais normalisées (' droite, '
-    typographique, absente) — ce que nature/bm25_search normalisaient déjà
-    pour les accents, mais pas pour ce cas précis.
+    """Bug found while building the prediction block: 'procedure' had 3
+    apostrophe variants never normalised (straight ', typographic ',
+    missing) — which nature/bm25_search already normalised for accents, but
+    not for this precise case.
     """
     v1 = normaliser_texte_categorie("Appel d'offres ouvert")
     v2 = normaliser_texte_categorie("Appel d’offres ouvert")
@@ -26,7 +26,7 @@ def test_normalise_espaces_superflus():
 
 
 def test_normalise_gere_valeur_non_string():
-    """Ne doit pas planter sur une valeur manquante (NaN) ou non textuelle."""
+    """Must not crash on a missing (NaN) or non-text value."""
     assert normaliser_texte_categorie(None) is None
     import math
     resultat = normaliser_texte_categorie(float("nan"))

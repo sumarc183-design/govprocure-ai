@@ -1,11 +1,9 @@
 """
-Vérification de la stabilité (reproductibilité) des résultats de détection
-d'anomalies.
+Stability (reproducibility) check of the anomaly detection results.
 
-Un résultat obtenu sur un seul tirage d'échantillon peut être un coup de
-chance (ou de malchance). Ce module répète l'analyse sur plusieurs
-échantillons indépendants pour vérifier que le résultat est stable, pas
-un artefact du tirage précis utilisé.
+A result obtained on a single sample draw can be a stroke of luck (or bad
+luck). This module repeats the analysis on several independent samples to
+check that the result is stable, not an artefact of the precise draw used.
 """
 
 from __future__ import annotations
@@ -25,19 +23,19 @@ def check_agreement_stability(
     seeds: list[int] | None = None,
     transformation_log: bool = False,
 ) -> dict:
-    """Répète compare_methods() sur plusieurs échantillons indépendants.
+    """Repeats compare_methods() on several independent samples.
 
-    Retourne un dict avec la moyenne et l'écart-type du taux d'accord entre
-    Isolation Forest et LOF, plus le détail par tirage.
+    Returns a dict with the mean and standard deviation of the agreement
+    rate between Isolation Forest and LOF, plus the per-draw detail.
 
-    Un écart-type faible (par rapport à la moyenne) indique un résultat
-    stable et reproductible. Un écart-type élevé indiquerait au contraire
-    que le résultat dépend fortement du tirage — signe qu'il faudrait
-    revoir la méthode ou augmenter la taille d'échantillon.
+    A low standard deviation (relative to the mean) indicates a stable,
+    reproducible result. A high standard deviation would on the contrary
+    indicate that the result depends heavily on the draw — a sign that the
+    method should be revisited or the sample size increased.
 
-    transformation_log : voir build_feature_matrix (src/anomaly/features.py).
-    Permet de comparer la stabilité avec et sans transformation log des
-    montants avant LOF (voir docs/limitations.md pour le résultat).
+    transformation_log: see build_feature_matrix (src/anomaly/features.py).
+    Compares stability with and without the log transform of amounts before
+    LOF (see docs/limitations.md for the result).
     """
     seeds = seeds or list(range(n_repeats))
     resultats = []

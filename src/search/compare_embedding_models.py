@@ -1,31 +1,29 @@
 """
-Compare le modèle d'embeddings actuel (MiniLM, léger) à un modèle
-multilingue plus grand, sur les 4 thèmes difficiles — réponse concrète à
-la piste notée dans docs/limitations.md ("tester un modèle d'embeddings
-plus grand"), suite à l'échec observé sur "espaces verts" (0,0 des deux
-côtés, BM25 et pipeline complet), où l'hypothèse posée était que MiniLM
-ne capture pas assez bien la proximité sémantique entre "maintenance des
-parcs municipaux" et "espaces verts"/"tonte"/"élagage".
+Compares the current embedding model (MiniLM, lightweight) with a larger
+multilingual model on the 4 difficult themes — a concrete answer to the
+lead noted in docs/limitations.md ("test a larger embedding model"),
+following the failure observed on "espaces verts" (0.0 on both sides, BM25
+and full pipeline), where the hypothesis was that MiniLM does not capture
+well enough the semantic proximity between "maintenance des parcs
+municipaux" and "espaces verts"/"tonte"/"élagage".
 
-Modèle plus grand choisi : paraphrase-multilingual-mpnet-base-v2
-(~278M paramètres, contre ~118M pour MiniLM ; même famille
-sentence-transformers, donc comparaison à méthodologie égale, seule la
-taille du modèle change).
+Larger model chosen: paraphrase-multilingual-mpnet-base-v2 (~278M
+parameters, against ~118M for MiniLM; same sentence-transformers family,
+hence a comparison with the same methodology, only the model size changes).
 
-Lancement : python -m src.search.compare_embedding_models
+Run: python -m src.search.compare_embedding_models
 
-ATTENTION avant de lancer :
-- télécharge un nouveau modèle (~1 Go) au premier lancement — accès
-  internet complet nécessaire, comme pour MiniLM en son temps ;
-- réencode tous les marchés candidats avec le modèle plus grand (pas de
-  réutilisation possible du cache MiniLM existant : dimensions
-  différentes) — plus lent que MiniLM par texte, sur un CPU sans GPU
-  garanti, l'ordre de grandeur attendu est de plusieurs fois le temps
-  déjà mesuré pour MiniLM (voir docs/limitations.md, section "Temps de
-  réponse") ;
-- chaque modèle utilise un fichier de cache dédié (jamais partagé entre
-  modèles : mélanger des vecteurs de dimensions différentes dans le même
-  cache casserait silencieusement les calculs de similarité).
+WARNING before running:
+- downloads a new model (~1 GB) on first run — full internet access needed,
+  as for MiniLM at the time;
+- re-encodes all candidate contracts with the larger model (the existing
+  MiniLM cache cannot be reused: different dimensions) — slower than MiniLM
+  per text; on a CPU with no guaranteed GPU, expect several times the time
+  already measured for MiniLM (see docs/limitations.md, "Response time"
+  section);
+- each model uses a dedicated cache file (never shared between models:
+  mixing vectors of different dimensions in the same cache would silently
+  break the similarity computations).
 """
 
 import pandas as pd
@@ -70,9 +68,9 @@ def main():
 
     toutes_lignes = []
     for requete_test in REQUETES_TEST_DIFFICILES:
-        print(f"Thème : {requete_test.nom} — requête : {requete_test.requete}")
+        print(f"Theme: {requete_test.nom} — query: {requete_test.requete}")
         for model_name in (MODELE_ACTUEL, MODELE_PLUS_GRAND):
-            print(f"  Modèle : {model_name} ...")
+            print(f"  Model: {model_name} ...")
             ligne = evaluer_theme_pour_modele(df, requete_test, model_name)
             toutes_lignes.append(ligne)
             print(f"    P@5={ligne['precision@5']}  P@10={ligne['precision@10']}  NDCG@5={ligne['ndcg@5']}")
@@ -80,12 +78,12 @@ def main():
 
     resultats = pd.DataFrame(toutes_lignes)
     print("=" * 70)
-    print("Résumé complet")
+    print("Full summary")
     print("=" * 70)
     print(resultats.to_string(index=False))
 
     resultats.to_csv("data/processed/comparaison_modeles_embeddings.csv", index=False)
-    print("\nRésultats sauvegardés dans data/processed/comparaison_modeles_embeddings.csv")
+    print("\nResults saved to data/processed/comparaison_modeles_embeddings.csv")
 
 
 if __name__ == "__main__":

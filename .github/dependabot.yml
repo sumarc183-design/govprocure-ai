@@ -6,8 +6,8 @@ updates:
       interval: "monthly"
     open-pull-requests-limit: 5
     ignore:
-      # numpy 2.5+ exige Python 3.12 ; le projet et la CI restent en Python 3.11.
-      # À retirer le jour où le projet passe en 3.12.
+      # numpy 2.5+ requires Python 3.12; the project and CI stay on Python 3.11.
+      # To remove the day the project moves to 3.12.
       - dependency-name: "numpy"
         versions: [">=2.5"]
 

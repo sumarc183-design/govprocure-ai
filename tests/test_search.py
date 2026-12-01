@@ -49,7 +49,7 @@ def test_extract_montant_qualitatif():
 
 
 def test_parse_query_full_example():
-    """Reproduit l'exemple exact du besoin métier initial."""
+    """Reproduces the exact example of the initial business need."""
     result = parse_query(
         "Affiche les marchés informatiques de montant élevé conclus en "
         "Île-de-France et similaires aux prestations de cybersécurité"
@@ -61,10 +61,10 @@ def test_parse_query_full_example():
 
 
 def test_parse_query_no_orphan_connector_words():
-    """Non-régression : bug trouvé en testant sur données réelles — les mots
-    de liaison ('en', 'de') qui entouraient la région/montant extraits
-    restaient orphelins dans le texte libre (ex: 'marchés de cybersécurité
-    en de'), polluant la requête envoyée à BM25/embeddings.
+    """Non-regression: bug found while testing on real data — the linking
+    words ('en', 'de') around the extracted region/amount stayed orphaned in
+    the free text (e.g. 'marchés de cybersécurité en de'), polluting the
+    query sent to BM25/embeddings.
     """
     result = parse_query(
         "marchés de cybersécurité en Île-de-France de montant élevé"
@@ -80,15 +80,15 @@ def test_tokenize_removes_stopwords():
     tokens = _tokenize("Le marché de la sécurité et des systèmes")
     assert "le" not in tokens
     assert "de" not in tokens
-    assert "securite" in tokens  # accents normalisés : "sécurité" -> "securite"
+    assert "securite" in tokens  # normalised accents: "sécurité" -> "securite"
     assert "systemes" in tokens
 
 
 def test_tokenize_ignores_accents():
-    """Non-régression : bug trouvé en testant sur données réelles — une
-    partie du corpus est écrite en majuscules sans accents (ex: 'SECURITE
-    DES SYSTEMES D INFORMATION'). Sans normalisation, cette écriture ne
-    matchait jamais une requête en français normal ('sécurité').
+    """Non-regression: bug found while testing on real data — part of the
+    corpus is written in capitals without accents (e.g. 'SECURITE DES
+    SYSTEMES D INFORMATION'). Without normalisation, this spelling never
+    matched a query in normal French ('sécurité').
     """
     tokens_accentues = _tokenize("Sécurité")
     tokens_sans_accent = _tokenize("SECURITE")
@@ -96,8 +96,8 @@ def test_tokenize_ignores_accents():
 
 
 def test_tokenize_decomposes_compound_prefix():
-    """Non-régression : 'cybersécurité' doit partager un token avec
-    'sécurité' pour que BM25 puisse les rapprocher.
+    """Non-regression: 'cybersécurité' must share a token with 'sécurité' so
+    that BM25 can bring them together.
     """
     tokens = _tokenize("cybersécurité")
     assert "securite" in tokens
@@ -122,10 +122,10 @@ def test_bm25_score_column_present(sample_df):
     assert "bm25_score" in result.columns
 
 
-# --- Tests engine.py (apply_strict_filters uniquement : le reste du
-# pipeline dépend du téléchargement du modèle d'embeddings, non testable
-# dans cet environnement sandboxé sans accès à huggingface.co — à valider
-# en local, voir docs/limitations.md) ---
+# --- engine.py tests (apply_strict_filters only: the rest of the
+# pipeline depends on downloading the embedding model, not testable
+# in this sandboxed environment without access to huggingface.co — to validate
+# locally, see docs/limitations.md) ---
 
 def test_apply_strict_filters_by_region():
     from src.search.engine import apply_strict_filters
@@ -150,7 +150,7 @@ def test_apply_strict_filters_montant_qualitatif_uses_percentile():
 
     df = pd.DataFrame({
         "uid": [f"m{i}" for i in range(10)],
-        "montant": [float(i) * 1000 for i in range(10)],  # 0 à 9000
+        "montant": [float(i) * 1000 for i in range(10)],  # 0 to 9000
         "acheteur_region_nom": ["Bretagne"] * 10,
     })
     parsed = ParsedQuery(
@@ -158,22 +158,22 @@ def test_apply_strict_filters_montant_qualitatif_uses_percentile():
         montant_eleve_qualitatif=True, texte_libre="",
     )
     result = apply_strict_filters(df, parsed)
-    # 90e percentile de [0..9000] -> ne garde que les plus gros montants
+    # 90th percentile of [0..9000] -> keeps only the largest amounts
     assert result["montant"].min() >= df["montant"].quantile(0.90)
 
 
 def test_apply_strict_filters_deduplicates_cotraitance():
-    """Non-régression : bug trouvé en testant sur données réelles — un marché
-    en cotraitance (plusieurs titulaires, même uid) apparaissait plusieurs
-    fois à l'identique dans les résultats de recherche. Cohérent avec la
-    découverte du bloc 1 (group_by_marche) : la déduplication par uid doit
-    aussi s'appliquer avant la recherche, pas seulement dans l'audit qualité.
+    """Non-regression: bug found while testing on real data — a co-contracted
+    contract (several suppliers, same uid) appeared several times
+    identically in the search results. Consistent with the block 1 finding
+    (group_by_marche): deduplication by uid must also apply before the
+    search, not only in the quality audit.
     """
     from src.search.engine import apply_strict_filters
     from src.search.filters import ParsedQuery
 
     df = pd.DataFrame({
-        "uid": ["m1", "m1", "m1", "m2"],  # m1 en cotraitance, 3 titulaires
+        "uid": ["m1", "m1", "m1", "m2"],  # m1 co-contracted, 3 suppliers
         "titulaire_id": ["t1", "t2", "t3", "t4"],
         "montant": [100000.0, 100000.0, 100000.0, 50000.0],
         "acheteur_region_nom": ["Bretagne"] * 4,
@@ -183,5 +183,5 @@ def test_apply_strict_filters_deduplicates_cotraitance():
         montant_eleve_qualitatif=False, texte_libre="",
     )
     result = apply_strict_filters(df, parsed)
-    assert len(result) == 2  # un par uid, pas un par titulaire
+    assert len(result) == 2  # one per uid, not one per supplier
     assert set(result["uid"]) == {"m1", "m2"}

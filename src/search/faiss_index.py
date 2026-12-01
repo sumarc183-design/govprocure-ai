@@ -1,28 +1,26 @@
 """
-Vrai index FAISS de similarité sémantique, précalculé une fois pour un
-sous-ensemble de marchés, par opposition au cache disque de
-`embeddings_search.py` (qui recalcule un produit scalaire en pur numpy
-sur les vecteurs du sous-ensemble filtré à chaque recherche).
+Real FAISS semantic similarity index, precomputed once for a subset of
+contracts, as opposed to the on-disk cache of `embeddings_search.py` (which
+recomputes a dot product in pure numpy over the vectors of the filtered
+subset at each search).
 
-Pourquoi un module séparé plutôt qu'une modification de `EmbeddingIndex` :
-`EmbeddingIndex` reste la voie utilisée par `engine.search()` en
-production (rapide et suffisante pour des sous-ensembles filtrés de
-quelques centaines de milliers de lignes, voir docs/decisions.md pour le
-choix motivé du cache plutôt que FAISS par défaut). Ce module est le
-prototype demandé dans docs/limitations.md ("construire un vrai index
-FAISS/Qdrant") pour mesurer concrètement l'apport d'un index dédié,
-proportionné à ce qui est réellement calculable sur cette machine
-(voir build_faiss_index.py — précalculer les 1,73M marchés uniques du
-corpus complet prendrait encore l'ordre de plusieurs heures, non refait
-ici, cf. estimation déjà documentée).
+Why a separate module rather than changing `EmbeddingIndex`:
+`EmbeddingIndex` remains the path used by `engine.search()` in production
+(fast and enough for filtered subsets of a few hundred thousand rows, see
+docs/decisions.md for the reasoned choice of the cache over FAISS by
+default). This module is the prototype requested in docs/limitations.md
+("build a real FAISS/Qdrant index") to measure concretely what a dedicated
+index brings, sized to what can actually be computed on this machine (see
+build_faiss_index.py — precomputing the 1.73M unique contracts of the full
+corpus would still take several hours, not redone here, see the estimate
+already documented).
 
-IndexFlatIP : recherche exacte par produit scalaire (équivalent à la
-similarité cosinus ici, les vecteurs étant normalisés) — donne
-exactement les mêmes résultats que le bruteforce numpy actuel, seule la
-vitesse change. IndexIVFFlat : recherche approximative (clustering),
-plus rapide à grande échelle mais peut manquer quelques voisins proches
-— utile seulement au-delà d'un nombre de vecteurs suffisant pour que le
-clustering ait un sens (voir `nlist`).
+IndexFlatIP: exact dot-product search (equivalent to cosine similarity here,
+as the vectors are normalised) — gives exactly the same results as the
+current numpy brute force, only the speed changes. IndexIVFFlat:
+approximate search (clustering), faster at large scale but may miss a few
+close neighbours — only useful beyond a number of vectors large enough for
+clustering to make sense (see `nlist`).
 """
 
 from __future__ import annotations
@@ -35,15 +33,14 @@ import pandas as pd
 
 
 class FaissEmbeddingIndex:
-    """Encapsule un index FAISS construit sur des embeddings déjà calculés.
+    """Wraps a FAISS index built on already computed embeddings.
 
-    Contrairement à `EmbeddingIndex` (embeddings_search.py), ne calcule
-    aucun embedding lui-même : prend en entrée une matrice déjà encodée
-    (voir build_faiss_index.py pour la construction du corpus encodé) et
-    se contente d'indexer/rechercher dedans. Sépare volontairement
-    "encoder du texte" (coûteux, modèle transformer) de "indexer des
-    vecteurs" (rapide, FAISS) — les deux ne doivent pas être refaits
-    ensemble à chaque test d'index.
+    Unlike `EmbeddingIndex` (embeddings_search.py), it computes no embedding
+    itself: it takes an already encoded matrix as input (see
+    build_faiss_index.py for building the encoded corpus) and only indexes
+    and searches it. Deliberately separates "encoding text" (expensive,
+    transformer model) from "indexing vectors" (fast, FAISS) — the two must
+    not be redone together for each index test.
     """
 
     def __init__(self, df: pd.DataFrame, embeddings: np.ndarray, use_ivf: bool = False, nlist: int = 100):
@@ -62,10 +59,10 @@ class FaissEmbeddingIndex:
         self.index.add(self.embeddings)
 
     def search(self, query_embedding: np.ndarray, top_k: int = 50) -> pd.DataFrame:
-        """Retourne les top_k lignes les plus proches sémantiquement de la
-        requête déjà encodée (même convention que EmbeddingIndex.search,
-        mais l'encodage de la requête reste à la charge de l'appelant ici
-        pour ne pas recharger le modèle dans ce module dédié à l'index).
+        """Returns the top_k rows semantically closest to the already encoded
+        query (same convention as EmbeddingIndex.search, but encoding the
+        query is left to the caller here so as not to reload the model in
+        this module dedicated to the index).
         """
         query = np.ascontiguousarray(query_embedding, dtype="float32").reshape(1, -1)
         scores, indices = self.index.search(query, top_k)
@@ -83,9 +80,9 @@ class FaissEmbeddingIndex:
 def recherche_bruteforce(
     embeddings: np.ndarray, query_embedding: np.ndarray, top_k: int = 50
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Recherche par produit scalaire en pur numpy — même logique que
-    `EmbeddingIndex.search` (embeddings_search.py), extraite ici pour
-    comparer sa vitesse à FAISS sur exactement les mêmes vecteurs.
+    """Dot-product search in pure numpy — same logic as
+    `EmbeddingIndex.search` (embeddings_search.py), extracted here to compare
+    its speed with FAISS on exactly the same vectors.
     """
     scores = embeddings @ query_embedding
     top_indices = np.argsort(-scores)[:top_k]

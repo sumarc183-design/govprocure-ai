@@ -1,19 +1,18 @@
 """
-Compare la fusion RRF à poids égal (par défaut) et des fusions pondérées
-(en faveur de BM25, puis des embeddings), sur les 4 thèmes difficiles
-(voir docs/limitations.md, section "Pondération RRF").
+Compares equal-weight RRF fusion (the default) with weighted fusions (in
+favour of BM25, then of the embeddings), on the 4 difficult themes (see
+docs/limitations.md, "RRF weighting" section).
 
-Généralisation : la première version de ce script ne testait la
-pondération que sur "travaux_voirie_difficile" (le seul thème où le
-poids égal dégradait un résultat BM25 correct par coïncidence). Non
-tranché à l'époque : est-ce qu'un poids donné (BM25 x3 ou embeddings x3)
-généralise aux 3 autres thèmes, ou est-ce spécifique à ce cas précis ?
-Ce script répond à cette question en testant les 3 configurations sur
-les 4 thèmes difficiles plutôt qu'un seul.
+Generalisation: the first version of this script only tested the weighting
+on "travaux_voirie_difficile" (the only theme where equal weights degraded a
+BM25 result that was correct by coincidence). Left open at the time: does a
+given weight (BM25 x3 or embeddings x3) generalise to the other 3 themes, or
+is it specific to that precise case? This script answers the question by
+testing the 3 configurations on the 4 difficult themes rather than one.
 
-Lancement : python -m src.search.compare_weighted_rrf
+Run: python -m src.search.compare_weighted_rrf
 
-Nécessite le modèle d'embeddings (accès internet la première fois).
+Needs the embedding model (internet access the first time).
 """
 
 import pandas as pd
@@ -34,11 +33,10 @@ CONFIGURATIONS = [
 
 
 def evaluer_theme(df: pd.DataFrame, requete_test) -> list[dict]:
-    """Évalue les 3 configurations de pondération pour un thème donné.
+    """Evaluates the 3 weighting configurations for a given theme.
 
-    Un échantillon distinct par thème (taille centralisée dans
-    evaluation.py) : même principe que run_evaluation.py, pas un
-    échantillon unique partagé entre thèmes.
+    A separate sample per theme (size centralised in evaluation.py): same
+    principle as run_evaluation.py, not a single sample shared across themes.
     """
     sample = df.sample(n=taille_echantillon_pour(requete_test.nom), random_state=42)
 
@@ -59,7 +57,7 @@ def main():
 
     toutes_lignes = []
     for requete_test in REQUETES_TEST_DIFFICILES:
-        print(f"Thème : {requete_test.nom} — requête : {requete_test.requete}")
+        print(f"Theme: {requete_test.nom} — query: {requete_test.requete}")
         lignes = evaluer_theme(df, requete_test)
         toutes_lignes.extend(lignes)
         for ligne in lignes:
@@ -68,12 +66,12 @@ def main():
 
     resultats = pd.DataFrame(toutes_lignes)
     print("=" * 70)
-    print("Résumé complet")
+    print("Full summary")
     print("=" * 70)
     print(resultats.to_string(index=False))
 
     resultats.to_csv("data/processed/comparaison_rrf_pondere.csv", index=False)
-    print("\nRésultats sauvegardés dans data/processed/comparaison_rrf_pondere.csv")
+    print("\nResults saved to data/processed/comparaison_rrf_pondere.csv")
 
 
 if __name__ == "__main__":

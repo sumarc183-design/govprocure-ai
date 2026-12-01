@@ -8,10 +8,10 @@ from src.anomaly.features import add_comparable_deviation, add_cpv_division
 
 @pytest.fixture
 def synthetic_df():
-    """Dataset synthétique : 100 marchés "normaux" + 5 anomalies évidentes.
+    """Synthetic dataset: 100 "normal" contracts + 5 obvious anomalies.
 
-    Les anomalies ont un montant extrême (100x la médiane) pour être
-    détectables sans ambiguïté par les deux méthodes.
+    The anomalies have an extreme amount (100x the median) so that both
+    methods detect them unambiguously.
     """
     rng = np.random.default_rng(42)
     n_normal = 100
@@ -25,7 +25,7 @@ def synthetic_df():
 
     anomalies = pd.DataFrame({
         "uid": [f"anomalie_{i}" for i in range(5)],
-        "montant": [10_000_000.0] * 5,  # 100x la médiane
+        "montant": [10_000_000.0] * 5,  # 100x the median
         "dureeMois": [12.0] * 5,
         "codeCPV": ["45000000"] * 5,
     })
@@ -49,7 +49,7 @@ def test_comparable_deviation_flags_group_reliability():
         "codeCPV": ["45000000", "45000000", "71000000"],
     })
     result = add_comparable_deviation(df)
-    # Groupe 45 a 2 marchés, groupe 71 en a 1 — les deux sont sous le seuil de fiabilité (30)
+    # Group 45 has 2 contracts, group 71 has 1 — both are below the reliability threshold (30)
     assert not result["cpv_groupe_fiable"].any()
     assert result.loc[0, "cpv_groupe_taille"] == 2
     assert result.loc[2, "cpv_groupe_taille"] == 1
@@ -58,11 +58,11 @@ def test_comparable_deviation_flags_group_reliability():
 def test_isolation_forest_detects_synthetic_anomalies(synthetic_df):
     result = detect_isolation_forest(synthetic_df, contamination=0.05)
     anomalies_detectees = result[result["is_anomaly_iforest"]]["uid"].tolist()
-    # Les 5 anomalies synthétiques (montant extrême) doivent être majoritairement détectées
+    # The 5 synthetic anomalies (extreme amount) must mostly be detected
     n_vraies_anomalies_detectees = sum(
         1 for uid in anomalies_detectees if uid.startswith("anomalie_")
     )
-    assert n_vraies_anomalies_detectees >= 4  # au moins 4 sur 5
+    assert n_vraies_anomalies_detectees >= 4  # at least 4 out of 5
 
 
 def test_lof_detects_synthetic_anomalies(synthetic_df):
@@ -86,9 +86,9 @@ def test_compare_methods_returns_expected_keys(synthetic_df):
 
 
 def test_build_feature_matrix_imputes_missing_values():
-    """Non-régression : build_feature_matrix doit retourner un dataframe
-    dont les features sont bien imputées (bug corrigé : l'imputation était
-    calculée mais jamais réinjectée dans le dataframe retourné).
+    """Non-regression: build_feature_matrix must return a dataframe whose
+    features are properly imputed (fixed bug: the imputation was computed
+    but never put back into the returned dataframe).
     """
     from src.anomaly.features import build_feature_matrix
 
@@ -103,45 +103,45 @@ def test_build_feature_matrix_imputes_missing_values():
 
 
 def test_build_feature_matrix_deduplique_par_marche():
-    """Non-régression : bug trouvé lors d'une revue externe — un marché en
-    cotraitance (plusieurs titulaires, même uid) était compté plusieurs
-    fois dans l'entraînement des modèles d'anomalie, faussant les médianes
-    de groupe et les voisinages LOF. Même principe que la déduplication
-    déjà appliquée au moteur de recherche (bloc 3).
+    """Non-regression: bug found during an external review — a co-contracted
+    contract (several suppliers, same uid) was counted several times in the
+    training of the anomaly models, distorting the group medians and the LOF
+    neighbourhoods. Same principle as the deduplication already applied to
+    the search engine (block 3).
     """
     from src.anomaly.features import build_feature_matrix
 
     df = pd.DataFrame({
-        "uid": ["m1", "m1", "m1", "m2", "m3"],  # m1 en cotraitance, 3 titulaires
+        "uid": ["m1", "m1", "m1", "m2", "m3"],  # m1 co-contracted, 3 suppliers
         "titulaire_id": ["t1", "t2", "t3", "t4", "t5"],
         "montant": [100000.0, 100000.0, 100000.0, 50000.0, 75000.0],
         "dureeMois": [12.0, 12.0, 12.0, 6.0, 24.0],
         "codeCPV": ["45000000"] * 5,
     })
     df_result, _ = build_feature_matrix(df)
-    assert len(df_result) == 3  # un par marché (m1, m2, m3), pas 5
+    assert len(df_result) == 3  # one per contract (m1, m2, m3), not 5
     assert set(df_result["uid"]) == {"m1", "m2", "m3"}
 
 
 def test_log_signe_gere_les_valeurs_negatives():
-    """La transformation log signée doit rester définie pour les montants
-    négatifs (~2% du dataset réel, jusqu'à -7,1M€) — un log1p classique
-    échouerait (indéfini pour x <= -1).
+    """The signed log transform must stay defined for negative amounts (~2% of
+    the real dataset, down to EUR -7.1M) — a plain log1p would fail
+    (undefined for x <= -1).
     """
     from src.anomaly.features import _log_signe
 
     valeurs = pd.Series([-7_000_000.0, -1.0, 0.0, 1.0, 7_000_000.0])
     resultat = _log_signe(valeurs)
     assert not resultat.isna().any()
-    # Le signe d'origine doit être préservé
+    # The original sign must be preserved
     assert resultat.iloc[0] < 0
     assert resultat.iloc[4] > 0
     assert resultat.iloc[2] == 0.0
 
 
 def test_log_signe_compresse_les_valeurs_extremes():
-    """La transformation doit réduire l'écart relatif entre une valeur
-    normale et une valeur extrême (c'est tout l'intérêt de la transformation).
+    """The transform must reduce the relative gap between a normal value and
+    an extreme value (that is the whole point of the transform).
     """
     from src.anomaly.features import _log_signe
 
@@ -153,8 +153,8 @@ def test_log_signe_compresse_les_valeurs_extremes():
 
 
 def test_build_feature_matrix_transformation_log_desactivee_par_defaut():
-    """Non-régression : le comportement par défaut (sans transformation_log)
-    ne doit pas changer par rapport aux blocs précédents déjà validés.
+    """Non-regression: the default behaviour (without transformation_log) must
+    not change compared with the previous, already validated blocks.
     """
     from src.anomaly.features import build_feature_matrix
 
@@ -200,4 +200,4 @@ def test_deduplicate_marches_sans_colonne_uid_ne_plante_pas():
 
     df = pd.DataFrame({"montant": [100.0, 200.0]})
     result = deduplicate_marches(df)
-    assert len(result) == 2  # inchangé, pas d'erreur
+    assert len(result) == 2  # unchanged, no error

@@ -1,19 +1,18 @@
 """
-Normalisation de texte centralisée.
+Centralised text normalisation.
 
-Créé pour implémenter la recommandation n°2 de docs/synthese_finale.md :
-la même leçon (les catégories textuelles brutes contiennent des variantes
-de casse/accents/ponctuation qui devraient être une seule et même
-catégorie) a été apprise indépendamment à 3 reprises dans ce projet :
-- bloc 1 : normalisation de `nature` (cleaning.py)
-- bloc 3 : normalisation d'accents pour BM25 (bm25_search.py)
-- bloc prédiction : découverte que `procedure` a exactement le même
-  problème, jamais corrigé (16 valeurs distinctes qui se réduisent à
-  9 vraies catégories une fois normalisées — apostrophes différentes
-  et accents manquants).
+Created to implement recommendation no. 2 of docs/synthese_finale.md: the
+same lesson (raw text categories contain case/accent/punctuation variants
+that should be one and the same category) was learned independently three
+times in this project:
+- block 1: normalisation of `nature` (cleaning.py)
+- block 3: accent normalisation for BM25 (bm25_search.py)
+- prediction block: discovery that `procedure` has exactly the same
+  problem, never fixed (16 distinct values that boil down to 9 real
+  categories once normalised — different apostrophes and missing accents).
 
-Plutôt que de dupliquer une 4e fois cette logique, elle est centralisée
-ici et réutilisée partout où c'est pertinent.
+Rather than duplicating this logic a fourth time, it is centralised here and
+reused wherever relevant.
 """
 
 from __future__ import annotations
@@ -22,49 +21,47 @@ import unicodedata
 
 
 def retirer_accents(texte: str) -> str:
-    """Retire les accents d'un texte (NFKD : décompose "é" en "e" + accent,
-    puis ne garde que les caractères ASCII).
+    """Removes the accents from a text (NFKD: splits "é" into "e" + accent,
+    then keeps only ASCII characters).
 
-    Primitive partagée par `normaliser_texte_categorie` ci-dessous, ainsi
-    que par `src/quality/cleaning.py` et `src/search/bm25_search.py`, qui
-    dupliquaient chacun cette même transformation (voir docs/decisions.md,
-    "recommandation n°2" — centralisation restée partielle jusqu'ici).
+    Primitive shared by `normaliser_texte_categorie` below, and by
+    `src/quality/cleaning.py` and `src/search/bm25_search.py`, which each
+    duplicated this same transformation (see docs/decisions.md,
+    "recommendation no. 2" — centralisation was only partial until now).
     """
     return unicodedata.normalize("NFKD", texte).encode("ascii", errors="ignore").decode("ascii")
 
 
 def normaliser_texte_categorie(texte: str) -> str:
-    """Normalise une valeur catégorielle textuelle pour la comparaison/le
-    regroupement : minuscules, sans accents, apostrophes unifiées, espaces
-    superflus réduits.
+    """Normalises a text categorical value for comparison/grouping:
+    lowercase, no accents, unified apostrophes, extra spaces collapsed.
 
-    Ne change PAS la valeur affichée à l'utilisateur (voir les modules
-    appelants pour la logique de conservation de l'original, ex:
-    `nature_original` dans cleaning.py) — cette fonction sert uniquement
-    à la comparaison/au regroupement.
+    Does NOT change the value shown to the user (see the calling modules
+    for the logic that keeps the original, e.g. `nature_original` in
+    cleaning.py) — this function is only used for comparison/grouping.
     """
     if not isinstance(texte, str):
         return texte
 
     texte = texte.strip().lower()
 
-    # Unifier les variantes d'apostrophe (' droite, ' typographique) et
-    # l'absence d'apostrophe avant un espace isolé (ex: "d offres" vs
-    # "d'offres") — sans ça, "Appel d'offres" et "Appel d offres" restent
-    # deux catégories différentes malgré la normalisation d'accents.
+    # Unify apostrophe variants (straight ', typographic ') and
+    # a missing apostrophe before an isolated space (e.g. "d offres" vs
+    # "d'offres") — without this, "Appel d'offres" and "Appel d offres" remain
+    # two different categories despite accent normalisation.
     texte = texte.replace("’", "'")
 
-    # Retirer les accents (voir retirer_accents ci-dessus).
+    # Remove the accents (see retirer_accents above).
     texte = retirer_accents(texte)
 
-    # Après suppression des accents, l'apostrophe droite est déjà
-    # préservée par l'encodage ascii (elle est déjà ASCII). Normaliser le
-    # cas particulier "d offres" (espace) -> "d'offres" (apostrophe) :
-    # remplace un espace isolé entre "d" et une voyelle par une apostrophe,
-    # motif spécifique au français administratif de ce corpus.
+    # After removing the accents, the straight apostrophe is already
+    # preserved by the ascii encoding (it is already ASCII). Normalise the
+    # special case "d offres" (space) -> "d'offres" (apostrophe):
+    # replaces an isolated space between "d" and a vowel with an apostrophe,
+    # a pattern specific to the administrative French of this corpus.
     texte = texte.replace(" d ", " d'")
 
-    # Réduire les espaces multiples résiduels
+    # Collapse the remaining multiple spaces
     texte = " ".join(texte.split())
 
     return texte

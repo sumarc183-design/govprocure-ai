@@ -5,7 +5,7 @@ from src.search.fusion import reciprocal_rank_fusion
 
 
 def test_rrf_favors_document_ranked_high_in_both():
-    """Un document 1er dans les deux classements doit dominer le résultat."""
+    """A document ranked 1st in both rankings must dominate the result."""
     ranking_bm25 = pd.DataFrame({"uid": ["a", "b", "c"]})
     ranking_embeddings = pd.DataFrame({"uid": ["a", "c", "b"]})
 
@@ -14,15 +14,15 @@ def test_rrf_favors_document_ranked_high_in_both():
 
 
 def test_rrf_handles_disjoint_rankings():
-    """Un document présent dans un seul classement doit quand même apparaître,
-    avec un score plus faible qu'un document présent dans les deux.
+    """A document present in a single ranking must still appear, with a lower
+    score than a document present in both.
     """
     ranking_bm25 = pd.DataFrame({"uid": ["a", "b"]})
     ranking_embeddings = pd.DataFrame({"uid": ["c", "d"]})
 
     result = reciprocal_rank_fusion([ranking_bm25, ranking_embeddings])
     assert set(result["uid"]) == {"a", "b", "c", "d"}
-    # "a" et "c" sont 1er dans leur classement respectif -> même score, ex-aequo
+    # "a" and "c" are 1st in their respective ranking -> same score, tied
     top_uids = set(result.iloc[0:2]["uid"])
     assert top_uids == {"a", "c"}
 
@@ -32,7 +32,7 @@ def test_rrf_document_in_both_beats_document_in_one():
     ranking_embeddings = pd.DataFrame({"uid": ["b", "c"]})
 
     result = reciprocal_rank_fusion([ranking_bm25, ranking_embeddings])
-    # "b" apparaît dans les deux classements -> doit être 1er
+    # "b" appears in both rankings -> must be 1st
     assert result.iloc[0]["uid"] == "b"
 
 
@@ -45,8 +45,8 @@ def test_rrf_score_column_present_and_sorted():
 
 
 def test_rrf_poids_egaux_par_defaut_identique_a_avant():
-    """Non-régression : sans weights, le comportement doit être strictement
-    identique à la version non pondérée d'origine.
+    """Non-regression: without weights, the behaviour must be strictly
+    identical to the original unweighted version.
     """
     ranking_bm25 = pd.DataFrame({"uid": ["a", "b", "c"]})
     ranking_embeddings = pd.DataFrame({"uid": ["a", "c", "b"]})
@@ -59,11 +59,11 @@ def test_rrf_poids_egaux_par_defaut_identique_a_avant():
 
 
 def test_rrf_poids_plus_eleve_favorise_le_classement_correspondant():
-    """Un poids plus élevé sur BM25 doit faire remonter les documents bien
-    classés par BM25, même s'ils sont mal classés par les embeddings.
+    """A higher weight on BM25 must bring up the documents ranked well by BM25,
+    even if they are ranked poorly by the embeddings.
     """
-    ranking_bm25 = pd.DataFrame({"uid": ["a", "b", "c"]})  # "a" en tête pour BM25
-    ranking_embeddings = pd.DataFrame({"uid": ["c", "b", "a"]})  # "a" en dernier pour embeddings
+    ranking_bm25 = pd.DataFrame({"uid": ["a", "b", "c"]})  # "a" at the top for BM25
+    ranking_embeddings = pd.DataFrame({"uid": ["c", "b", "a"]})  # "a" last for embeddings
 
     resultat_poids_egaux = reciprocal_rank_fusion([ranking_bm25, ranking_embeddings])
     resultat_bm25_favorise = reciprocal_rank_fusion(
@@ -72,10 +72,10 @@ def test_rrf_poids_plus_eleve_favorise_le_classement_correspondant():
 
     rang_a_egal = resultat_poids_egaux[resultat_poids_egaux["uid"] == "a"].index[0]
     rang_a_favorise = resultat_bm25_favorise[resultat_bm25_favorise["uid"] == "a"].index[0]
-    assert rang_a_favorise <= rang_a_egal  # "a" remonte (ou reste) quand BM25 est favorisé
+    assert rang_a_favorise <= rang_a_egal  # "a" rises (or stays) when BM25 is favoured
 
 
 def test_rrf_weights_longueur_incorrecte_leve_erreur():
     ranking = pd.DataFrame({"uid": ["a", "b"]})
-    with pytest.raises(ValueError, match="même longueur"):
+    with pytest.raises(ValueError, match="same length"):
         reciprocal_rank_fusion([ranking, ranking], weights=[1.0])

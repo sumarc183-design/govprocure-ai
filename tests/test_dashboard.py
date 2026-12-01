@@ -1,20 +1,20 @@
 """
-Test de fumée pour le dashboard Streamlit.
+Smoke test for the Streamlit dashboard.
 
-Ne teste PAS le rendu réel de l'interface (nécessite un vrai contexte
-Streamlit + navigateur, hors périmètre de pytest) — vérifie uniquement
-que le module s'importe sans erreur, ce qui attrape déjà la plupart des
-erreurs de syntaxe, d'import cassé, ou de dépendance manquante.
+Does NOT test the actual rendering of the interface (needs a real Streamlit
+context + browser, beyond pytest's scope) — only checks that the module
+imports without error, which already catches most syntax errors, broken
+imports or missing dependencies.
 
-Le test manuel de l'interface elle-même (rendu, interactions, onglet
-recherche avec le vrai modèle d'embeddings) est documenté comme étape à
-valider localement, voir docs/limitations.md.
+Manual testing of the interface itself (rendering, interactions, search tab
+with the real embedding model) is documented as a step to validate locally,
+see docs/limitations.md.
 """
 
 import importlib
 
 
 def test_dashboard_app_imports_without_error():
-    """Si ce test échoue, l'app plantera au lancement de `streamlit run`."""
+    """If this test fails, the app will crash when `streamlit run` starts."""
     import src.dashboard.app  # noqa: F401
     importlib.reload(src.dashboard.app)

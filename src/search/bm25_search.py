@@ -1,15 +1,13 @@
 """
-Recherche par mots-clés (BM25) sur le champ `objet` des marchés.
+Keyword search (BM25) on the `objet` field of contracts.
 
-BM25 : algorithme classique de recherche textuelle (utilisé par défaut
-dans Elasticsearch, entre autres). Il score un document selon la
-fréquence des mots de la requête qu'il contient, pondérée par la rareté
-de ces mots dans l'ensemble du corpus (un mot rare qui matche compte plus
-qu'un mot très fréquent comme "de" ou "et").
+BM25: a classic text search algorithm (the default in Elasticsearch, among
+others). It scores a document by the frequency of the query words it
+contains, weighted by how rare these words are in the whole corpus (a rare
+matching word counts more than a very common word such as "de" or "et").
 
-Limite connue : ne capture aucun synonyme ni reformulation — c'est
-précisément la limite que les embeddings (embeddings_search.py) viennent
-combler.
+Known limitation: it captures no synonym or rephrasing — precisely the gap
+the embeddings (embeddings_search.py) fill.
 """
 
 from __future__ import annotations
@@ -23,26 +21,25 @@ from src.common.text_normalization import retirer_accents
 
 
 def _normaliser_accents(text: str) -> str:
-    """Retire les accents (é -> e, à -> a, etc.).
+    """Removes accents (é -> e, à -> a, etc.).
 
-    Nécessaire car une partie du corpus est écrite en majuscules sans
-    accents (ex: "SECURITE DES SYSTEMES D INFORMATION"), pratique de
-    saisie historique fréquente dans ce type de dataset administratif.
-    Sans cette normalisation, "sécurité" (requête) et "securite" (donnée
-    brute) sont deux tokens différents pour BM25 — trouvé concrètement
-    en testant sur données réelles (voir docs/limitations.md). Même
-    principe que la normalisation de `nature` dans le bloc 1
-    (cleaning.py), réappliqué ici pour la même raison — les deux modules
-    délèguent maintenant à la même primitive partagée (voir
+    Needed because part of the corpus is written in capitals without
+    accents (e.g. "SECURITE DES SYSTEMES D INFORMATION"), a common legacy
+    data-entry practice in this kind of administrative dataset. Without this
+    normalisation, "sécurité" (query) and "securite" (raw data) are two
+    different tokens for BM25 — found concretely while testing on real data
+    (see docs/limitations.md). Same principle as the normalisation of
+    `nature` in block 1 (cleaning.py), reapplied here for the same reason —
+    both modules now delegate to the same shared primitive (see
     `src/common/text_normalization.py::retirer_accents`).
     """
     return retirer_accents(text)
 
 
-# Mots vides français basiques à ignorer (liste courte et pragmatique,
-# pas une liste NLP exhaustive — suffisante pour améliorer la pertinence
-# sans complexifier inutilement). Normalisés sans accent pour être
-# comparés à du texte déjà passé par _normaliser_accents.
+# Basic French stop words to ignore (a short, pragmatic list,
+# not an exhaustive NLP list — enough to improve relevance
+# without needless complexity). Normalised without accents to be
+# compared with text already passed through _normaliser_accents.
 STOPWORDS_FR = {
     _normaliser_accents(w) for w in [
         "le", "la", "les", "un", "une", "des", "de", "du", "et", "ou", "à",
@@ -52,16 +49,16 @@ STOPWORDS_FR = {
 }
 
 
-# Préfixes composés courants en français administratif/technique, pour
-# lesquels on sépare le préfixe du reste du mot (ex: "cybersécurité" ->
-# "cyber" + "sécurité"). Sans ça, BM25 traite "cybersécurité" comme un
-# token complètement différent de "sécurité", alors que sémantiquement
-# ils partagent l'essentiel du sens — problème découvert concrètement en
-# testant sur données réelles (voir docs/limitations.md, "Troisième
-# observation"). Normalisés sans accent, même raison que STOPWORDS_FR.
-# Limite assumée : liste manuelle non exhaustive, à enrichir si d'autres
-# cas similaires sont découverts. Pas une solution générale de
-# décomposition morphologique.
+# Common compound prefixes in administrative/technical French, for
+# which the prefix is split from the rest of the word (e.g. "cybersécurité" ->
+# "cyber" + "sécurité"). Without this, BM25 treats "cybersécurité" as a
+# token completely different from "sécurité", although semantically
+# they share most of their meaning — a problem found concretely while
+# testing on real data (see docs/limitations.md, "Third
+# observation"). Normalised without accents, same reason as STOPWORDS_FR.
+# Accepted limitation: a manual, non-exhaustive list, to be extended if other
+# similar cases are found. Not a general solution for
+# morphological decomposition.
 PREFIXES_COMPOSES = [
     _normaliser_accents(p) for p in [
         "cyber", "télé", "multi", "pluri", "auto", "socio", "géo", "bio",
@@ -72,9 +69,9 @@ PREFIXES_COMPOSES = [
 
 
 def _decomposer_mots_composes(words: list[str]) -> list[str]:
-    """Ajoute le préfixe et le radical séparément pour les mots composés
-    reconnus, en plus du mot original (le mot original est conservé pour
-    ne pas perdre un éventuel score sur le terme exact).
+    """Adds the prefix and the stem separately for recognised compound words,
+    in addition to the original word (the original word is kept so as not to
+    lose a possible score on the exact term).
     """
     result = []
     for word in words:
@@ -84,21 +81,21 @@ def _decomposer_mots_composes(words: list[str]) -> list[str]:
                 radical = word[len(prefixe):]
                 result.append(prefixe)
                 result.append(radical)
-                break  # un seul préfixe reconnu par mot, le premier qui matche
+                break  # only one recognised prefix per word, the first one that matches
     return result
 
 
 def _tokenize(text: str) -> list[str]:
-    """Découpe un texte en mots simples, en minuscules, sans accents, sans
-    mots vides.
+    """Splits a text into simple words, lowercase, without accents, without
+    stop words.
 
-    Découpage volontairement simple (regex sur les caractères alphanumériques)
-    plutôt qu'un tokenizer linguistique complet — suffisant pour BM25 sur ce
-    corpus, et beaucoup plus rapide à exécuter sur des millions de lignes.
+    Deliberately simple splitting (regex on alphanumeric characters) rather
+    than a full linguistic tokenizer — enough for BM25 on this corpus, and
+    much faster to run on millions of rows.
 
-    Les mots composés reconnus (ex: "cybersécurité") sont en plus décomposés
-    en préfixe + radical, pour partager des tokens avec leurs équivalents
-    non composés (ex: "sécurité").
+    Recognised compound words (e.g. "cybersécurité") are additionally split
+    into prefix + stem, to share tokens with their non-compound equivalents
+    (e.g. "sécurité").
     """
     text = _normaliser_accents(text.lower())
     words = re.findall(r"\b\w+\b", text)
@@ -107,12 +104,12 @@ def _tokenize(text: str) -> list[str]:
 
 
 class BM25Index:
-    """Encapsule un index BM25 construit sur la colonne `objet` d'un dataframe.
+    """Wraps a BM25 index built on the `objet` column of a dataframe.
 
-    L'index doit être reconstruit si le dataframe change (pas de mise à
-    jour incrémentale) — acceptable pour ce projet où la recherche
-    s'effectue sur un sous-ensemble déjà filtré (voir engine.py), donc
-    l'index est petit et rapide à construire à chaque requête.
+    The index must be rebuilt when the dataframe changes (no incremental
+    update) — acceptable for this project, where search runs on an already
+    filtered subset (see engine.py), so the index is small and quick to build
+    for each query.
     """
 
     def __init__(self, df: pd.DataFrame, text_column: str = "objet"):
@@ -123,11 +120,11 @@ class BM25Index:
         self.bm25 = BM25Okapi(self.tokenized_corpus)
 
     def search(self, query: str, top_k: int = 50) -> pd.DataFrame:
-        """Retourne les top_k lignes les mieux scorées par BM25, avec leur score.
+        """Returns the top_k rows best scored by BM25, with their score.
 
-        Si la requête est vide (aucun texte libre après extraction des
-        filtres), retourne un dataframe vide plutôt que planter ou renvoyer
-        un classement arbitraire.
+        If the query is empty (no free text left after filter extraction),
+        returns an empty dataframe rather than crashing or returning an
+        arbitrary ranking.
         """
         if not query.strip():
             return self.df.iloc[0:0].copy()

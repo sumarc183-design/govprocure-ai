@@ -1,24 +1,24 @@
 """
-Construit un vrai index FAISS sur un échantillon réaliste de marchés
-uniques, et le compare au bruteforce numpy actuellement utilisé par
-`EmbeddingIndex` (embeddings_search.py) — réponse concrète à la piste
-notée dans docs/limitations.md ("construire un vrai index FAISS/Qdrant",
-jusqu'ici seulement un cache disque .npz, voir docs/decisions.md pour le
-raisonnement qui avait motivé ce choix intermédiaire).
+Builds a real FAISS index on a realistic sample of unique contracts, and
+compares it with the numpy brute force currently used by `EmbeddingIndex`
+(embeddings_search.py) — a concrete answer to the lead noted in
+docs/limitations.md ("build a real FAISS/Qdrant index", so far only a .npz
+disk cache, see docs/decisions.md for the reasoning behind that
+intermediate choice).
 
-Lancement : python -m src.search.build_faiss_index
+Run: python -m src.search.build_faiss_index
 
-Encode un nouvel échantillon de TAILLE_ECHANTILLON marchés (au-delà des
-15 402 déjà présents dans embeddings_cache.npz — trop petit pour un test
-représentatif). Premier lancement lent (CPU, plusieurs minutes) ; les
-lancements suivants réutilisent data/processed/embeddings_cache_faiss_demo.npz.
+Encodes a new sample of TAILLE_ECHANTILLON contracts (beyond the 15,402
+already in embeddings_cache.npz — too small for a representative test).
+First run is slow (CPU, several minutes); later runs reuse
+data/processed/embeddings_cache_faiss_demo.npz.
 
-Ce qui n'est PAS fait ici (limite assumée, cohérente avec
-docs/decisions.md) : précalculer les 1,73M marchés uniques du corpus
-complet, estimé à plusieurs heures sur cette machine. Ce script
-démontre l'index à une échelle comparable à celle déjà testée ailleurs
-dans le projet (échantillons "sans filtre" de 15 000 à 100 000 lignes),
-pas sur le corpus entier.
+What is NOT done here (accepted limitation, consistent with
+docs/decisions.md): precomputing the 1.73M unique contracts of the full
+corpus, estimated at several hours on this machine. This script
+demonstrates the index at a scale comparable to the one already tested
+elsewhere in the project ("unfiltered" samples of 15,000 to 100,000 rows),
+not on the whole corpus.
 """
 
 from __future__ import annotations
@@ -55,11 +55,11 @@ def main():
     df = df.dropna(subset=["objet"])
     df = deduplicate_marches(df)
     sample = df.sample(n=min(TAILLE_ECHANTILLON, len(df)), random_state=7)
-    print(f"Corpus : {len(sample):,} marchés uniques")
+    print(f"Corpus: {len(sample):,} unique contracts")
 
     t0 = time.perf_counter()
     embedding_index = EmbeddingIndex(sample, cache_path=CHEMIN_CACHE)
-    print(f"Encodage/chargement du cache : {time.perf_counter() - t0:.1f}s\n")
+    print(f"Encoding/loading the cache: {time.perf_counter() - t0:.1f}s\n")
 
     embeddings = embedding_index.embeddings.astype("float32")
     sample_ordonne = embedding_index.df
@@ -67,8 +67,8 @@ def main():
     model = _get_model()
     query_embedding = model.encode([REQUETE_BENCHMARK], normalize_embeddings=True)[0].astype("float32")
 
-    print(f'Requête benchmark : "{REQUETE_BENCHMARK}"')
-    print(f"Recherche répétée {N_REPETITIONS}x sur {len(sample):,} vecteurs (temps moyen) :\n")
+    print(f'Benchmark query: "{REQUETE_BENCHMARK}"')
+    print(f"Search repeated {N_REPETITIONS}x over {len(sample):,} vectors (mean time):\n")
 
     duree_bf, (idx_bf, _scores_bf) = mesurer(
         "Bruteforce numpy (actuel)",
@@ -87,25 +87,25 @@ def main():
         lambda: index_ivf.search(query_embedding, top_k=20),
     )
 
-    # Vérification de correction : IndexFlatIP doit retourner les mêmes
-    # marchés que le bruteforce (même méthode mathématique, seule la
-    # vitesse change) — pas juste "plus rapide", aussi correct. IVF est
-    # approximatif : un recouvrement partiel est attendu, pas un défaut.
+    # Correctness check: IndexFlatIP must return the same
+    # contracts as the brute force (same mathematical method, only the
+    # speed changes) — not just "faster", also correct. IVF is
+    # approximate: a partial overlap is expected, not a defect.
     uids_bruteforce = set(sample_ordonne.iloc[idx_bf]["uid"])
     uids_flat = set(result_flat["uid"])
     uids_ivf = set(result_ivf["uid"])
     accord_flat = len(uids_bruteforce & uids_flat) / len(uids_bruteforce)
     accord_ivf = len(uids_bruteforce & uids_ivf) / len(uids_bruteforce)
 
-    print("\nAccord avec le bruteforce (recouvrement du top 20) :")
+    print("\nAgreement with the brute force (top-20 overlap):")
     print(f"  FAISS Flat (exact)                     {accord_flat:.0%}")
     print(f"  FAISS IVF (approx, nlist=100)           {accord_ivf:.0%}")
 
-    print(f"\nAccélération FAISS Flat vs bruteforce : {duree_bf / duree_flat:.2f}x")
-    print(f"Accélération FAISS IVF vs bruteforce  : {duree_bf / duree_ivf:.2f}x")
+    print(f"\nFAISS Flat vs brute-force speed-up: {duree_bf / duree_flat:.2f}x")
+    print(f"FAISS IVF vs brute-force speed-up  : {duree_bf / duree_ivf:.2f}x")
 
     index_flat.save(CHEMIN_INDEX_FAISS)
-    print(f"\nIndex FAISS sauvegardé : {CHEMIN_INDEX_FAISS} ({len(sample):,} vecteurs)")
+    print(f"\nFAISS index saved: {CHEMIN_INDEX_FAISS} ({len(sample):,} vectors)")
 
 
 if __name__ == "__main__":

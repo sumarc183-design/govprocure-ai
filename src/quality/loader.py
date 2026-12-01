@@ -1,22 +1,23 @@
 """
-Chargement des données DECP (Données Essentielles de la Commande Publique).
+Loading of the DECP data (Données Essentielles de la Commande Publique, the
+French public procurement open data).
 
-Point d'attention découvert lors de l'audit initial :
-- La granularité du fichier est (marché x titulaire), pas (marché).
-  Un même `uid` peut apparaître plusieurs fois si plusieurs titulaires
-  sont associés au même marché (cotraitance / groupement). Ce n'est PAS
-  un doublon à supprimer.
-- Le champ `donneesActuelles` distingue la version actuelle d'un marché
-  de ses versions historiques (modifications). Pour une vue "état actuel",
-  filtrer sur donneesActuelles == True.
+Point found during the initial audit:
+- The file granularity is (contract x supplier), not (contract).
+  The same `uid` can appear several times when several suppliers are
+  attached to the same contract (co-contracting / consortium). This is NOT
+  a duplicate to remove.
+- The `donneesActuelles` field separates the current version of a contract
+  from its historical versions (amendments). For a "current state" view,
+  filter on donneesActuelles == True.
 """
 
 from pathlib import Path
 
 import pandas as pd
 
-# Colonnes jugées essentielles pour l'audit qualité et les blocs suivants.
-# On évite de charger les 58 colonnes d'un coup pour rester raisonnable en mémoire.
+# Columns deemed essential for the quality audit and the following blocks.
+# Loading all 58 columns at once is avoided to keep memory reasonable.
 CORE_COLUMNS = [
     "uid",
     "id",
@@ -44,16 +45,16 @@ CORE_COLUMNS = [
 
 
 def load_raw(path: str | Path, columns: list[str] | None = None) -> pd.DataFrame:
-    """Charge le fichier Parquet DECP tel quel, sans aucun nettoyage.
+    """Loads the DECP Parquet file as is, without any cleaning.
 
-    Utile pour l'audit qualité, qui a justement besoin de voir les données brutes.
+    Useful for the quality audit, which precisely needs to see the raw data.
     """
     columns = columns or CORE_COLUMNS
     df = pd.read_parquet(path, columns=columns)
 
-    # Les dates sont parfois mal typées quand elles sont manquantes ou aberrantes
-    # (ex: 0001-01-01). On les convertit proprement, les valeurs invalides
-    # deviennent NaT plutôt que de faire planter le reste du pipeline.
+    # Dates are sometimes mistyped when missing or aberrant
+    # (e.g. 0001-01-01). They are converted cleanly; invalid values
+    # become NaT instead of crashing the rest of the pipeline.
     for date_col in ("dateNotification", "datePublicationDonnees"):
         if date_col in df.columns:
             df[date_col] = pd.to_datetime(df[date_col], errors="coerce")
@@ -62,10 +63,10 @@ def load_raw(path: str | Path, columns: list[str] | None = None) -> pd.DataFrame
 
 
 def load_current_only(path: str | Path, columns: list[str] | None = None) -> pd.DataFrame:
-    """Charge uniquement la version actuelle de chaque marché.
+    """Loads only the current version of each contract.
 
-    Filtre sur donneesActuelles == True. Utile pour toute analyse qui veut
-    une vue "état actuel" plutôt que l'historique complet des modifications.
+    Filters on donneesActuelles == True. Useful for any analysis that wants a
+    "current state" view rather than the full history of amendments.
     """
     df = load_raw(path, columns=columns)
     if "donneesActuelles" in df.columns:
@@ -74,16 +75,16 @@ def load_current_only(path: str | Path, columns: list[str] | None = None) -> pd.
 
 
 def group_by_marche(df: pd.DataFrame) -> pd.DataFrame:
-    """Regroupe les lignes (marché x titulaire) au niveau du marché (uid).
+    """Groups the (contract x supplier) rows at contract level (uid).
 
-    Utile quand on veut analyser un marché une seule fois, indépendamment
-    du nombre de titulaires associés (cotraitance/groupement).
-    Le montant, la date, etc. sont supposés identiques entre titulaires
-    d'un même marché ; on garde la première occurrence pour ces champs,
-    et on agrège le nombre de titulaires.
+    Useful to analyse a contract only once, regardless of the number of
+    attached suppliers (co-contracting/consortium).
+    Amount, date, etc. are assumed identical across the suppliers of a
+    contract; the first occurrence is kept for these fields, and the number
+    of suppliers is aggregated.
     """
     if "uid" not in df.columns:
-        raise ValueError("La colonne 'uid' est nécessaire pour grouper par marché.")
+        raise ValueError("The 'uid' column is required to group by contract.")
 
     agg = df.groupby("uid").agg(
         nb_titulaires=("titulaire_id", "nunique"),

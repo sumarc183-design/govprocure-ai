@@ -1,7 +1,6 @@
-"""Test de fumée pour le module de benchmark — vérifie juste l'import,
-le benchmark lui-même est un script de mesure manuelle (voir
-docs/limitations.md pour les résultats), pas une fonction à tester
-unitairement.
+"""Smoke test for the benchmark module — only checks the import; the
+benchmark itself is a manual measurement script (see docs/limitations.md for
+the results), not a function to unit-test.
 """
 
 

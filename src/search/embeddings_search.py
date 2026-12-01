@@ -1,39 +1,36 @@
 """
-Recherche par similarité sémantique (embeddings) sur le champ `objet`.
+Semantic similarity search (embeddings) on the `objet` field.
 
-Modèle utilisé : paraphrase-multilingual-MiniLM-L12-v2 (sentence-transformers).
-Choisi pour deux raisons :
-- multilingue, donc adapté au français sans fine-tuning ;
-- petit modèle (~118M paramètres) : rapide à exécuter en CPU, important
-  vu qu'on n'a pas de GPU garanti dans l'environnement de déploiement.
+Model used: paraphrase-multilingual-MiniLM-L12-v2 (sentence-transformers).
+Chosen for two reasons:
+- multilingual, hence suited to French without fine-tuning;
+- small model (~118M parameters): fast to run on CPU, which matters since no
+  GPU is guaranteed in the deployment environment.
 
-Cache disque des embeddings (voir EmbeddingIndex, paramètre cache_path) :
-mesuré au bloc 5 (docs/limitations.md), le recalcul des embeddings à
-chaque recherche domine presque intégralement le temps de réponse
-(~28 secondes sur un cas d'usage typique). Le cache résout ce problème
-pour les marchés déjà rencontrés lors d'une recherche précédente : leur
-vecteur est stocké sur disque et réutilisé, seuls les marchés jamais vus
-sont réellement encodés.
+On-disk embedding cache (see EmbeddingIndex, cache_path parameter):
+measured in block 5 (docs/limitations.md), recomputing the embeddings at
+every search dominates almost all of the response time (~28 seconds on a
+typical use case). The cache solves this for contracts already met in a
+previous search: their vector is stored on disk and reused, and only
+never-seen contracts are actually encoded.
 
-Limite assumée de cette solution : un cache local (fichier .npz) reste
-une solution intermédiaire, adaptée à un sous-ensemble raisonnable
-(quelques centaines de milliers de marchés). Une vraie mise à l'échelle
-sur les 1,73M marchés uniques du corpus complet nécessiterait un calcul
-batch (potentiellement des heures sur une machine sans GPU, mesuré
-proportionnellement à partir du benchmark existant) et un index dédié
-(FAISS/Qdrant), pas juste un fichier cache — voir docs/decisions.md.
-Prototype d'un vrai index FAISS : voir src/search/faiss_index.py et
-src/search/build_faiss_index.py.
+Accepted limitation of this solution: a local cache (.npz file) remains an
+intermediate solution, suited to a reasonable subset (a few hundred
+thousand contracts). Truly scaling to the 1.73M unique contracts of the
+full corpus would need a batch computation (possibly hours on a machine
+without a GPU, estimated proportionally from the existing benchmark) and a
+dedicated index (FAISS/Qdrant), not just a cache file — see
+docs/decisions.md. Prototype of a real FAISS index: see
+src/search/faiss_index.py and src/search/build_faiss_index.py.
 
-Modèle configurable (model_name) : ajouté pour comparer MiniLM à un
-modèle plus grand (voir src/search/compare_embedding_models.py), suite
-à la limite observée au bloc 5 (docs/limitations.md) sur le thème
-"espaces verts", où MiniLM ne capture pas la proximité sémantique entre
-"maintenance des parcs municipaux" et "espaces verts"/"tonte"/"élagage".
-Le cache de modèles est maintenant un dict par nom (plutôt qu'une seule
-variable globale) pour permettre de garder plusieurs modèles chargés en
-mémoire simultanément le temps d'une comparaison, sans recharger le
-modèle par défaut à chaque bascule.
+Configurable model (model_name): added to compare MiniLM with a larger model
+(see src/search/compare_embedding_models.py), following the limitation
+observed in block 5 (docs/limitations.md) on the "espaces verts" (green
+spaces) theme, where MiniLM does not capture the semantic proximity between
+"maintenance des parcs municipaux" and "espaces verts"/"tonte"/"élagage".
+The model cache is now a dict keyed by name (rather than a single global
+variable) so that several models can stay loaded in memory during a
+comparison, without reloading the default model at each switch.
 """
 
 from __future__ import annotations
@@ -50,9 +47,9 @@ _model_cache: dict[str, SentenceTransformer] = {}
 
 
 def _get_model(model_name: str = _MODEL_NAME) -> SentenceTransformer:
-    """Charge le modèle une seule fois par process et par nom (coûteux à
-    recharger) — un dict plutôt qu'une seule variable globale pour ne pas
-    perdre le modèle par défaut déjà chargé quand on en teste un autre.
+    """Loads the model only once per process and per name (expensive to
+    reload) — a dict rather than a single global variable so as not to lose
+    the already loaded default model when testing another one.
     """
     if model_name not in _model_cache:
         _model_cache[model_name] = SentenceTransformer(model_name)
@@ -60,10 +57,10 @@ def _get_model(model_name: str = _MODEL_NAME) -> SentenceTransformer:
 
 
 def charger_cache_embeddings(chemin: str | Path) -> dict[str, np.ndarray]:
-    """Charge un cache d'embeddings depuis un fichier .npz.
+    """Loads an embedding cache from a .npz file.
 
-    Retourne un dict vide si le fichier n'existe pas encore (premier
-    lancement) — pas une erreur, un cache vide est un état normal.
+    Returns an empty dict if the file does not exist yet (first run) — not an
+    error, an empty cache is a normal state.
     """
     chemin = Path(chemin)
     if not chemin.exists():
@@ -73,10 +70,10 @@ def charger_cache_embeddings(chemin: str | Path) -> dict[str, np.ndarray]:
 
 
 def sauver_cache_embeddings(cache: dict[str, np.ndarray], chemin: str | Path) -> None:
-    """Sauvegarde le cache sur disque, un tableau nommé par uid dans un .npz.
+    """Saves the cache to disk, one array named by uid in a .npz file.
 
-    Écrase le fichier existant avec la version mise à jour (cache
-    cumulatif : les marchés déjà présents restent, les nouveaux s'ajoutent).
+    Overwrites the existing file with the updated version (cumulative cache:
+    contracts already present stay, new ones are added).
     """
     chemin = Path(chemin)
     chemin.parent.mkdir(parents=True, exist_ok=True)
@@ -84,28 +81,28 @@ def sauver_cache_embeddings(cache: dict[str, np.ndarray], chemin: str | Path) ->
 
 
 def identifier_uids_manquants(uids: list[str], cache: dict[str, np.ndarray]) -> list[str]:
-    """Retourne les uids présents dans `uids` mais absents du cache.
+    """Returns the uids present in `uids` but missing from the cache.
 
-    Logique pure, testable sans modèle ni réseau — sépare la décision
-    "quoi encoder" du calcul d'encodage lui-même.
+    Pure logic, testable without a model or network — separates the decision
+    "what to encode" from the encoding computation itself.
     """
     return [uid for uid in uids if uid not in cache]
 
 
 class EmbeddingIndex:
-    """Encapsule un index de similarité sémantique sur la colonne `objet`.
+    """Wraps a semantic similarity index on the `objet` column.
 
-    cache_path (optionnel) : si fourni, réutilise les embeddings déjà
-    calculés pour les marchés déjà rencontrés (identifiés par `uid`), et
-    n'encode que les nouveaux. Le cache est mis à jour et sauvegardé à
-    chaque appel — il grossit au fil des recherches successives.
+    cache_path (optional): if provided, reuses the embeddings already
+    computed for contracts already met (identified by `uid`), and only
+    encodes the new ones. The cache is updated and saved at each call — it
+    grows over successive searches.
 
-    model_name (optionnel) : nom du modèle sentence-transformers à
-    utiliser (défaut : MiniLM, voir _MODEL_NAME). Un cache_path donné
-    avec un model_name différent du défaut mélangerait des vecteurs
-    incomparables (dimensions/espace différents selon le modèle) — à
-    utiliser avec un cache_path dédié par modèle, jamais partagé entre
-    modèles différents (voir compare_embedding_models.py).
+    model_name (optional): name of the sentence-transformers model to use
+    (default: MiniLM, see _MODEL_NAME). A cache_path combined with a
+    model_name other than the default would mix incomparable vectors
+    (different dimensions/spaces depending on the model) — use a dedicated
+    cache_path per model, never shared between different models (see
+    compare_embedding_models.py).
     """
 
     def __init__(
@@ -147,11 +144,11 @@ class EmbeddingIndex:
             )
 
     def search(self, query: str, top_k: int = 50) -> pd.DataFrame:
-        """Retourne les top_k lignes les plus proches sémantiquement de la requête.
+        """Returns the top_k rows semantically closest to the query.
 
-        Similarité cosinus : comme les embeddings sont normalisés
-        (normalize_embeddings=True), un simple produit scalaire suffit
-        (équivalent à la similarité cosinus sans division supplémentaire).
+        Cosine similarity: since the embeddings are normalised
+        (normalize_embeddings=True), a plain dot product is enough
+        (equivalent to cosine similarity without an extra division).
         """
         if not query.strip():
             return self.df.iloc[0:0].copy()
@@ -159,7 +156,7 @@ class EmbeddingIndex:
         model = _get_model(self.model_name)
         query_embedding = model.encode([query], normalize_embeddings=True)[0]
 
-        scores = self.embeddings @ query_embedding  # produit scalaire = cosinus ici
+        scores = self.embeddings @ query_embedding  # dot product = cosine here
 
         result = self.df.copy()
         result["embedding_score"] = scores

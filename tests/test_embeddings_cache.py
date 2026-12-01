@@ -8,8 +8,8 @@ from src.search.embeddings_search import (
 
 
 def test_charger_cache_fichier_absent_retourne_dict_vide(tmp_path):
-    """Premier lancement : le fichier de cache n'existe pas encore.
-    Ce n'est pas une erreur, juste un cache vide.
+    """First run: the cache file does not exist yet.
+    This is not an error, just an empty cache.
     """
     chemin = tmp_path / "cache_inexistant.npz"
     cache = charger_cache_embeddings(chemin)
@@ -54,8 +54,8 @@ def test_identifier_uids_manquants_tous_presents():
 
 
 def test_cache_grandit_de_facon_cumulative(tmp_path):
-    """Un cache existant, complété avec de nouveaux uids, doit conserver
-    les anciens en plus des nouveaux (pas de perte lors de la mise à jour).
+    """An existing cache, extended with new uids, must keep the old ones in
+    addition to the new ones (no loss during the update).
     """
     chemin = tmp_path / "cache.npz"
     sauver_cache_embeddings({"ancien": np.array([1.0, 2.0])}, chemin)

@@ -1,5 +1,5 @@
-"""Tests unitaires pour src/quality — utilisent des données synthétiques,
-pas le fichier DECP réel (trop volumineux pour la CI, et pas versionné).
+"""Unit tests for src/quality — they use synthetic data, not the real DECP
+file (too large for CI, and not versioned).
 """
 
 import pandas as pd
@@ -40,7 +40,7 @@ def test_missing_values_detected(sample_df):
 def test_montant_issues_detected(sample_df):
     reports = audit_missing_values(sample_df)
     audit_montant(sample_df, reports)
-    assert any("négatifs" in issue for issue in reports["montant"].issues)
+    assert any("negative" in issue for issue in reports["montant"].issues)
     assert any("1,000,000,000" in issue for issue in reports["montant"].issues)
 
 
@@ -48,22 +48,22 @@ def test_date_issues_detected(sample_df):
     df = sample_df.copy()
     reports = audit_missing_values(df)
     audit_dates(df, reports)
-    # 0001-01-01 devient NaT après coercion en amont (loader), donc ici on simule
-    # une date simplement hors plage (2001, considérée valide car >= 2000).
-    # On vérifie juste que la fonction ne plante pas et remonte un rapport.
+    # 0001-01-01 becomes NaT after the upstream coercion (loader), so this simulates
+    # a date that is merely out of range (2001, considered valid as >= 2000).
+    # Only checks that the function does not crash and returns a report.
     assert "dateNotification" in reports
 
 
 def test_category_normalization_detected(sample_df):
     reports = audit_missing_values(sample_df)
     audit_categories(sample_df, reports)
-    assert any("variantes distinctes" in issue for issue in reports["nature"].issues)
+    assert any("distinct variants" in issue for issue in reports["nature"].issues)
 
 
 def test_versioning_nulls_detected(sample_df):
     reports = audit_missing_values(sample_df)
     audit_versioning(sample_df, reports)
-    assert any("nulles" in issue for issue in reports["donneesActuelles"].issues)
+    assert any("null values" in issue for issue in reports["donneesActuelles"].issues)
 
 
 def test_quality_score_bounds(sample_df):
@@ -79,7 +79,7 @@ def test_group_by_marche_handles_cotraitance():
         "montant": [1000.0, 1000.0, 500.0],
     })
     grouped = group_by_marche(df)
-    assert len(grouped) == 2  # A et B, malgré 3 lignes en entrée
+    assert len(grouped) == 2  # A and B, despite 3 input rows
     assert grouped.set_index("uid").loc["A", "nb_titulaires"] == 2
     assert grouped.set_index("uid").loc["B", "nb_titulaires"] == 1
 
