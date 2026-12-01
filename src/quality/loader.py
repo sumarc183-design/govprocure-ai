@@ -16,6 +16,8 @@ from pathlib import Path
 
 import pandas as pd
 
+from src.common.contracts import dedupliquer_par_marche
+
 # Columns deemed essential for the quality audit and the following blocks.
 # Loading all 58 columns at once is avoided to keep memory reasonable.
 CORE_COLUMNS = [
@@ -79,9 +81,10 @@ def group_by_marche(df: pd.DataFrame) -> pd.DataFrame:
 
     Useful to analyse a contract only once, regardless of the number of
     attached suppliers (co-contracting/consortium).
-    Amount, date, etc. are assumed identical across the suppliers of a
-    contract; the first occurrence is kept for these fields, and the number
-    of suppliers is aggregated.
+    Amount, date, etc. are usually identical across the suppliers of a
+    contract, but not always (631 uids with several amounts on the current
+    snapshot). The row kept follows the explicit, order-independent rule of
+    src/common/contracts.py; the number of suppliers is aggregated.
     """
     if "uid" not in df.columns:
         raise ValueError("The 'uid' column is required to group by contract.")
@@ -89,6 +92,6 @@ def group_by_marche(df: pd.DataFrame) -> pd.DataFrame:
     agg = df.groupby("uid").agg(
         nb_titulaires=("titulaire_id", "nunique"),
     )
-    first_values = df.drop_duplicates(subset="uid", keep="first").set_index("uid")
+    first_values = dedupliquer_par_marche(df).set_index("uid")
     result = first_values.join(agg, how="left")
     return result.reset_index()

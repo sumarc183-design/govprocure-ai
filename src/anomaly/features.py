@@ -17,6 +17,8 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
+from src.common.contracts import dedupliquer_par_marche
+
 MIN_MARCHES_PAR_GROUPE = 30  # below this, the group median is not reliable
 
 
@@ -72,10 +74,15 @@ def deduplicate_marches(df: pd.DataFrame) -> pd.DataFrame:
     engine (block 3, `apply_strict_filters`) but had not been reapplied here
     before anomaly detection — an acknowledged mistake, see
     docs/decisions.md.
+
+    The row kept for each contract follows an explicit, order-independent
+    rule (most recent publication, then highest amount, then smallest
+    supplier id), shared with the other blocks: see
+    src/common/contracts.py.
     """
     if "uid" not in df.columns:
         return df
-    return df.drop_duplicates(subset="uid", keep="first").copy()
+    return dedupliquer_par_marche(df)
 
 
 def _log_signe(x: pd.Series) -> pd.Series:

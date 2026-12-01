@@ -20,6 +20,7 @@ import streamlit as st
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from src.anomaly.detection import detect_isolation_forest, detect_lof
+from src.common.contracts import dedupliquer_par_marche
 from src.quality.audit import run_full_audit
 from src.quality.loader import load_current_only
 from src.search.engine import search
@@ -59,6 +60,18 @@ def charger_donnees_recherche() -> pd.DataFrame:
     return df.dropna(subset=["objet"])
 
 
+def echantillon_de_marches(df: pd.DataFrame, n: int) -> pd.DataFrame:
+    """Fixed sample of `n` contracts from an already deduplicated dataframe.
+
+    Sorted by uid first, so the sample does not depend on the row order of
+    the file; the whole dataframe is returned when it is smaller than `n`.
+    """
+    ordonne = df.sort_values("uid", kind="mergesort")
+    if len(ordonne) <= n:
+        return ordonne
+    return ordonne.sample(n=n, random_state=42)
+
+
 def onglet_qualite():
     st.header("Data quality")
     st.caption(
@@ -80,7 +93,10 @@ def onglet_qualite():
         })
 
     st.dataframe(pd.DataFrame(lignes), width="stretch", hide_index=True)
-    st.caption(f"{len(df):,} contracts analysed (current version only).")
+    st.caption(
+        f"{len(df):,} rows analysed, i.e. {df['uid'].nunique():,} contracts "
+        "(one row per contract and supplier; current version only)."
+    )
 
 
 def onglet_anomalies():
@@ -92,7 +108,7 @@ def onglet_anomalies():
 
     maximum = 20_000 if DEMO_MODE else 50_000
     taille_echantillon = st.slider(
-        "Size of the analysed sample", 1_000, maximum, min(20_000, maximum), step=1_000,
+        "Number of contracts analysed", 1_000, maximum, min(20_000, maximum), step=1_000,
         help="LOF is memory-hungry on large volumes (see docs/limitations.md) "
         "— the size is deliberately limited here.",
     )
@@ -102,8 +118,8 @@ def onglet_anomalies():
             df = load_current_only(
                 DATA_PATH, columns=["uid", "montant", "dureeMois", "codeCPV"]
             )
-            df = df.dropna(subset=["montant", "codeCPV"])
-            sample = df.sample(n=min(taille_echantillon, len(df)), random_state=42)
+            df = dedupliquer_par_marche(df.dropna(subset=["montant", "codeCPV"]))
+            sample = echantillon_de_marches(df, taille_echantillon)
 
         with st.spinner("Isolation Forest..."):
             result_if = detect_isolation_forest(sample, contamination=0.05)
@@ -148,13 +164,13 @@ def onglet_recherche():
         taille_echantillon = 20_000  # the whole sample: its embeddings are already computed
     else:
         taille_echantillon = st.slider(
-            "Size of the search sample", 5_000, 200_000, 100_000, step=5_000,
+            "Number of contracts searched", 5_000, 200_000, 100_000, step=5_000,
         )
 
     if requete and st.button("Search"):
         with st.spinner("Loading the data..."):
-            df = charger_donnees_recherche()
-            sample = df.sample(n=min(taille_echantillon, len(df)), random_state=42)
+            df = dedupliquer_par_marche(charger_donnees_recherche())
+            sample = echantillon_de_marches(df, taille_echantillon)
 
         with st.spinner("Searching (the first run downloads the embedding model)..."):
             result, explication = search(sample, requete, top_k=20,
