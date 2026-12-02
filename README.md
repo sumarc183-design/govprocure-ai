@@ -4,7 +4,7 @@
 
 > Analysis platform for French public procurement contracts: data quality control, anomaly detection, natural-language hybrid search and prediction of the number of bids received.
 
-**Status: v1.0 — functional scope completed.** The project is designed as a reproducible, documented technical demonstration, not as an automated decision tool in production. See the [delivery status](docs/project_status.md) for the exact scope and the validations carried out.
+**Status: v1.1 — functional scope completed, independent audit fixes applied.** The project is designed as a reproducible, documented technical demonstration, not as an automated decision tool in production. See the [delivery status](docs/project_status.md) for the exact scope and the validations carried out.
 
 ## Why this project
 

@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [1.1.0] — 2026-12-02
+
 ### Security
 
 - `.claude/settings.local.json` removed from Git tracking; the file stays ignored and local.
