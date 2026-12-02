@@ -63,6 +63,7 @@ def search(
     cache_embeddings_path: str | None = "data/processed/embeddings_cache.npz",
     poids_fusion: tuple[float, float] | None = None,
     embedding_model_name: str | None = None,
+    cache_lecture_seule: bool = False,
 ) -> tuple[pd.DataFrame, dict]:
     """Runs the full hybrid search pipeline.
 
@@ -90,6 +91,9 @@ def search(
     embeddings_search._MODEL_NAME), original behaviour unchanged. Makes it
     possible to test a larger embedding model (see
     compare_embedding_models.py) without duplicating the full pipeline.
+
+    cache_lecture_seule: True to use the cache without writing to it (the
+    versioned demo cache); missing vectors are then computed in memory.
     """
     parsed = parse_query(query)
     df_filtre = apply_strict_filters(df, parsed)
@@ -120,10 +124,15 @@ def search(
 
     if embedding_model_name is not None:
         embedding_index = EmbeddingIndex(
-            df_filtre, cache_path=cache_embeddings_path, model_name=embedding_model_name
+            df_filtre,
+            cache_path=cache_embeddings_path,
+            model_name=embedding_model_name,
+            cache_read_only=cache_lecture_seule,
         )
     else:
-        embedding_index = EmbeddingIndex(df_filtre, cache_path=cache_embeddings_path)
+        embedding_index = EmbeddingIndex(
+            df_filtre, cache_path=cache_embeddings_path, cache_read_only=cache_lecture_seule
+        )
     ranking_embeddings = embedding_index.search(
         parsed.texte_libre, top_k=embedding_candidates
     )

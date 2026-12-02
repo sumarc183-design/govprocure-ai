@@ -9,8 +9,9 @@ Produces, in data/demo/:
 - decp_demo.parquet: a fixed random sample (seed 42) of N_DEMO contracts
   (uids) in their current version, with all their supplier rows and the
   CORE_COLUMNS columns;
-- embeddings_demo.npz: MiniLM embeddings of their subject, precomputed and
-  stored as float16, so that the demo only encodes the query.
+- embeddings_demo.npz: MiniLM embeddings of their subject (cache format 2,
+  keyed by text fingerprint), precomputed and stored as float16, so that the
+  demo only encodes the query. The dashboard opens it read-only.
 
 The DECP data is published under the Licence Ouverte / Open Licence 2.0
 (Etalab): reuse is free, provided the source is credited (data.gouv.fr,
@@ -67,7 +68,8 @@ def main() -> None:
         DEMO_EMBEDDINGS_PATH.unlink()
     EmbeddingIndex(with_text, cache_path=DEMO_EMBEDDINGS_PATH)  # encodes and writes the cache
     cache = charger_cache_embeddings(DEMO_EMBEDDINGS_PATH)
-    sauver_cache_embeddings({uid: vec.astype(np.float16) for uid, vec in cache.items()}, DEMO_EMBEDDINGS_PATH)
+    DEMO_EMBEDDINGS_PATH.unlink()  # rewritten as float16, without merging the float32 version
+    sauver_cache_embeddings({cle: vec.astype(np.float16) for cle, vec in cache.items()}, DEMO_EMBEDDINGS_PATH)
     print(f"{len(cache):,} embeddings (float16) -> {DEMO_EMBEDDINGS_PATH}")
 
 

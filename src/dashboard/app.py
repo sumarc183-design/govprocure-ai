@@ -175,7 +175,8 @@ def onglet_recherche():
 
         with st.spinner("Searching (the first run downloads the embedding model)..."):
             result, explication = search(sample, requete, top_k=20,
-                                         cache_embeddings_path=EMBEDDINGS_CACHE_PATH)
+                                         cache_embeddings_path=EMBEDDINGS_CACHE_PATH,
+                                         cache_lecture_seule=DEMO_MODE)
 
         st.subheader("Applied criteria")
         col1, col2, col3 = st.columns(3)

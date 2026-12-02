@@ -214,12 +214,12 @@ def test_onglet_qualite_affiche_le_tableau(page):
     visible without clicking anything.
     """
     try:
-        page.wait_for_selector("text=contracts analysed", timeout=90_000)
+        page.wait_for_selector("text=rows analysed", timeout=90_000)
     except Exception:
         _capturer_diagnostic(page, "qualite")
         raise
     contenu = page.content()
-    assert "contracts analysed" in contenu
+    assert "rows analysed" in contenu
 
 
 @pytest.mark.xfail(
@@ -247,7 +247,7 @@ def test_onglet_anomalies_affiche_le_bouton_et_le_slider(page):
     """Checks the presence of the widget elements themselves (slider, button).
 
     First waits for the COMPLETE Streamlit script to finish running
-    (signal: the "contracts analysed" caption of the quality tab) before
+    (signal: the "rows analysed" caption of the quality tab) before
     clicking this tab — root cause found after many iterations: Streamlit
     runs the whole Python script in order in a single pass (title -> quality
     audit -> next tabs). The "GovProcure AI" title appears almost instantly
@@ -259,7 +259,7 @@ def test_onglet_anomalies_affiche_le_bouton_et_le_slider(page):
     from the server yet (not a stuck widget: content that does not exist
     yet).
     """
-    page.wait_for_selector("text=contracts analysed", timeout=90_000)
+    page.wait_for_selector("text=rows analysed", timeout=90_000)
     _cliquer_onglet(page, "Anomaly detection")
     try:
         panneau_actif = page.locator("[data-testid='stTabPanel']:not([inert])")
@@ -289,7 +289,7 @@ def test_onglet_recherche_affiche_le_champ_de_requete(page):
     diagnosis): the complete script must have finished running before
     clicking this tab.
     """
-    page.wait_for_selector("text=contracts analysed", timeout=90_000)
+    page.wait_for_selector("text=rows analysed", timeout=90_000)
     _cliquer_onglet(page, "Search")
     try:
         panneau_actif = page.locator("[data-testid='stTabPanel']:not([inert])")
