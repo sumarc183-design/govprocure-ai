@@ -803,6 +803,52 @@ the final summary. The dashboard works correctly in real use (confirmed many
 times with manual screenshots throughout the project) — the documented
 limitation concerns test automation, not the product itself.
 
+## Fixes after the independent audit of 1 December 2026
+
+### An explicit rule to keep one row per contract
+
+**Finding**: rows of the same `uid` do not always agree. On the current
+snapshot, 631 contracts have several amounts, 1,433 several subjects and 1,011
+several publication dates. `drop_duplicates(keep="first")` therefore made the
+kept row — and the amount seen by the anomaly models — depend on the row
+order of the file.
+
+**Decision**: one shared function, `src/common/contracts.py`, keeps the most
+recently published row, then the highest amount, then the smallest supplier
+id; remaining ties are broken by the other columns. A test shuffles the rows
+and checks the result does not change.
+
+**Why this order**: the most recent publication is the latest statement of
+the contract's data; the highest amount is the conservative choice for an
+anomaly tool (a doubtful high amount stays visible); the supplier id only
+serves to make the choice deterministic. **Rejected alternative**: aggregating
+(e.g. median amount per contract) — it would create amounts that appear in no
+source row.
+
+### No search candidate without a lexical signal
+
+**Finding**: BM25 returned every document, including those with a zero
+score, and their rank then counted in the RRF fusion.
+
+**Decision**: only documents sharing at least one term with the query are
+BM25 candidates; equal scores are ordered by `uid` at every step; a query
+with filters only is ordered by amount. No abstention threshold on the
+semantic side yet: it would have to be calibrated on off-topic queries, so the
+best similarity is only reported in the explanation for now.
+
+### Embedding cache keyed by text, model and revision
+
+**Finding**: the cache was keyed by `uid` only, so a subject corrected under
+the same `uid` kept its old vector, vectors were not tied to a model, and
+concurrent sessions could overwrite each other's additions.
+
+**Decision**: cache format 2 — keys are SHA-256 fingerprints of the text, the
+file records the model, its pinned revision and the format (an incompatible
+cache is ignored), writes are atomic and merged with the file's current
+content, and the versioned demo cache is opened read-only. **Accepted
+limitation**: two writes at the exact same moment still resolve as "last
+writer wins" on the merged content; there is no file lock.
+
 ## Cross-cutting practices
 
 ### One commit = one logical change

@@ -31,6 +31,33 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   queries, the evaluation sets and the relevance annotations stay in French, like the
   source.
 
+### Fixed (independent audit of 1 December 2026)
+
+- **Contract deduplication**: rows of the same `uid` do not always agree (631 uids with
+  several amounts on the current snapshot). The row kept is now chosen by an explicit,
+  order-independent rule (most recent publication, then highest amount, then smallest
+  supplier id), shared by the quality, anomaly and search blocks
+  (`src/common/contracts.py`).
+- **Demo sample**: now drawn by contract — 20,000 contracts (23,062 rows), all their
+  supplier rows kept. The dashboard shows rows and contracts separately, and the anomaly
+  and search samples are drawn by contract.
+- **Search**: zero-score BM25 documents are no longer candidates (they used to get a rank
+  in the RRF fusion); equal scores are ordered by `uid`; a filter-only query is ordered
+  by amount; the explanation reports the best semantic similarity. Demo searches now take
+  0.8 to 1.3 s.
+- **Embedding cache (format 2)**: keyed by a SHA-256 fingerprint of the text rather than
+  by `uid`, so a corrected subject is re-encoded; the file records the model, its
+  revision and the format, and an incompatible cache is ignored; writes are atomic and
+  merged with concurrent ones; the versioned demo cache is opened read-only. The
+  embedding model is pinned to a fixed Hugging Face revision.
+- **CSV export**: text cells a spreadsheet would read as formulas are neutralised.
+- **CI**: `pip-audit` also runs on `src/dashboard/requirements.txt`, the manifest the online
+  demo installs from.
+- **README and GitHub page**: the repository description no longer mentions RAG (the
+  project does hybrid search); the demo URL is set; the README explains the demo wake-up,
+  states that prediction is not in the interface, separates the code rights from the data
+  licence, and distinguishes keyword-rule metrics from human annotations.
+
 ### Housekeeping
 
 - The completed relevance annotations moved from the repository root to

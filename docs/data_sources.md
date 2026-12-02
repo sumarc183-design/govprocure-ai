@@ -59,7 +59,14 @@ The other kept columns have a score ≥ 0.96.
 ## Demo sample
 
 `data/demo/decp_demo.parquet` holds a fixed random sample (seed 42) of 20,000
-contracts in their current version, and `data/demo/embeddings_demo.npz` their
-precomputed embeddings; both are built by `python -m src.dashboard.build_demo_data`.
+contracts (uids) in their current version, with all their supplier rows (23,062
+rows), and `data/demo/embeddings_demo.npz` the precomputed embeddings of their
+subjects (cache format 2, opened read-only by the dashboard); both are built by
+`python -m src.dashboard.build_demo_data`. The sample is drawn by contract, not by
+row, so that it matches the number of contracts it announces.
+
+**Snapshot checked on 1 December 2026**: 3,408,114 raw rows, 2,182,220 current rows
+and 1,895,961 current contracts. The figures elsewhere in the documentation (3.14M
+rows, ~1.73M contracts) come from the earlier audited snapshot.
 The DECP data is published under the Licence Ouverte / Open Licence 2.0
 (Etalab), which allows reuse provided the source is credited.

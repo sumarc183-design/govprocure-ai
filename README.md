@@ -23,7 +23,11 @@ The data, the search queries and the evaluation sets are in **French**, like the
 
 ## Preview
 
-**Live demo: [govprocure-ai.streamlit.app](https://govprocure-ai.streamlit.app/)**. It runs on a fixed random sample of 20,000 contracts (`data/demo/`), with precomputed embeddings; the full project processes the 3.14M rows locally. The app may take about thirty seconds to wake up after a period of inactivity.
+**Live demo: [govprocure-ai.streamlit.app](https://govprocure-ai.streamlit.app/)**. It runs on a fixed random sample of 20,000 contracts (`data/demo/`), with precomputed embeddings; the full project processes the 3.14M rows locally.
+
+- **Waking the app up**: after a period of inactivity, Streamlit shows a sleep screen with a button to wake the app up; it then takes about thirty seconds to a minute. If the page stays blank, reload it.
+- **Suggested walkthrough**: open the *Data quality* tab, run the detection in *Anomaly detection*, then in *Search* try `marchés de cybersécurité en Île-de-France de montant élevé` and export the results as CSV.
+- **Not in the interface**: the prediction of the number of bids is an analysis module run from the command line (`src/prediction/`).
 
 | Data quality | Anomaly detection | Hybrid search |
 |---|---|---|
@@ -35,7 +39,7 @@ The data, the search queries and the evaluation sets are in **French**, like the
 2. **Anomaly detection** — two complementary methods, run on contracts deduplicated before analysis.
 3. **Hybrid search** — business filters, BM25 lexical search, embedding-based semantic search and Reciprocal Rank Fusion.
 4. **Streamlit dashboard** — three-tab interface with CSV export of the results.
-5. **Supervised prediction** — comparison of a baseline, Ridge and Random Forest for `offresRecues`.
+5. **Supervised prediction** — comparison of a baseline, Ridge and Random Forest for `offresRecues`; an analysis module run from the command line, not part of the dashboard.
 
 ## Quick start
 
@@ -64,7 +68,7 @@ The dataset is not versioned, to keep the repository small. Download the Parquet
 data/raw/decp.parquet
 ```
 
-The source is updated frequently: the documented figures match the audited version and may vary slightly after a new download. Details are in the [data sources](docs/data_sources.md). Without this file, the dashboard falls back to the versioned demo sample.
+The source is updated frequently: the documented figures match the audited snapshot (3.14M rows) and change with a new download — the snapshot checked on 1 December 2026 has 3.41M rows, 2.18M current rows and 1.90M current contracts. Details are in the [data sources](docs/data_sources.md). Without this file, the dashboard falls back to the versioned demo sample.
 
 ### Running the application
 
@@ -121,10 +125,14 @@ src/
 - Anomalies are used to **prioritise a human review**; they are not fraud detection.
 - The prediction model suffers from a selection bias, because `offresRecues` is incomplete.
 - The first embedding computation on an uncached subset remains expensive on CPU.
+- Search quality is measured in two separate ways: Precision@K, Recall@K and NDCG@K against **keyword rules**, and an agreement check of those rules against **80 human relevance judgements**. The first is reproducible but favours BM25; the second is small. See the [limitations](docs/limitations.md).
+- The prediction results come from a random train/test split; a temporal validation has not been done yet.
 - The project provides no API, authentication, SLA or production infrastructure.
 
 These limitations are not hidden: they are detailed in the [final summary](docs/synthese_finale.md) and in the [limitations](docs/limitations.md).
 
 ## License
 
-Personal project created as part of a job application. All rights reserved — no open-source licence is granted at this stage. The DECP data used is available under the [Licence Ouverte / Open Licence 2.0](https://www.etalab.gouv.fr/licence-ouverte-open-licence).
+- **Code**: personal project, all rights reserved — no open-source licence is granted at this stage (see [LICENSE](LICENSE)). GitHub therefore shows no standard licence for the repository.
+- **Data**: the DECP data used, including the demo sample in `data/demo/`, is published by data.gouv.fr under the [Licence Ouverte / Open Licence 2.0](https://www.etalab.gouv.fr/licence-ouverte-open-licence). This licence covers the data only, not the code.
+- **Embedding model**: `paraphrase-multilingual-MiniLM-L12-v2` (sentence-transformers, Apache 2.0 licence), pinned to a fixed revision.
