@@ -8,6 +8,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Fixed (independent audit of 1 December 2026, continued)
 
+- **Demo manifest fully pinned**: `src/dashboard/requirements.txt` now pins all 72
+  packages (transitive ones included) for Linux x86_64, generated from
+  `src/dashboard/requirements.in`; checked to resolve identically on Python 3.11 to 3.13.
+
 - **Prediction validated out of sample**: encoding and model in one pipeline
   fitted on the training part only (`src/prediction/validation.py`); random,
   temporal and new-buyer splits compared by `python -m src.prediction.run_validation`,

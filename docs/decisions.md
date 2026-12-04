@@ -867,11 +867,11 @@ installed.
 
 **Decision**: `tests/test_dashboard_demo.py` runs the demo path (first screen,
 detection, search, CSV export, weak-match warning) in a CI job that installs
-`src/dashboard/requirements.txt` and prints `pip freeze`. **Not done**:
-pinning every transitive dependency in the demo manifest — Streamlit
-Community Cloud resolves it on its own platform, and a full lock built
-elsewhere could fail there; the CI job installs the same manifest and records
-what it resolved instead.
+`src/dashboard/requirements.txt` and prints `pip freeze`. The manifest now pins
+every package, transitive ones included (72), generated with `uv pip compile`
+from `src/dashboard/requirements.in` for Linux x86_64; the same set resolves on
+Python 3.11, 3.12 and 3.13, since the Python version of the Streamlit Cloud
+app is set in its settings, not in the repository.
 
 ### LOF: stability measured rather than assumed
 
