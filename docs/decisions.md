@@ -859,6 +859,20 @@ content, and the versioned demo cache is opened read-only. **Accepted
 limitation**: two writes at the exact same moment still resolve as "last
 writer wins" on the merged content; there is no file lock.
 
+### The demo path tested in a browser in CI
+
+**Finding**: the five Playwright tests need the full dataset, so CI never
+exercised the dashboard, and the demo manifest was audited but never
+installed.
+
+**Decision**: `tests/test_dashboard_demo.py` runs the demo path (first screen,
+detection, search, CSV export, weak-match warning) in a CI job that installs
+`src/dashboard/requirements.txt` and prints `pip freeze`. **Not done**:
+pinning every transitive dependency in the demo manifest — Streamlit
+Community Cloud resolves it on its own platform, and a full lock built
+elsewhere could fail there; the CI job installs the same manifest and records
+what it resolved instead.
+
 ### LOF: stability measured rather than assumed
 
 **Finding**: LOF triggers the scikit-learn warning on duplicate profiles, and

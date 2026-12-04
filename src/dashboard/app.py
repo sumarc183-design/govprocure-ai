@@ -10,6 +10,7 @@ separate Streamlit pages, to avoid loading the data several times across
 pages.
 """
 
+import os
 import sys
 from pathlib import Path
 
@@ -31,7 +32,8 @@ DEMO_DATA_PATH = "data/demo/decp_demo.parquet"
 
 # Full file (3.14M contracts, not versioned) when present; otherwise the versioned
 # 20,000-contract sample (online demo), with its precomputed embeddings.
-DEMO_MODE = not Path(FULL_DATA_PATH).exists()
+# GOVPROCURE_DEMO=1 forces the demo mode (browser test of the demo in CI or locally).
+DEMO_MODE = os.environ.get("GOVPROCURE_DEMO") == "1" or not Path(FULL_DATA_PATH).exists()
 DATA_PATH = DEMO_DATA_PATH if DEMO_MODE else FULL_DATA_PATH
 EMBEDDINGS_CACHE_PATH = "data/demo/embeddings_demo.npz" if DEMO_MODE else "data/processed/embeddings_cache.npz"
 

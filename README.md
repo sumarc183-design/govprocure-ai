@@ -95,7 +95,11 @@ playwright install chromium
 pytest tests/test_dashboard_functional.py -v
 ```
 
-CI runs the suite that works without the local dataset, lint, type checking and a dependency audit (`pip-audit`) on every push and pull request.
+CI runs the suite that works without the local dataset, lint, type checking and a dependency audit (`pip-audit`) on every push and pull request. A second job installs the online demo's own manifest and runs a browser test of the demo path (first screen, anomaly detection, search, CSV export, weak-match warning); locally:
+
+```bash
+GOVPROCURE_DEMO_BROWSER_TEST=1 pytest tests/test_dashboard_demo.py -v
+```
 
 ## Architecture
 

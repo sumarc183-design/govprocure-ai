@@ -18,6 +18,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   semantic similarity, calibrated on 24 procurement and 24 unrelated queries
   with a held-out half (`python -m src.search.calibrate_abstention`); the
   dashboard warns instead of refusing, and only for unfiltered queries.
+- **Browser test of the demo in CI**: a `demo-browser` job installs
+  `src/dashboard/requirements.txt` (the manifest of the online demo), records
+  the resolved versions and runs `tests/test_dashboard_demo.py` — first screen,
+  anomaly detection, search, CSV export without formula cells, weak-match
+  warning. `GOVPROCURE_DEMO=1` forces the demo mode.
 - **LOF stability measured**: `stabilite_lof` and `python -m src.anomaly.run_lof_stability`
   (results in `reports/lof_stability.json`): with 10 or 50 neighbours instead of
   20, only 31–45% of the alerts stay the same; 14.5% of contracts share their
