@@ -1,0 +1,1613 @@
+{
+  "corpus": {
+    "fichier": "data/demo/decp_demo.parquet",
+    "sha256": "7b180f5cb5d1bdea170d4127555955117fc05885ec6f10ca536eddc41018d3c9",
+    "marches_avec_objet": 23020,
+    "echantillon": "df.sample(n=taille par theme, random_state=42)"
+  },
+  "modele_embeddings": {
+    "nom": "paraphrase-multilingual-MiniLM-L12-v2",
+    "revision": "e8f8c211226b894fcb81acc59f3b34ba3efd5f42"
+  },
+  "environnement": {
+    "python": "3.11.18",
+    "scikit_learn": "1.9.1"
+  },
+  "pertinence": "keyword rules (src/search/evaluation.py); human judgements in docs/annotations/",
+  "requetes": [
+    {
+      "nom": "cybersecurite",
+      "requete": "marchés de cybersécurité en Île-de-France de montant élevé",
+      "mots_cles_pertinence": [
+        "securite des systemes d information",
+        "cybersecurite",
+        "cyber securite",
+        "securite du si",
+        "securite informatique"
+      ]
+    },
+    {
+      "nom": "travaux_voirie",
+      "requete": "travaux de voirie et de chaussée",
+      "mots_cles_pertinence": [
+        "voirie",
+        "chaussee",
+        "trottoir",
+        "revetement"
+      ]
+    },
+    {
+      "nom": "restauration_scolaire",
+      "requete": "marchés de restauration scolaire et cantine",
+      "mots_cles_pertinence": [
+        "restauration scolaire",
+        "cantine",
+        "repas"
+      ]
+    },
+    {
+      "nom": "espaces_verts",
+      "requete": "entretien des espaces verts et tonte",
+      "mots_cles_pertinence": [
+        "espaces verts",
+        "tonte",
+        "elagage",
+        "espaces naturels"
+      ]
+    },
+    {
+      "nom": "cybersecurite_difficile",
+      "requete": "protection des systèmes informatiques en Île-de-France de montant élevé",
+      "mots_cles_pertinence": [
+        "securite des systemes d information",
+        "cybersecurite",
+        "cyber securite",
+        "securite du si",
+        "securite informatique"
+      ]
+    },
+    {
+      "nom": "travaux_voirie_difficile",
+      "requete": "entretien des routes communales",
+      "mots_cles_pertinence": [
+        "voirie",
+        "chaussee",
+        "trottoir",
+        "revetement"
+      ]
+    },
+    {
+      "nom": "restauration_scolaire_difficile",
+      "requete": "nourriture destinée aux enfants dans les établissements primaires",
+      "mots_cles_pertinence": [
+        "restauration scolaire",
+        "cantine",
+        "repas"
+      ]
+    },
+    {
+      "nom": "espaces_verts_difficile",
+      "requete": "maintenance des parcs municipaux",
+      "mots_cles_pertinence": [
+        "espaces verts",
+        "tonte",
+        "elagage",
+        "espaces naturels"
+      ]
+    }
+  ],
+  "resultats": {
+    "bm25_faciles": [
+      {
+        "nom": "cybersecurite",
+        "n_resultats": 20,
+        "n_pertinents_corpus": 18,
+        "precision@5": 1.0,
+        "ndcg@5": 1.0,
+        "recall@5": 0.278,
+        "precision@10": 0.7,
+        "ndcg@10": 0.786,
+        "recall@10": 0.389,
+        "n_echantillon": 23020,
+        "top20": [
+          {
+            "uid": "289100992000302022RESAH1200_35120000",
+            "objet": "HEBERGEMENT CLOUD HYBRIDE AVEC SERVICES ET CYBERSECURITE"
+          },
+          {
+            "uid": "20007136300010202323WG080100_79710000",
+            "objet": "SOLUTION DE CYBERSECURITE ET DE SERVICES MANAGES - CENTRALE D’ACHAT RESAH"
+          },
+          {
+            "uid": "79453852000014M_72500000",
+            "objet": "Fourniture, Installation et exploitation d’un centre de sécurité opérationnel (SOC managé) pour la détection préventive et réactive face aux risques de cybersécurité."
+          },
+          {
+            "uid": "432766947000192026S01424_72000000",
+            "objet": "Système d’acquisition dynamique relatif aux prestations de conseils et de services  - Assistance technique cybersécurité "
+          },
+          {
+            "uid": "227605409000192024382_72500000",
+            "objet": "Prestations de cyber sécurité"
+          },
+          {
+            "uid": "237500079003122022F00401_35000000",
+            "objet": "Fourniture de vêtements et de matériels pour les agents de la Brigade Régionale de Sécurité de la Région Ile-de-France. - Vêtements et accessoires"
+          },
+          {
+            "uid": "776056467005872026F09787_30230000",
+            "objet": "Fourniture de solutions de Cybersécurité réseaux et prestations associées - Fourniture de solutions PALO ALTO NETWORKS en complément de parc et prestations associées"
+          },
+          {
+            "uid": "4238688350025120222023S0230100_71210000",
+            "objet": "Accord-cadre multi-attributaires de maîtrise d’œuvre à marchés subséquents dans le cadre d’opérations de travaux de réhabilitation pour les établissements de l' UGECAM Ile-De-France."
+          },
+          {
+            "uid": "237500079003122021S03934_79950000",
+            "objet": "Réalisation de stands et aménagement d’espaces pour la Région Île-de-France"
+          },
+          {
+            "uid": "432766947000192022S01565_72000000",
+            "objet": "La présente consultation a pour objet la mise en place d’un Système d’Acquisition Dynamique (SAD) afin de conclure des marchés spécifiques relatifs à des  prestations de conseils et de services - Catégorie 16 : Prestations d’audits de cybersécurité techni"
+          },
+          {
+            "uid": "552022105003572021ICF00021L200_71317210",
+            "objet": "Accord cadre à bon de commande en matière de matière de Coordination Sécurité et de Protection de la Santé - Ile de France"
+          },
+          {
+            "uid": "237500079003122025F13885_32321300",
+            "objet": "Cérémonie de la Régon ILE DE France pour les Athlètes JOP 2024_Prestation audiovisuelle et scénique"
+          },
+          {
+            "uid": "2000734190001820232023024_10_66510000",
+            "objet": "CYBER RISQUES"
+          },
+          {
+            "uid": "237500079003122021S02316_79950000",
+            "objet": "Mission d’accompagnement de la Région Ile-de-France pour l’organisation des assises du décrochage scolaire (2021)"
+          },
+          {
+            "uid": "237500079003122023S05373_71241000",
+            "objet": "Prestations d intelligence économique pour la Région Île-de-France"
+          },
+          {
+            "uid": "120001029000122741333_80533100",
+            "objet": "Le marché a pour objet la fourniture de prestations de transferts de compétences avancés en cybersécurité et en administration avancée au profit du secrétariat général de la défense et de la Sécurité nationale (SGDSN) et des services qui lui sont rattachés. - Fourniture de prestations de transferts de compétences avancé en  rétroconception."
+          },
+          {
+            "uid": "180014045022452026145000291_80530000",
+            "objet": "REALISATION ACTIONS DE FORMATION SUR LE THEME CULTURE POUR LE COMPTE DE LA DELEGATION ILE DE FRANCE LOT 3"
+          },
+          {
+            "uid": "4288228520181120212021S0069000_79995100",
+            "objet": "Prestations de gestion et de conservation externalisée des archives de l’EFS Île-de-France"
+          },
+          {
+            "uid": "1800140450224520242024497_80530000",
+            "objet": "A2A LOT 1 ACHATS ET MARCHES PUBLICS INTER HAUTS DE FRANCE ET NORMANDIE"
+          },
+          {
+            "uid": "058811670000152023239300_77310000",
+            "objet": "Prestations d’entretien des espaces verts de la Direction Régionale Auvergne Rhône Alpes et Ile de France "
+          }
+        ]
+      },
+      {
+        "nom": "travaux_voirie",
+        "n_resultats": 20,
+        "n_pertinents_corpus": 583,
+        "precision@5": 1.0,
+        "ndcg@5": 1.0,
+        "recall@5": 0.009,
+        "precision@10": 1.0,
+        "ndcg@10": 1.0,
+        "recall@10": 0.017,
+        "n_echantillon": 15000,
+        "top20": [
+          {
+            "uid": "775641418000142022T00019_45233162",
+            "objet": "Travaux de voirie, éclairage et signalisation nécessaires à la création d’aménagements cyclables sur chaussée et en site propre sur 1300ml environ rue de La Rochelle dans la zone portuaire sud de Strasbourg.  - Travaux de voirie"
+          },
+          {
+            "uid": "200053767000142020LOMGouRMVI01_45000000",
+            "objet": "DAF_2020_000173-Partie Sud - Travaux à dominante Terrassement et Chaussée"
+          },
+          {
+            "uid": "256900713000492019000000001900_45233140",
+            "objet": "Création de la voirie sud du pipa à blyes: Lot 2 : Aménagement de surface, chaussée lourde, bordures et signalisation"
+          },
+          {
+            "uid": "2000405660001620222022A03100_45233223",
+            "objet": "TRAVAUX DE VOIRIE"
+          },
+          {
+            "uid": "210702031000192025001_45000000",
+            "objet": "TRAVAUX VOIRIE"
+          },
+          {
+            "uid": "200076495000152023PIGEONVOI100_45233123",
+            "objet": "TRAVAUX DE VOIRIE 2023"
+          },
+          {
+            "uid": "21670300900011A7W2024T0001644_45233252",
+            "objet": "Lot 1 : Travaux de voirie"
+          },
+          {
+            "uid": "211101704000161747041655000_45112500",
+            "objet": "Travaux de voirie-Printemps 2025 est issu de l’accord-cadre n° 2022-01PA-Travaux de voirie."
+          },
+          {
+            "uid": "200069599000132023-LOT2-VOIR00_90210000",
+            "objet": "LOT2 TRAVAUX VOIRIE 2023"
+          },
+          {
+            "uid": "210104501000152026001_39200000",
+            "objet": "Travaux d’aménagements de voirie 2026"
+          },
+          {
+            "uid": "210601480000102026iiion0000000_45233142",
+            "objet": "Travaux de voirie – Chemin du Canet"
+          },
+          {
+            "uid": "212602205000162024VOIRIE_45233142",
+            "objet": "TRAVAUX DE VOIRIE ANNEE 2024"
+          },
+          {
+            "uid": "215904897000182024T00002_45233142",
+            "objet": "Travaux de voirie, génie civil "
+          },
+          {
+            "uid": "2185008820001220210101_45233142",
+            "objet": "TRAVAUX DE VOIRIE 2021-2023"
+          },
+          {
+            "uid": "2459004280001320240000000121_45233141",
+            "objet": "TRAVAUX AMENAGEMENT VOIRIE CUD"
+          },
+          {
+            "uid": "2459004280001320240000000121_45233141",
+            "objet": "TRAVAUX AMENAGEMENT VOIRIE CUD"
+          },
+          {
+            "uid": "2459004280001320240000000121_45233141",
+            "objet": "TRAVAUX AMENAGEMENT VOIRIE CUD"
+          },
+          {
+            "uid": "2459004280001320240000000121_45233141",
+            "objet": "TRAVAUX AMENAGEMENT VOIRIE CUD"
+          },
+          {
+            "uid": "223900010003622021060A00_45233141",
+            "objet": "RD38 L ETOILE RUFFEY SUR SEILLE RENFORCEMENT DE CHAUSSEE"
+          },
+          {
+            "uid": "485389811000202022MP04000_45233222",
+            "objet": "Réfection chaussée intérieure Hangar 1"
+          }
+        ]
+      },
+      {
+        "nom": "restauration_scolaire",
+        "n_resultats": 20,
+        "n_pertinents_corpus": 96,
+        "precision@5": 1.0,
+        "ndcg@5": 1.0,
+        "recall@5": 0.052,
+        "precision@10": 1.0,
+        "ndcg@10": 1.0,
+        "recall@10": 0.104,
+        "n_echantillon": 15000,
+        "top20": [
+          {
+            "uid": "216902569000132019M06400_39160000",
+            "objet": "Fourniture et pose de mobilier scolaire et restauration scolaire LOT 2"
+          },
+          {
+            "uid": "218102713001102023-GC-0100_55523100",
+            "objet": "Fourniture de repas pour la restauration scolaire, périscolaire et extra-scolaire"
+          },
+          {
+            "uid": "213702673000122024Restauscol_55523100",
+            "objet": "Assistance technique à la restauration scolaire"
+          },
+          {
+            "uid": "2149026940001420232023-26CAN00_55510000",
+            "objet": "RESTAURATION SCOLAIRE 23-26"
+          },
+          {
+            "uid": "217500016000192022F05564_39221000",
+            "objet": "Marché de fourniture d’équipements de cuisine destinés à la cantine scolaire du groupe scolaire Poulletier, sise 18 rue Poulletier à Paris 4ème."
+          },
+          {
+            "uid": "226400018008762026S00019_55510000",
+            "objet": "Repas cantine"
+          },
+          {
+            "uid": "212105159000172024QUPA0209_71241000",
+            "objet": "Ville de Quetigny - Maîtrise d’oeuvre pour la rénovation thermique de la cantine du groupe scolaire des Aiguisons à Quetigny (21800)"
+          },
+          {
+            "uid": "200067924000152022MAF10_15894210",
+            "objet": "Fourniture de repas pour la restauration scolaire et extra-scolaire à caractère de développement durable"
+          },
+          {
+            "uid": "213803414000192022CantineL0103_45000000",
+            "objet": "Travaux de construction d’une cantine scolaire et extension du préau de l’école de Rochetoirin- Lot 01"
+          },
+          {
+            "uid": "217703024000182023T07453_45421000",
+            "objet": "Restructuration, extension du groupe scolaire, création d’une cantine et d’accueil périscolaire - Menuiseries intérieures"
+          },
+          {
+            "uid": "219740057000192023F230120_39310000",
+            "objet": "Acquisition de matériels pour la restauration scolaire - Lot 2 - F230120"
+          },
+          {
+            "uid": "219740057000192025F240180_39830000",
+            "objet": "Produits d’entretien pour la restauration scolaire"
+          },
+          {
+            "uid": "217402767000162023TAN00200_45223810",
+            "objet": "ACQUISITION BUNGALOW CANTINE"
+          },
+          {
+            "uid": "60288033800044201912900_45210000",
+            "objet": "Travaux de construction d’un accueil de loisirs et d’une cantine scolaire aux Noës-près-Troyes (10420)"
+          },
+          {
+            "uid": "210601522001752026120000000001_55523100",
+            "objet": "LOT 1 FOURNITURE DE REPAS POUR LA RESTAURATION SCOLAIRE ET EXTRASCOLAIRE - FOURNITURE ET LIVRAISON DE REPAS EN LIAISON FROIDE ET PRESTATIONS DIVERSES DANS LE CADRE DE LA RESTAURATION SCOLAIRE ET MUNICIPALEnLOT 1 FOURNITURE DE REPAS POUR LA RESTAURATION SCO"
+          },
+          {
+            "uid": "2132013200001620221900_15800000",
+            "objet": "Fournitures de denrées alimentaires pour la restauration scolaire de la Ville de Fleurance"
+          },
+          {
+            "uid": "215300153000162022RESTSCO00_15000000",
+            "objet": "Fourniture de repas en liaison chaude pour la restauration scolaire - 2022"
+          },
+          {
+            "uid": "217602606000142026-06_45112500",
+            "objet": "Modification du réseau usées - Cantine"
+          },
+          {
+            "uid": "200065423000102020-03100_55523100",
+            "objet": "Confection et fourniture de repas en liaison chaude pour la cantine scolaire commune déléguée de Noyant la Gravoyère"
+          },
+          {
+            "uid": "215002106000152019ECOLELOT0600_45000000",
+            "objet": "EXTENSION REHABILLITATION ET MISE AUX NORMES DE L’ECOLE ET DE LA CANTINE SCOLAIRE - LOT 6 - MENUISERIES INTERIEURES - PLATERIE SECHE - ISOLATION"
+          }
+        ]
+      },
+      {
+        "nom": "espaces_verts",
+        "n_resultats": 20,
+        "n_pertinents_corpus": 217,
+        "precision@5": 1.0,
+        "ndcg@5": 1.0,
+        "recall@5": 0.023,
+        "precision@10": 1.0,
+        "ndcg@10": 1.0,
+        "recall@10": 0.046,
+        "n_echantillon": 15000,
+        "top20": [
+          {
+            "uid": "21670021100016Z5E2024S0000344_77310000",
+            "objet": "Entretien du patrimoine végétal - Tonte des espaces verts"
+          },
+          {
+            "uid": "21310555400017202222V025603_77310000",
+            "objet": "TAILLE / TONTE / ARROSAGE / ENTRETIEN DES ESPACES VERTS VILLE"
+          },
+          {
+            "uid": "213903008003642024_77310000",
+            "objet": "Entretien des espaces verts - Tonte - 2025 à 2028 - Secteurs Marjorie, Solvan et divers"
+          },
+          {
+            "uid": "2000718430006020242024M04_77310000",
+            "objet": "ENTRETIEN DES ESPACES VERTS"
+          },
+          {
+            "uid": "212702757000152024240200_77310000",
+            "objet": "Entretien des espaces verts"
+          },
+          {
+            "uid": "214401432000152019190200300_77310000",
+            "objet": "Entretien des espaces verts"
+          },
+          {
+            "uid": "2159057460001620260125M0601_77310000",
+            "objet": "ENTRETIEN DES ESPACES VERTS"
+          },
+          {
+            "uid": "216901439000102021-001601_77310000",
+            "objet": "Entretien des espaces verts"
+          },
+          {
+            "uid": "243000296000672023FCS001502_77314000",
+            "objet": "Entretien des espaces verts/ Lot n° 02 : Entretien des espaces verts , Autres sites de la CC de Sommières."
+          },
+          {
+            "uid": "193112562000152019wYYopvuXO300_77310000",
+            "objet": "19S0021-Entretien des espaces verts"
+          },
+          {
+            "uid": "21910692900017202020_003-103_77310000",
+            "objet": "LOT 1 ENTRETIEN DES ESPACES VERTS"
+          },
+          {
+            "uid": "450655147000122023CRTPA81S00_77310000",
+            "objet": "Entretien des espaces verts de la RTP"
+          },
+          {
+            "uid": "21330200300016202309100_77310000",
+            "objet": "Fauchage espaces verts et entretien parc ruisseau - Fauchage espaces verts et naturels"
+          },
+          {
+            "uid": "2000401030004220260072_77310000",
+            "objet": "ENTRETIEN DES ESPACES VERTS - ENTRETIEN ARBRES ELAGAGE ET ABATTAGE"
+          },
+          {
+            "uid": "216902569000132021A00900_77314000",
+            "objet": "ENTRETIEN DES STADES MUNICIPAUX LOT 3 ENTRETIEN DES ESPACES VERTS"
+          },
+          {
+            "uid": "219103777000132022T2202700300_77310000",
+            "objet": "ENTRETIEN DES ESPACES VERTS - SECTEUR OPERA"
+          },
+          {
+            "uid": "20006001000028202123B452-L0300_77310000",
+            "objet": "ENTRETIEN DES ESPACES VERTS DES ZAE - LOT 3 ODA"
+          },
+          {
+            "uid": "2144015800001120191500_77310000",
+            "objet": "Entretien des espaces verts de la commune"
+          },
+          {
+            "uid": "21720360300014202116142500_77310000",
+            "objet": "ENTRETIEN DES ESPACES VERTS ZONES ETOILE I ET II"
+          },
+          {
+            "uid": "2185017810001517642517114j36iau7t1k5_77310000",
+            "objet": "Entretien des sentiers pédestres - Entretien des espaces verts de la ville du Poiré-sur-Vie"
+          }
+        ]
+      }
+    ],
+    "bm25_difficiles": [
+      {
+        "nom": "cybersecurite_difficile",
+        "n_resultats": 20,
+        "n_pertinents_corpus": 18,
+        "precision@5": 0.0,
+        "ndcg@5": 0.0,
+        "recall@5": 0.0,
+        "precision@10": 0.0,
+        "ndcg@10": 0.0,
+        "recall@10": 0.0,
+        "n_echantillon": 23020,
+        "top20": [
+          {
+            "uid": "120014048000742858767_85300000",
+            "objet": "Accompagnement individualisé et appui à la coordination des acteurs locaux pour l’intégration des bénéficiaires de la protection internationale - Ile-de-France"
+          },
+          {
+            "uid": "552022105003572021ICF00021L200_71317210",
+            "objet": "Accord cadre à bon de commande en matière de matière de Coordination Sécurité et de Protection de la Santé - Ile de France"
+          },
+          {
+            "uid": "789515160000162021000100_50413200",
+            "objet": "Maintenance des systèmes de protection incendie des matériels roulants bus CREALIS-NEO"
+          },
+          {
+            "uid": "53384615000209202117C2103800_80530000",
+            "objet": "Prestations de formations dans le cadre de Préparations Opérationnelles à l’Emploi Collectives (POEC) - Ile-de-France - Agent de protection électrique - Département 77"
+          },
+          {
+            "uid": "20006930000016202524FF04704_35113400",
+            "objet": "VETEMENTS ET EQUIPEMENTS DE PROTECTION"
+          },
+          {
+            "uid": "21060123300302201919_03000401_66510000",
+            "objet": "LOT 4 PROTECTION JURIDIQUE"
+          },
+          {
+            "uid": "218705002000102022OR0005L0000_32323500",
+            "objet": "Installation de vidéo protection"
+          },
+          {
+            "uid": "26060022600070202424FC00202_66510000",
+            "objet": "ASSURANCE PROTECTION FONCTIONNELLE"
+          },
+          {
+            "uid": "2000703080001620252025030_18100000",
+            "objet": "LOT 1 : FOURNITURE D’EQUIPEMENTS DE PROTECTION INDIVIDUELLE, EQUIPEMENT DE PROTECTION COLLECTIVE ET VETEMENT DU TECHNIQUE"
+          },
+          {
+            "uid": "225500016001522024F00010_18143000",
+            "objet": "Fourniture de vêtements haute visibilité, d’équipements de protection individuelle, et de vêtements spécifiques - Fourniture de protection pour les mains"
+          },
+          {
+            "uid": "79488591300010201967741700_18143000",
+            "objet": "FOURNITURE DE VÊTEMENTS DE TRAVAIL, DE CHAUSSURES DE SÉCURITÉ ET D’ÉQUIPEMENTS DE PROTECTION INDIVIDUELLE: Lot 4: EQUIPEMENTS DE PROTECTION INDIVIDUELLE (E.P.I)"
+          },
+          {
+            "uid": "200039055000132025gzp7d0000000_66513100",
+            "objet": "PROTECTION JURIDIQUE - Marché assurances"
+          },
+          {
+            "uid": "2160045800001720190180000_32323500",
+            "objet": "EXTENSION DISPOSITIF VIDEO-PROTECTION"
+          },
+          {
+            "uid": "219400389000172026a-Z2EpCZs500_18110000",
+            "objet": "Lot 3 : Equipements de protection individuelle"
+          },
+          {
+            "uid": "244500203000902024202437_45421148",
+            "objet": "Travaux d’aménagement et protection du site"
+          },
+          {
+            "uid": "1200140480007420222022S1068300_85312000",
+            "objet": "L’accord-cadre a pour objet la réalisation des prestations d’accompagnement individualisé et d’appui à la coordination des acteurs locaux pour l’intégration des bénéficiaires de la protection internationale (BPI) \n - Ile-de-France"
+          },
+          {
+            "uid": "245900428000132026B016_18143000",
+            "objet": "ACQUISITION D EQUIPEMENTS DE PROTECTION INDIVIDUELLE ET DE VETEMENTS DE TRAVAIL LOT 1 : EQUIPEMENTS DE PROTECTION DE LA TETE ET ANTICHUTE"
+          },
+          {
+            "uid": "261400931000182966278_18143000",
+            "objet": "Fourniture d’équipements de protection individuelle pour les établissements du GHT Normandie Centre \n - Équipements de protection individuel relevant du corps"
+          },
+          {
+            "uid": "200042174000902020T00018_45112700",
+            "objet": "Optimisation des aménagements de protection de la dune du Loc’h"
+          },
+          {
+            "uid": "200044618000112025S00021_66513000",
+            "objet": "Assurance de la protection fonctionnelle des agents et des élus"
+          }
+        ]
+      },
+      {
+        "nom": "travaux_voirie_difficile",
+        "n_resultats": 20,
+        "n_pertinents_corpus": 583,
+        "precision@5": 0.8,
+        "ndcg@5": 0.786,
+        "recall@5": 0.007,
+        "precision@10": 0.8,
+        "ndcg@10": 0.788,
+        "recall@10": 0.014,
+        "n_echantillon": 15000,
+        "top20": [
+          {
+            "uid": "210400065000122024tvxvoirie_45233141",
+            "objet": "Entretien et réfection de voiries communales, rurales et travaux annexes"
+          },
+          {
+            "uid": "2133000980001820232300700_79995100",
+            "objet": "Traitement des archives communales de la Ville d’Arcachon"
+          },
+          {
+            "uid": "2162054840001920251300_45233141",
+            "objet": "TRAVAUX DE RENOVATION DES VOIRIES RURALES COMMUNALES"
+          },
+          {
+            "uid": "2191042130001820182reTKsOADt00_45233141",
+            "objet": "Travaux d’entretien et de r�novation des voiries communales de la ville de Montgeron"
+          },
+          {
+            "uid": "2159061650001820213DVMNo8i1800_90630000",
+            "objet": "2022_02-SERVICE DE VIABILITÉ HIVERNALE (SALAGE ET DÉNEIGEMENT DES VOIRIES COMMUNALES)"
+          },
+          {
+            "uid": "200084606000172022AF19L800_34143000",
+            "objet": "Accord-cadre de location de matériels et fourniture de sable pour le déneigement des voiries communales"
+          },
+          {
+            "uid": "211300546000102026_0016_50232100",
+            "objet": "MAINTENANCE DES INSTALLATIONS COMMUNALES D’ECLAIRAGE SPORTIVES ET ILLUMINATIONS FESTIVES 2026 004 FCS"
+          },
+          {
+            "uid": "25580118500018R4B2024F0005104_31520000",
+            "objet": "La présente consultation concerne la fourniture et livraison de matériels électriques pour l’éclairage public. - Lampes d’éclairage pour voiries communales, routes, lotissements et campings municipaux"
+          },
+          {
+            "uid": "21040209500017201960416400_45233141",
+            "objet": "Travaux sur les voiries communales des communes d’authon, entrepierres, saint-geniez, sisteron, valernes, vaumeilh."
+          },
+          {
+            "uid": "341498061000172021204300_71317210",
+            "objet": "Coordination santé-sécurité relative aux travaux d’aménagement de voiries communales à Méry-sur-Seine (10170)"
+          },
+          {
+            "uid": "2113000170001220222219301_45421000",
+            "objet": "ACCORD CADRE DE CONSTRUCTION ENTRETIEN RENOVATION REHABILITATION DES BATIMENTS ET PROPRIETES COMMUNALES DE LA VILLE D AIX EN PROVENCE LOT 16 MENUISERIES ALU SECTEUR"
+          },
+          {
+            "uid": "221600018000162019190057500_77341000",
+            "objet": "Entretien des plantations le long des routes départementales de la Charente"
+          },
+          {
+            "uid": "229400288000102025S01073_77211500",
+            "objet": "Entretien du patrimoine arboré départemental (7 lots) - Entretien des arbres des routes départementales – secteur nord"
+          },
+          {
+            "uid": "22730001900014202308100_45233141",
+            "objet": "Entretien et petits investissements sur les routes départementales et dépendances du Département de la Savoie - LOT 7"
+          },
+          {
+            "uid": "216204974000102024S00006_90610000",
+            "objet": "prestations de balayage mécanisé des voies, places et cours des écoles communales ainsi que le traitement de l’ensemble des déchets de balayage en centre agréé, dans le cadre réglementaire en vigueur."
+          },
+          {
+            "uid": "21130001700012202424055_45421146",
+            "objet": "TRAVAUX DE CONSTRUCTION, D’ENTRETIEN, DE RENOVATION ET DE REHABILITATION DES BATIMENTS ET PROPRIETES COMMUNALES - LOT C FAUX PLAFONDS, CLOISONS DOUBLAGE POUR LES BATIMENTS A USAGE SCOLAIRE, ASSOCIATIF ET DIVERS"
+          },
+          {
+            "uid": "200040954000142020S00013_45233229",
+            "objet": "broyage des accotements et des fossés des voies communales sur le territoire de la Communauté de Communes des Hauts de Flandre pour l’année 2020 - Communes de Eringhem, Merckeghem, Pitgam et Zégerscappel"
+          },
+          {
+            "uid": "211300553062862023F08999_22113000",
+            "objet": "Fourniture de livres scolaires, de livres non scolaires et de compléments pédagogiques pour les écoles publiques communales, les réseaux d’aide spécialisée et les service municipaux. - LIVRES NON SCOLAIRES SECTEUR DES 6EME ET 8EME ARRONDISSEMENTS DE MARSE"
+          },
+          {
+            "uid": "23974001200012202360248700_77310000",
+            "objet": "SRS - ENTRETIEN DES ESPACES VERTS LE LONG DES ROUTES NATIONALES ET DE GARES ROUTIERES REGIONALES LOT 8 (SRS - RN5)"
+          },
+          {
+            "uid": "2283000180011320202020075510_45221119",
+            "objet": "Travaux d?entretien spécialisé et de réparation d?ouvrages d?art sur les routes départementales et voies privées du département du Var Lot 2 Est Var"
+          }
+        ]
+      },
+      {
+        "nom": "restauration_scolaire_difficile",
+        "n_resultats": 20,
+        "n_pertinents_corpus": 96,
+        "precision@5": 0.2,
+        "ndcg@5": 0.17,
+        "recall@5": 0.01,
+        "precision@10": 0.1,
+        "ndcg@10": 0.11,
+        "recall@10": 0.01,
+        "n_echantillon": 15000,
+        "top20": [
+          {
+            "uid": "176900017000112019170009355100_85312110",
+            "objet": "Réservation de places en établissements d’accueils des jeunes enfants (EAJE) pour les enfants des agents de l’Etat dans le Rhône - Réservation de places EAJE dans l’Est lyonnais et Oullins"
+          },
+          {
+            "uid": "217500016000192020S05697_71241000",
+            "objet": "Etude exploratoire sommaire concernant la restructuration de 18 établissements d’accueil de jeunes enfants parisiens - Etude exploratoire sommaire concernant la restructuration de 6 établissements d’accueil de jeunes enfants (EAJE) parisiens"
+          },
+          {
+            "uid": "217401967000132026-S-PA-05_55523100",
+            "objet": "Repas enfants"
+          },
+          {
+            "uid": "234400034000262021S00248_60112000",
+            "objet": "Exécution services transports scolaires territoire Loire-Atlantique - Desserte en cars des établissements secondaires d’Ancenis-St-Géréon et écoles primaires de Mésanger-Lot3-Durée:7ans-Montant:2 748 128,60€"
+          },
+          {
+            "uid": "269501631000152025S13753_85310000",
+            "objet": "Prestation de service d’aide personnalisée destinée aux employés du Centre Hospitalier Victor Dupouy"
+          },
+          {
+            "uid": "216901231000112019K1501A00_15896000",
+            "objet": "Fourniture de denrées alimentaires pour les établissements d’accueil des jeunes enfants de la Ville de Lyon lot 4 fourniture de produits surgelés de toutes natures"
+          },
+          {
+            "uid": "21050061700019201900003700_45212200",
+            "objet": "Travaux d’aires de jeux pour enfants"
+          },
+          {
+            "uid": "21050061700019201900003700_45212200",
+            "objet": "Travaux d’aires de jeux pour enfants"
+          },
+          {
+            "uid": "130016512000192019150960307700_85312110",
+            "objet": "Réservation de berceaux dans un ou plusieurs établissement(s) d’accueil de jeunes enfants (une crèche ou un établissement multi-accueil de jeunes enfants) au bénéfice des enfants des ressortissants de l’action sociale des armées. - lot 17"
+          },
+          {
+            "uid": "301503231000392026CRECHE00_85312110",
+            "objet": "Réservation de berceaux pour les enfants des salariés de M TAG"
+          },
+          {
+            "uid": "216200485000112019a5bsmNKo9j00_43325000",
+            "objet": "201903PP-AMENAGEMENT D’UNE AIRE DE JEUX POUR ENFANTS"
+          },
+          {
+            "uid": "2660005790001820210109300_37520000",
+            "objet": "ACCORD-CADRE D’ACHAT ET DE LIVRAISON DE JOUETS POUR ENFANTS"
+          },
+          {
+            "uid": "266000579000182026C361_37520000",
+            "objet": "ACCORD-CADRE D’ACHAT ET DE LIVRAISON DE JOUETS POUR ENFANTS"
+          },
+          {
+            "uid": "200083392001302021M09903_45232150",
+            "objet": "CREATION D’UN BI-PASS ET DEVOIEMENT D’UN RESEAU D’EAU DESTINEE A LA CONSOMMATION HUMAINE (EDCH) - USINE DES EAUX A LAVAL"
+          },
+          {
+            "uid": "775722879001002651598_31700000",
+            "objet": "FABRICATION SUR PLANS ET LIVRAISON SUR LE CENTRE ONERA DE MODANE DES PIECES MECANIQUES DE LA LIGNE DE DARDS TRAJECTOGRAPHIE DESTINEE A DES  ESSAIS DANS LA SOUFFLERIE S1MA DE L’ONERA MODANE."
+          },
+          {
+            "uid": "775722879001002651598_31700000",
+            "objet": "FABRICATION SUR PLANS ET LIVRAISON SUR LE CENTRE ONERA DE MODANE DES PIECES MECANIQUES DE LA LIGNE DE DARDS TRAJECTOGRAPHIE DESTINEE A DES  ESSAIS DANS LA SOUFFLERIE S1MA DE L’ONERA MODANE."
+          },
+          {
+            "uid": "177500006000242023170012145300_85312110",
+            "objet": "Accord-cadre régional relatif à la réservation de places d’accueil d’enfants dans une structure conventionnée par les caisses d’allocations familiales (caf) pour les enfants des agents des services de l’état et des établissements publics en région Île-de-"
+          },
+          {
+            "uid": "200057123000162022020000_37416000",
+            "objet": "ACHAT ET INSTALLATION D’AIRES DE JEUX POUR ENFANTS SUR LA PLAINE DE JEUX"
+          },
+          {
+            "uid": "21110262900014169580257015900_45112723",
+            "objet": "Aménagement d’aires de jeux pour enfants et de parcours de santé pour adultes"
+          },
+          {
+            "uid": "214401093000152026S00002_79311000",
+            "objet": "Etude des besoins des familles en mode d’accueil des enfants de 0 à 3 ans "
+          }
+        ]
+      },
+      {
+        "nom": "espaces_verts_difficile",
+        "n_resultats": 20,
+        "n_pertinents_corpus": 217,
+        "precision@5": 0.0,
+        "ndcg@5": 0.0,
+        "recall@5": 0.0,
+        "precision@10": 0.3,
+        "ndcg@10": 0.209,
+        "recall@10": 0.014,
+        "n_echantillon": 15000,
+        "top20": [
+          {
+            "uid": "21130039700018202111020211100_50000000",
+            "objet": "110202111 MAINTENANCE DES MATERIELS DE LEVAGE MUNICIPAUX"
+          },
+          {
+            "uid": "229200506006112022016300100_77310000",
+            "objet": "Entretien de parcs et jardins départementaux"
+          },
+          {
+            "uid": "21930046400019202204401_30123000",
+            "objet": "LOCATION ET MAINTENANCE MATERIEL PRODUCTION POUR LES SERVICES MUNICIPAUX LES ECOLES ET LE CCAS"
+          },
+          {
+            "uid": "218100998000102021002000100_90900000",
+            "objet": "Nettoyage de locaux municipaux"
+          },
+          {
+            "uid": "216800664000152019020180760002_50710000",
+            "objet": "prestations de maintenance et d’entretien des installations électriques et des différentes portes des parcs en ouvrage de la Ville de Colmar"
+          },
+          {
+            "uid": "213801913000122021WRENOPK0401_09310000",
+            "objet": "RENOVATION 5 PARCS DE STATIONNEMENT PUBLICS LOT04 ELECTRICITE"
+          },
+          {
+            "uid": "2157046360001220201909503200_45111291",
+            "objet": "TRAVAUX POUR LE POLE PARCS JARDINS ET ESPACES NATURELS"
+          },
+          {
+            "uid": "2157046360001220201909505100_45111291",
+            "objet": "TRAVAUX POUR LE POLE PARCS JARDINS ET ESPACES NATURELS"
+          },
+          {
+            "uid": "2157046360001220201909505100_45111291",
+            "objet": "TRAVAUX POUR LE POLE PARCS JARDINS ET ESPACES NATURELS"
+          },
+          {
+            "uid": "21830072100014202410_000000000_00000000",
+            "objet": "NETTOYAGE DE DIVERS LOCAUX MUNICIPAUX"
+          },
+          {
+            "uid": "215902735000121782821368wx58ep69wuto_45261420",
+            "objet": "ENTRETIEN DU CHENEAU NORD ATELIERS MUNICIPAUX"
+          },
+          {
+            "uid": "2114032740001520260301_90911000",
+            "objet": "ENTRETIEN SALLES POLYVALENTES EQUIPEMENTS ASSOCIATIFS ET MUNICIPAUX"
+          },
+          {
+            "uid": "215902735000122025284000000000_90500000",
+            "objet": "Traitement des déchets issus de l’activité des services municipaux"
+          },
+          {
+            "uid": "216901231000112022N4273A_90520000",
+            "objet": "Elimination des déchets toxiques en quantités dispersées municipaux"
+          },
+          {
+            "uid": "217100734000112022T00018_45112723",
+            "objet": "Aménagements paysagers des parcs des Cèdres et des Noirots - Jeux et agrès sportifs et sols souples"
+          },
+          {
+            "uid": "215706722000182024TH183AC_39224000",
+            "objet": "Fourniture de balais pour les engins d&#8217;entretien routier municipaux"
+          },
+          {
+            "uid": "216902569000132021A00900_77314000",
+            "objet": "ENTRETIEN DES STADES MUNICIPAUX LOT 3 ENTRETIEN DES ESPACES VERTS"
+          },
+          {
+            "uid": "21770390900010202000800500_44316000",
+            "objet": "FOURNITURE ET LIVRAISON D’OUTILLAGE ET DE QUINCAILLERIE POUR LES SERVICES TECHNIQUES MUNICIPAUX"
+          },
+          {
+            "uid": "200093201000162026S00054_98351100",
+            "objet": "Exploitation des parcs de stationnement publics lors des événements à la Decathlon Arena Stade Pierre Mauroy"
+          },
+          {
+            "uid": "2102066600001620201023800_50110000",
+            "objet": "REPARATION SUR LES PARCS AUTOMOBILES ET UTILITAIRES, POIDS LOURDS, MATERIELS AGRICOLES ET ENGINS"
+          }
+        ]
+      }
+    ],
+    "hybride_faciles": [
+      {
+        "nom": "cybersecurite",
+        "n_resultats": 20,
+        "n_pertinents_corpus": 1,
+        "precision@5": 0.2,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "precision@10": 0.1,
+        "ndcg@10": 1.0,
+        "recall@10": 1.0,
+        "n_echantillon": 23020,
+        "top20": [
+          {
+            "uid": "776056467005872026F09787_30230000",
+            "objet": "Fourniture de solutions de Cybersécurité réseaux et prestations associées - Fourniture de solutions PALO ALTO NETWORKS en complément de parc et prestations associées"
+          },
+          {
+            "uid": "120014048000742026F21628_30211400",
+            "objet": "Fournitures d’équipements informatiques et électroniques forensiques et de lutte contre la cybercriminalité au profit de la Police nationale, de la Gendarmerie nationale, du Ministère de l’Economie et des finances (Douanes) et du Ministère de la Justice - Matériel cyber - Postes de travail - configuration nomade"
+          },
+          {
+            "uid": "21930050600017202106600_71316000",
+            "objet": "AMO Infrastructures numériques Sécurité des systèmes d&#8217;informations Téléphonie et Internet Réseaux et Solutions intelligentes de sécurité et de sûreté - Lot 4 Réseaux et Solutions intelligentes de sécurité et de sûreté"
+          },
+          {
+            "uid": "21780362600019202323SI01800_48730000",
+            "objet": "SOLUTIONS ET SERVICES DE SECURITE PERIMETRIQUE"
+          },
+          {
+            "uid": "1200140480007420242024F0332800_48000000",
+            "objet": "Accord-cadre relatif à la fourniture d’équipements informatiques et électroniques forensiques et de lutte contre la cybercriminalité au profit du Ministère de l’Intérieur, de la Direction Générale des Douanes et des Droits Indirects, la Direction Générale"
+          },
+          {
+            "uid": "3907291760003720192019S2947000_76000000",
+            "objet": "Système d’acquisition dynamique (S.A.D.) destiné à la passation de marchés spécifiques de mise à disposition de produits pétroliers ou de pétrole brut. Les marchés spécifiques ont pour objet de déterminer les droits et obligations du CPSSP et de l’opérate"
+          },
+          {
+            "uid": "217500016000192025S056290000_79714000",
+            "objet": "SA1 ACBC_PRESTATION HUMAINES DE SECURITE INCENDIE_LOT1"
+          },
+          {
+            "uid": "390199669000812786624_71336000",
+            "objet": "Accord cadre à marchés subséquents pour les prestations d’appui au management de projet du programme Cigéo durant la période 2025-2029"
+          },
+          {
+            "uid": "199119751000142026S14221_75251110",
+            "objet": "Le contrat porte sur les prestations suivantes : Marché de gardiennage, surveillance et de sécurité incendie des sites de l’Université d’Evry Val d’Essonne - Paris Saclay"
+          },
+          {
+            "uid": "432766947000192026F01099_72000000",
+            "objet": "Le présent accord-cadre a pour objet la fourniture de connexions pour relier les sites de chaque Pouvoir Adjudicateur (pour France Télévisions, il s’agit notamment des sites locaux avec les Centres de Traitement en Régions, les sites d’Outre-Mer, et plus largement tous les centres de traitement pour le Transit IP) afin de véhiculer en toute sécurité des flux provenant de la bureautique, du transactionnel applicatif et de la vidéo, de l’audio, et d’assurer la fourniture des prestations associées. La consultation est lancé en groupement avec Radio France et Arte GEIE. - LOT 1 : CONNEXIONS METROPOLE (MET) "
+          },
+          {
+            "uid": "2175000160001920212021T02020_45441000",
+            "objet": "SA4-ACBC - TVX INSTALL FILMS SECURITE VITRAGES ETS VDP"
+          },
+          {
+            "uid": "784621435000482895397_71241000",
+            "objet": "24AC66 : Accompagnement des organismes de la Sécurité sociale dans la mise en œuvre de dispositifs de détection de fuites d’eau dans leurs bâtiments. Le présent marché vise à fournir un soutien technique et méthodologique pour répondre aux problèmes de consommation anormalement haute d’eau."
+          },
+          {
+            "uid": "1200140480007420222022F2154900_31520000",
+            "objet": "Acquisition d’équipements d’éclairage individuels et collectifs au profit des agents de la police nationale, de la gendarmerie nationale, de la direction des douanes et droits indirects, et de la direction générale de la sécurité civile et de gestion des"
+          },
+          {
+            "uid": "217500016000192024T10197_45259900",
+            "objet": "Accords-cadres à marchés subséquents pour les travaux de modernisation des installations de génie climatique des équipements de la collectivité parisienne. - Changement d’énergie avec ou sans distribution hydraulique/ Opérations complexes en IdF"
+          },
+          {
+            "uid": "217500016000192022T00978_45262522",
+            "objet": "Accords-cadres à bons de commande et à marchés subséquents en 6 lots, pour les travaux d’entretien de maçonnerie, plâtrerie, carrelage, canalisation et pierre de taille dans les équipements de la Ville de Paris et de l’Établissement Public Paris Musées (E"
+          },
+          {
+            "uid": "130005010000332025F04452_09123000",
+            "objet": "Le Système d’acquisition dynamique vise à la conclusion de Marchés spécifiques portant sur la fourniture et la distribution de gaz naturel et services associés."
+          },
+          {
+            "uid": "1800200260001920222022S1762000_79342000",
+            "objet": "ACCORD CADRE POUR LES PRESTATIONS DE CONSEIL ET D’ETUDES MARKETING SUR LES SECTEURS D’INTERVENTION DE LA BANQUE DES TERRITOIRES"
+          },
+          {
+            "uid": "2192000450001720262604100_35120000",
+            "objet": "SOLUT° INTERNET OBJETS PR ADHERENTS CENTRALE SIPP’N'CO"
+          },
+          {
+            "uid": "428822852021402530501_72513000",
+            "objet": "La présente consultation a pour objet la fourniture de postes informatiques, de périphériques informatiques, d’accessoires et de réalisation de prestations de services associées.\nLes fournitures concernent l’approvisionnement en ordinateurs fixes et portables, en accessoires bureautiques. A cela s’ajoute des prestations de service liées à ces mêmes matériels.\nLe parc EFS représente :\n- 4 000 PC fixes\n- 6 000 PC portables\n- 260 000 € annuel d’accessoires bureautiques (dont les écrans) - PC Portables et prestations associées"
+          },
+          {
+            "uid": "110043015000122569506_63510000",
+            "objet": "prestations de service d’agence de voyages relatives aux congés bonifiés et aux mutations des agents de l’État et de toute personne nommément désignée par l’acheteur, en France métropolitaine, dans les départements, régions et collectivités d’outre-mer (DROM-COM) et à l’étranger. \nL’accord-cadre porte sur des prestations de Services.\n - Prestations de services d’agence de voyages"
+          }
+        ]
+      },
+      {
+        "nom": "travaux_voirie",
+        "n_resultats": 20,
+        "n_pertinents_corpus": 546,
+        "precision@5": 1.0,
+        "ndcg@5": 1.0,
+        "recall@5": 0.009,
+        "precision@10": 0.8,
+        "ndcg@10": 0.857,
+        "recall@10": 0.015,
+        "n_echantillon": 15000,
+        "top20": [
+          {
+            "uid": "210601480000102026iiion0000000_45233142",
+            "objet": "Travaux de voirie – Chemin du Canet"
+          },
+          {
+            "uid": "20004199400019202620_45233141",
+            "objet": "Réalisation de travaux courants de voirie"
+          },
+          {
+            "uid": "2459004280001320240000000121_45233141",
+            "objet": "TRAVAUX AMENAGEMENT VOIRIE CUD"
+          },
+          {
+            "uid": "221500010000142026M00_71631480",
+            "objet": "Auscultation de chaussées"
+          },
+          {
+            "uid": "775641418000142022T00019_45233162",
+            "objet": "Travaux de voirie, éclairage et signalisation nécessaires à la création d’aménagements cyclables sur chaussée et en site propre sur 1300ml environ rue de La Rochelle dans la zone portuaire sud de Strasbourg.  - Travaux de voirie"
+          },
+          {
+            "uid": "200053767000142020LOMGouRMVI01_45000000",
+            "objet": "DAF_2020_000173-Partie Sud - Travaux à dominante Terrassement et Chaussée"
+          },
+          {
+            "uid": "21690089400017202525A00801_45112714",
+            "objet": "TERRASSEMENT - RÉSEAUX"
+          },
+          {
+            "uid": "210600334000102019AOO03200_39162100",
+            "objet": "MATERIELS FONGIBLES ET PEDAGOGIQUES"
+          },
+          {
+            "uid": "256900713000492019000000001900_45233140",
+            "objet": "Création de la voirie sud du pipa à blyes: Lot 2 : Aménagement de surface, chaussée lourde, bordures et signalisation"
+          },
+          {
+            "uid": "2000405660001620222022A03100_45233223",
+            "objet": "TRAVAUX DE VOIRIE"
+          },
+          {
+            "uid": "21974016400013202424RS02106_15542000",
+            "objet": "FROMGES BLANCS"
+          },
+          {
+            "uid": "210702031000192025001_45000000",
+            "objet": "TRAVAUX VOIRIE"
+          },
+          {
+            "uid": "259300358000192019000018799700_15896000",
+            "objet": "VIANDE CRUE SURGELEE"
+          },
+          {
+            "uid": "200076495000152023PIGEONVOI100_45233123",
+            "objet": "TRAVAUX DE VOIRIE 2023"
+          },
+          {
+            "uid": "244100798000282021-22-LOT200_45262700",
+            "objet": "Gros oeuvres Sols durs et Ravalement"
+          },
+          {
+            "uid": "21470004900015202410L04_45000000",
+            "objet": "Ravalement des facades"
+          },
+          {
+            "uid": "21670300900011A7W2024T0001644_45233252",
+            "objet": "Lot 1 : Travaux de voirie"
+          },
+          {
+            "uid": "20007136300010202323WC0430103_45233140",
+            "objet": "VOIRIE ET RESEAUX DIVERS"
+          },
+          {
+            "uid": "211101704000161747041655000_45112500",
+            "objet": "Travaux de voirie-Printemps 2025 est issu de l’accord-cadre n° 2022-01PA-Travaux de voirie."
+          },
+          {
+            "uid": "2145030210012020222022170200_30197630",
+            "objet": "FOURNITURES PAPIERS"
+          }
+        ]
+      },
+      {
+        "nom": "restauration_scolaire",
+        "n_resultats": 20,
+        "n_pertinents_corpus": 95,
+        "precision@5": 1.0,
+        "ndcg@5": 1.0,
+        "recall@5": 0.053,
+        "precision@10": 1.0,
+        "ndcg@10": 1.0,
+        "recall@10": 0.105,
+        "n_echantillon": 15000,
+        "top20": [
+          {
+            "uid": "213702673000122024Restauscol_55523100",
+            "objet": "Assistance technique à la restauration scolaire"
+          },
+          {
+            "uid": "219740057000192025F240180_39830000",
+            "objet": "Produits d’entretien pour la restauration scolaire"
+          },
+          {
+            "uid": "200067924000152022MAF10_15894210",
+            "objet": "Fourniture de repas pour la restauration scolaire et extra-scolaire à caractère de développement durable"
+          },
+          {
+            "uid": "217703024000182023T07453_45421000",
+            "objet": "Restructuration, extension du groupe scolaire, création d’une cantine et d’accueil périscolaire - Menuiseries intérieures"
+          },
+          {
+            "uid": "217401199000132022008010000000_55521200",
+            "objet": "SERVICE DE RESTAURATION COLLECTIVE - Repas livrés pour les crèches, le scolaire "
+          },
+          {
+            "uid": "2132013200001620221900_15800000",
+            "objet": "Fournitures de denrées alimentaires pour la restauration scolaire de la Ville de Fleurance"
+          },
+          {
+            "uid": "218102713001102023-GC-0100_55523100",
+            "objet": "Fourniture de repas pour la restauration scolaire, périscolaire et extra-scolaire"
+          },
+          {
+            "uid": "215300153000162022RESTSCO00_15000000",
+            "objet": "Fourniture de repas en liaison chaude pour la restauration scolaire - 2022"
+          },
+          {
+            "uid": "216902569000132019M06400_39160000",
+            "objet": "Fourniture et pose de mobilier scolaire et restauration scolaire LOT 2"
+          },
+          {
+            "uid": "213803414000192022CantineL0103_45000000",
+            "objet": "Travaux de construction d’une cantine scolaire et extension du préau de l’école de Rochetoirin- Lot 01"
+          },
+          {
+            "uid": "219200359000122022S11149_55322000",
+            "objet": "La fourniture et la livraison de repas en liaison froide destinés à la restauration scolaire et périscolaire de la Ville."
+          },
+          {
+            "uid": "263810269000132019CCAS100_15894210",
+            "objet": "Préparation, fourniture et livraison de repas pour la restauration collective scolaire en liaison froide"
+          },
+          {
+            "uid": "219740057000192023F230120_39310000",
+            "objet": "Acquisition de matériels pour la restauration scolaire - Lot 2 - F230120"
+          },
+          {
+            "uid": "219100641000142022_02-010000_45262311",
+            "objet": "réaménagement Groupe scolaire - gros oeuvre"
+          },
+          {
+            "uid": "21974022200019202221000_39221100",
+            "objet": "Fourniture de matériels de restauration scolaire pour les cuisines centrales et satellites de la Mairie du Tampon"
+          },
+          {
+            "uid": "213701832000152023CAN0100_15894210",
+            "objet": "fourniture et livraison de repas en liaison froide pour le service de restauration scolaire"
+          },
+          {
+            "uid": "60288033800044201912900_45210000",
+            "objet": "Travaux de construction d’un accueil de loisirs et d’une cantine scolaire aux Noës-près-Troyes (10420)"
+          },
+          {
+            "uid": "212104731000142021213001100_45111100",
+            "objet": "OUGES - Travaux pour l’extension du restaurant scolaire"
+          },
+          {
+            "uid": "217802420000182407L8_45214210",
+            "objet": "Réhabilitation de l’école maternelle PERGAUD et création d’un restaurant scolaire"
+          },
+          {
+            "uid": "217802420000182407L_45214210",
+            "objet": "Réhabilitation de l’école maternelle PERGAUD et création d’un restaurant scolaire"
+          }
+        ]
+      },
+      {
+        "nom": "espaces_verts",
+        "n_resultats": 20,
+        "n_pertinents_corpus": 205,
+        "precision@5": 1.0,
+        "ndcg@5": 1.0,
+        "recall@5": 0.024,
+        "precision@10": 1.0,
+        "ndcg@10": 1.0,
+        "recall@10": 0.049,
+        "n_echantillon": 15000,
+        "top20": [
+          {
+            "uid": "212702757000152024240200_77310000",
+            "objet": "Entretien des espaces verts"
+          },
+          {
+            "uid": "214401432000152019190200300_77310000",
+            "objet": "Entretien des espaces verts"
+          },
+          {
+            "uid": "216901439000102021-001601_77310000",
+            "objet": "Entretien des espaces verts"
+          },
+          {
+            "uid": "21330200300016202309100_77310000",
+            "objet": "Fauchage espaces verts et entretien parc ruisseau - Fauchage espaces verts et naturels"
+          },
+          {
+            "uid": "21670021100016Z5E2024S0000344_77310000",
+            "objet": "Entretien du patrimoine végétal - Tonte des espaces verts"
+          },
+          {
+            "uid": "243000296000672023FCS001502_77314000",
+            "objet": "Entretien des espaces verts/ Lot n° 02 : Entretien des espaces verts , Autres sites de la CC de Sommières."
+          },
+          {
+            "uid": "2144015800001120191500_77310000",
+            "objet": "Entretien des espaces verts de la commune"
+          },
+          {
+            "uid": "216204438000162023EV00_77310000",
+            "objet": "Marché d’entretien des espaces verts"
+          },
+          {
+            "uid": "450655147000122023CRTPA81S00_77310000",
+            "objet": "Entretien des espaces verts de la RTP"
+          },
+          {
+            "uid": "212702294000192025S00003_75200000",
+            "objet": "Prestations d’entretien des espaces verts de la ville d’Evreux (4 lots) - Géographique n° 1 : Entretien des espaces verts Evreux Nord"
+          },
+          {
+            "uid": "246900765000732022170300_45233229",
+            "objet": "Création et entretien des espaces verts sur le territoire de la CCPO: Lot 3: Fauchage des accotements"
+          },
+          {
+            "uid": "21440143200015202524054_77310000",
+            "objet": "Entretien des espaces verts des lotissements et des aires collectives "
+          },
+          {
+            "uid": "193112562000152019wYYopvuXO300_77310000",
+            "objet": "19S0021-Entretien des espaces verts"
+          },
+          {
+            "uid": "210601522001752023110000000001_77314000",
+            "objet": "Débroussaillement des accotements des voiries et vallons - Entretien des espaces verts et naturels"
+          },
+          {
+            "uid": "215900176000112023T00089_45113000",
+            "objet": "Aménagement paysager des espaces verts"
+          },
+          {
+            "uid": "243500550001532021S00017_90612000",
+            "objet": "Entretien des espaces verts communautaires - Prestations de balayage mécanisé de la voirie"
+          },
+          {
+            "uid": "221600018000162020200021400_77310000",
+            "objet": "Entretien des espaces verts de divers sites du Département de la Charente."
+          },
+          {
+            "uid": "215905092000152025-M-01-Lot7_77310000",
+            "objet": "Entretien des espaces verts - LOT 7 - Nettoyage des trottoirs et autres zones urbaines"
+          },
+          {
+            "uid": "213903008003642024_77310000",
+            "objet": "Entretien des espaces verts - Tonte - 2025 à 2028 - Secteurs Marjorie, Solvan et divers"
+          },
+          {
+            "uid": "21680004500017202511_77310000",
+            "objet": "Entretien des Espaces Verts Lot 05  Abattage et Elagage"
+          }
+        ]
+      }
+    ],
+    "hybride_difficiles": [
+      {
+        "nom": "cybersecurite_difficile",
+        "n_resultats": 20,
+        "n_pertinents_corpus": 1,
+        "precision@5": 0.0,
+        "ndcg@5": 0.0,
+        "recall@5": 0.0,
+        "precision@10": 0.0,
+        "ndcg@10": 0.0,
+        "recall@10": 0.0,
+        "n_echantillon": 23020,
+        "top20": [
+          {
+            "uid": "7760564670058720202020F1422900_18000000",
+            "objet": "Vêtements professionnels et équipements de protection individuelle et prestations annexes - Enesembles de protection textile feux d’espaces naturels"
+          },
+          {
+            "uid": "130005010000332025S05115_72600000",
+            "objet": "AMOE informatique : Prestations informatiques autour de l’environnement informatique de l’utilisateur"
+          },
+          {
+            "uid": "21930050600017202106600_71316000",
+            "objet": "AMO Infrastructures numériques Sécurité des systèmes d&#8217;informations Téléphonie et Internet Réseaux et Solutions intelligentes de sécurité et de sûreté - Lot 4 Réseaux et Solutions intelligentes de sécurité et de sûreté"
+          },
+          {
+            "uid": "1200140480007420242024F0332800_48000000",
+            "objet": "Accord-cadre relatif à la fourniture d’équipements informatiques et électroniques forensiques et de lutte contre la cybercriminalité au profit du Ministère de l’Intérieur, de la Direction Générale des Douanes et des Droits Indirects, la Direction Générale"
+          },
+          {
+            "uid": "120014048000742026F21628_30211400",
+            "objet": "Fournitures d’équipements informatiques et électroniques forensiques et de lutte contre la cybercriminalité au profit de la Police nationale, de la Gendarmerie nationale, du Ministère de l’Economie et des finances (Douanes) et du Ministère de la Justice - Matériel cyber - Postes de travail - configuration nomade"
+          },
+          {
+            "uid": "428822852021402530501_72513000",
+            "objet": "La présente consultation a pour objet la fourniture de postes informatiques, de périphériques informatiques, d’accessoires et de réalisation de prestations de services associées.\nLes fournitures concernent l’approvisionnement en ordinateurs fixes et portables, en accessoires bureautiques. A cela s’ajoute des prestations de service liées à ces mêmes matériels.\nLe parc EFS représente :\n- 4 000 PC fixes\n- 6 000 PC portables\n- 260 000 € annuel d’accessoires bureautiques (dont les écrans) - PC Portables et prestations associées"
+          },
+          {
+            "uid": "130005010000332022F10370_30200000",
+            "objet": "ACQUISITION DE SOLUTIONS D’INFRASTRUCTURES INFORMATIQUES ET PRESTATIONS DE SERVICES ASSOCIÉES  - Solutions d’infrastructures informatiques  (multi-constructeurs intermédiaire)"
+          },
+          {
+            "uid": "130005010000332024F03798_30230000",
+            "objet": "Acquisition de solutions informatiques autour du poste de travail et prestations de services associées - ACQUISITION DE SOLUTIONS INFORMATIQUES AUTOUR DU POSTE DE TRAVAIL (MONO-CONSTRUCTEUR - INTERMEDIAIRE) ET PRESTATIONS ASSOCIEES"
+          },
+          {
+            "uid": "130005010000332025F08874_30230000",
+            "objet": "Acquisition de solutions informatiques autour du poste de travail et prestations de services associées - ACQUISITION DE SOLUTIONS INFORMATIQUES AUTOUR DU POSTE DE TRAVAIL (MONO-CONSTRUCTEUR - INTERMEDIAIRE) ET PRESTATIONS ASSOCIEES"
+          },
+          {
+            "uid": "1800890130731720222022F2278200_38510000",
+            "objet": "Acquisition d’instrumentation scientifique : Lot 5 Systèmes à rayons X, scanners et systèmes d’imagerie nucléaire"
+          },
+          {
+            "uid": "217500016000192025S01990_72267100",
+            "objet": "Accord-cadre à bons de commande relatif à des prestations de maintenance, d’intégration applicative et d’assistance sur les systèmes développés sous SAP et systèmes connexes véhiculant en principal des données SAP"
+          },
+          {
+            "uid": "13000678600029202617382S_72220000",
+            "objet": "Cet accord-cadre vise à procurer aux bénéficiaires (Etat et EP) un support contractuel leur permettant d’accéder à des prestations d’accompagnement de la maîtrise d’ouvrage à la transformation numérique pour leurs projets et produits digitaux. - Prestations d’assistance à maîtrise d’ouvrage de projets/ produits digitaux – supérieur à 500 000€ HT"
+          },
+          {
+            "uid": "3321238920001720222022S1456800_72000000",
+            "objet": "Prestations de services pour des projets et Systèmes d’Information de la - Caisse des Français de l’Etranger (CFE) - Assistance à Maîtrise d’Ouvrage de la CFE (AMOA)"
+          },
+          {
+            "uid": "120014048000742858767_85300000",
+            "objet": "Accompagnement individualisé et appui à la coordination des acteurs locaux pour l’intégration des bénéficiaires de la protection internationale - Ile-de-France"
+          },
+          {
+            "uid": "21920025000013202403_18100000",
+            "objet": "Fourniture et livraison de vêtements professionnels, chaussures et d’équipements de protection individuelle (EPI)"
+          },
+          {
+            "uid": "3448108250036620202020M004500_45211000",
+            "objet": "Travaux de construction neuve d’une structure multi-accueil de 99 berceaux, d’un centre de protection maternelle et infantile et de requalification de l’entrée au site au 147, boulevard Lefebvre à Paris 15ème - Macro-lot 2 Clos couvert - Lots techniques"
+          },
+          {
+            "uid": "432766947000192026F01099_72000000",
+            "objet": "Le présent accord-cadre a pour objet la fourniture de connexions pour relier les sites de chaque Pouvoir Adjudicateur (pour France Télévisions, il s’agit notamment des sites locaux avec les Centres de Traitement en Régions, les sites d’Outre-Mer, et plus largement tous les centres de traitement pour le Transit IP) afin de véhiculer en toute sécurité des flux provenant de la bureautique, du transactionnel applicatif et de la vidéo, de l’audio, et d’assurer la fourniture des prestations associées. La consultation est lancé en groupement avec Radio France et Arte GEIE. - LOT 1 : CONNEXIONS METROPOLE (MET) "
+          },
+          {
+            "uid": "130002074000162775394_38432000",
+            "objet": "Acquisition, livraison, installation, mise en service, et formation à l’utilisation d’instruments scientifiques. Ces instruments scientifiques contribuent à la caractérisation, l’identification et le dosage de molécules dans des produits alimentaires et non alimentaires en vue de vérifier leur conformité à des réglementations.    Cet objet est complété le cas échéant de prestations complémentaires (exemple : matériels accessoires à l’instrument principal, consommables, extension de garantie). Les prestations complémentaires ne peuvent être acquises indépendamment du matériel principal auxquels elles se rapportent   - Systèmes d’analyse d’acides nucléiques"
+          },
+          {
+            "uid": "1200140480007420222022S1068300_85312000",
+            "objet": "L’accord-cadre a pour objet la réalisation des prestations d’accompagnement individualisé et d’appui à la coordination des acteurs locaux pour l’intégration des bénéficiaires de la protection internationale (BPI) \n - Ile-de-France"
+          },
+          {
+            "uid": "784621435000482895397_71241000",
+            "objet": "24AC66 : Accompagnement des organismes de la Sécurité sociale dans la mise en œuvre de dispositifs de détection de fuites d’eau dans leurs bâtiments. Le présent marché vise à fournir un soutien technique et méthodologique pour répondre aux problèmes de consommation anormalement haute d’eau."
+          }
+        ]
+      },
+      {
+        "nom": "travaux_voirie_difficile",
+        "n_resultats": 20,
+        "n_pertinents_corpus": 546,
+        "precision@5": 0.4,
+        "ndcg@5": 0.316,
+        "recall@5": 0.004,
+        "precision@10": 0.4,
+        "ndcg@10": 0.341,
+        "recall@10": 0.007,
+        "n_echantillon": 15000,
+        "top20": [
+          {
+            "uid": "221600018000162021210059100_77341000",
+            "objet": "Mise à disposition de matériel pour l’élagage le long des routes départementales"
+          },
+          {
+            "uid": "22700001500015202312100_90620000",
+            "objet": "Prestations de déneigement sur les routes départementales de la Haute-Saône"
+          },
+          {
+            "uid": "210400065000122024tvxvoirie_45233141",
+            "objet": "Entretien et réfection de voiries communales, rurales et travaux annexes"
+          },
+          {
+            "uid": "2191042130001820182reTKsOADt00_45233141",
+            "objet": "Travaux d’entretien et de r�novation des voiries communales de la ville de Montgeron"
+          },
+          {
+            "uid": "222100018000192026ALT0080521_45233229",
+            "objet": "Fauchage des dépendances des routes départementales de la Cote d’Or"
+          },
+          {
+            "uid": "22730001900014202308100_45233141",
+            "objet": "Entretien et petits investissements sur les routes départementales et dépendances du Département de la Savoie - LOT 7"
+          },
+          {
+            "uid": "22380001200013202304301_90611000",
+            "objet": "Nettoiement des routes, des pistes cyclables et des voies vertes gérées par le Dpt de l’Isère - Secteur Sud-Isère - TOI - Lot 5"
+          },
+          {
+            "uid": "200084606000172022AF19L800_34143000",
+            "objet": "Accord-cadre de location de matériels et fourniture de sable pour le déneigement des voiries communales"
+          },
+          {
+            "uid": "341498061000172021204300_71317210",
+            "objet": "Coordination santé-sécurité relative aux travaux d’aménagement de voiries communales à Méry-sur-Seine (10170)"
+          },
+          {
+            "uid": "222100018000192022T00010_45233229",
+            "objet": "Fauchage des dépendances des routes départementales de la Côte-d’Or"
+          },
+          {
+            "uid": "2251000150001820212021-09_45233221",
+            "objet": "SIGNALISATION HORIZONTALE SUR LES ROUTES DEPARTEMENTALES"
+          },
+          {
+            "uid": "221600018000162019190057500_77341000",
+            "objet": "Entretien des plantations le long des routes départementales de la Charente"
+          },
+          {
+            "uid": "2283000180011320202020075510_45221119",
+            "objet": "Travaux d?entretien spécialisé et de réparation d?ouvrages d?art sur les routes départementales et voies privées du département du Var Lot 2 Est Var"
+          },
+          {
+            "uid": "22460001500511202004000_45233220",
+            "objet": "Exécution des travaux préparatoires et renouvellement des enduits sur les routes départementales-Lot N°1"
+          },
+          {
+            "uid": "200065597000112018WttwK44vw700_45233142",
+            "objet": "Aménagement et entretien de la voirie de la communauté urbaine - LOT 10 : Aménagement et entretien d’espaces publics, voiries et réseaux divers - Secteur Nord ouest"
+          },
+          {
+            "uid": "223800012000132026DM0222_90611000",
+            "objet": "Nettoiement des routes, des pistes cyclables et des voies vertes gérées par le Département de l’Isère - Secteur Nord-Isère - Territoire Haut Rhône Dauphinois"
+          },
+          {
+            "uid": "229400288000102025S01073_77211500",
+            "objet": "Entretien du patrimoine arboré départemental (7 lots) - Entretien des arbres des routes départementales – secteur nord"
+          },
+          {
+            "uid": "222900011000162023S00016_71221000",
+            "objet": "Construction du Centre d’exploitation des routes de Quimperlé - Mission de maîtrise d’œuvre"
+          },
+          {
+            "uid": "200040954000142020S00013_45233229",
+            "objet": "broyage des accotements et des fossés des voies communales sur le territoire de la Communauté de Communes des Hauts de Flandre pour l’année 2020 - Communes de Eringhem, Merckeghem, Pitgam et Zégerscappel"
+          },
+          {
+            "uid": "223300013000162024M240353_45233141",
+            "objet": "Gros travaux d’entretien et de modernisation des chaussées et du réseaux d’assainissement pluvial sur les routes départementales de Gironde - Lot 1 : Secteur Bassin d’Arcachon Réf.2316"
+          }
+        ]
+      },
+      {
+        "nom": "restauration_scolaire_difficile",
+        "n_resultats": 20,
+        "n_pertinents_corpus": 95,
+        "precision@5": 0.4,
+        "ndcg@5": 0.277,
+        "recall@5": 0.021,
+        "precision@10": 0.2,
+        "ndcg@10": 0.18,
+        "recall@10": 0.021,
+        "n_echantillon": 15000,
+        "top20": [
+          {
+            "uid": "216901231000112019K1501A00_15896000",
+            "objet": "Fourniture de denrées alimentaires pour les établissements d’accueil des jeunes enfants de la Ville de Lyon lot 4 fourniture de produits surgelés de toutes natures"
+          },
+          {
+            "uid": "219740115000152021M21000000500_15800000",
+            "objet": "Fourniture de denrées alimentaires - 2021-2024 - pour la restauration dans les écoles maternelles, primaires et élémentaires de la ville de Saint-Denis et pour d’autres événements ponctuels - Lot n°6 - COQ FRAIS DÉCOUPÉ"
+          },
+          {
+            "uid": "219740115000152021M21000000300_15800000",
+            "objet": "Fourniture de denrées alimentaires - 2021-2024 - pour la restauration dans les écoles maternelles, primaires et élémentaires de la ville de Saint-Denis et pour d’autres événements ponctuels - Lot n°4 - POULET FUME FRAIS DÉCOUPÉ"
+          },
+          {
+            "uid": "22974001400019202430_55521200",
+            "objet": "Fourniture  de repas (liaison chaude) et de collations pour les enfants accueillis à la crèche départementale de Saint-Denis_2025-2029"
+          },
+          {
+            "uid": "217401967000132026-S-PA-05_55523100",
+            "objet": "Repas enfants"
+          },
+          {
+            "uid": "214401093000152026S00002_79311000",
+            "objet": "Etude des besoins des familles en mode d’accueil des enfants de 0 à 3 ans "
+          },
+          {
+            "uid": "2638003020001420212021F1171400_15884000",
+            "objet": "Fourniture de laits infantiles, de préparations et d’aliments lactés destinés à l’enfant - Lait pour enfants en bas âge (croissance) sous forme liquide, régime standard - mono-attributaire"
+          },
+          {
+            "uid": "216200485000112019a5bsmNKo9j00_43325000",
+            "objet": "201903PP-AMENAGEMENT D’UNE AIRE DE JEUX POUR ENFANTS"
+          },
+          {
+            "uid": "301503231000392026CRECHE00_85312110",
+            "objet": "Réservation de berceaux pour les enfants des salariés de M TAG"
+          },
+          {
+            "uid": "21110262900014169580257015900_45112723",
+            "objet": "Aménagement d’aires de jeux pour enfants et de parcours de santé pour adultes"
+          },
+          {
+            "uid": "21050061700019201900003700_45212200",
+            "objet": "Travaux d’aires de jeux pour enfants"
+          },
+          {
+            "uid": "130016512000192019150960307700_85312110",
+            "objet": "Réservation de berceaux dans un ou plusieurs établissement(s) d’accueil de jeunes enfants (une crèche ou un établissement multi-accueil de jeunes enfants) au bénéfice des enfants des ressortissants de l’action sociale des armées. - lot 17"
+          },
+          {
+            "uid": "176900017000112019170009355100_85312110",
+            "objet": "Réservation de places en établissements d’accueils des jeunes enfants (EAJE) pour les enfants des agents de l’Etat dans le Rhône - Réservation de places EAJE dans l’Est lyonnais et Oullins"
+          },
+          {
+            "uid": "217500016000192020S05697_71241000",
+            "objet": "Etude exploratoire sommaire concernant la restructuration de 18 établissements d’accueil de jeunes enfants parisiens - Etude exploratoire sommaire concernant la restructuration de 6 établissements d’accueil de jeunes enfants (EAJE) parisiens"
+          },
+          {
+            "uid": "218102713001102023-GC-0100_55523100",
+            "objet": "Fourniture de repas pour la restauration scolaire, périscolaire et extra-scolaire"
+          },
+          {
+            "uid": "2192000450001720186zeDTTdi0B00_15110000",
+            "objet": "AO19 Restauration crèches-Fourniture et livraison de denrées brutes nécessaires à la préparation des repas pour les structures d’accueil petite enfance municipales concernées, dans le cadre de menus préalablement établis"
+          },
+          {
+            "uid": "234400034000262021S00248_60112000",
+            "objet": "Exécution services transports scolaires territoire Loire-Atlantique - Desserte en cars des établissements secondaires d’Ancenis-St-Géréon et écoles primaires de Mésanger-Lot3-Durée:7ans-Montant:2 748 128,60€"
+          },
+          {
+            "uid": "269501631000152025S13753_85310000",
+            "objet": "Prestation de service d’aide personnalisée destinée aux employés du Centre Hospitalier Victor Dupouy"
+          },
+          {
+            "uid": "20006725400017202323A1030600_37524100",
+            "objet": "Acquisition de fournitures et équipements pour les écoles paloises et établissements de petite enfance"
+          },
+          {
+            "uid": "215903600000172025T00058_45000000",
+            "objet": "Travaux de construction de la nouvelle Cité des enfants et des parents de la Ville de Loos (59120)_14 lots - Equipements de cuisine"
+          }
+        ]
+      },
+      {
+        "nom": "espaces_verts_difficile",
+        "n_resultats": 20,
+        "n_pertinents_corpus": 205,
+        "precision@5": 0.2,
+        "ndcg@5": 0.131,
+        "recall@5": 0.005,
+        "precision@10": 0.2,
+        "ndcg@10": 0.159,
+        "recall@10": 0.01,
+        "n_echantillon": 15000,
+        "top20": [
+          {
+            "uid": "229200506006112022016300100_77310000",
+            "objet": "Entretien de parcs et jardins départementaux"
+          },
+          {
+            "uid": "216800664000152019020180760002_50710000",
+            "objet": "prestations de maintenance et d’entretien des installations électriques et des différentes portes des parcs en ouvrage de la Ville de Colmar"
+          },
+          {
+            "uid": "229200506006112022114500200_45233200",
+            "objet": "Travaux de réfection des allées, de maçonnerie et d’installation de mobilier dans les parcs, jardins et propriétés départementales Lot 2"
+          },
+          {
+            "uid": "218100998000102021002000100_90900000",
+            "objet": "Nettoyage de locaux municipaux"
+          },
+          {
+            "uid": "243300316000112024E0064M00_77313000",
+            "objet": "Prestations d’entretien des parcs et jardins, espaces verts, espaces forestiers et accotements de voirie/ Lot n° 4 : Territoire de Bordeaux Métropole pour la Direction des Mobilités"
+          },
+          {
+            "uid": "217100734000112022T00018_45112723",
+            "objet": "Aménagements paysagers des parcs des Cèdres et des Noirots - Jeux et agrès sportifs et sols souples"
+          },
+          {
+            "uid": "2469007570003920242500_77310000",
+            "objet": "Entretien et création des espaces verts des parcs d’activités, des voiries et des bâtiments communautaires."
+          },
+          {
+            "uid": "200057974000122026F02565_44411000",
+            "objet": "Fourniture, installation et mise en service de sanitaires automatiques dans les parcs et jardins à Boulogne-Billancourt"
+          },
+          {
+            "uid": "200093201000162026S00054_98351100",
+            "objet": "Exploitation des parcs de stationnement publics lors des événements à la Decathlon Arena Stade Pierre Mauroy"
+          },
+          {
+            "uid": "21770407100166202176301400_90910000",
+            "objet": "Prestations de nettoyage des bâtiments municipaux de la commune de Saint-Fargeau-Ponthierry: Lot 3 : Nettoyage des salles de sport municipales et autres locaux"
+          },
+          {
+            "uid": "219101797000132025gofgvC-lFZ00_72500000",
+            "objet": "Maintenance du parc informatique et du réseau de la Commune"
+          },
+          {
+            "uid": "21130039700018202111020211100_50000000",
+            "objet": "110202111 MAINTENANCE DES MATERIELS DE LEVAGE MUNICIPAUX"
+          },
+          {
+            "uid": "21330200300016202309100_77310000",
+            "objet": "Fauchage espaces verts et entretien parc ruisseau - Fauchage espaces verts et naturels"
+          },
+          {
+            "uid": "239740012000122026604134_50700000",
+            "objet": "Maintenance et travaux de maintenance multi-techniques pour la Région Réunion - Lot 5 : Climatisation"
+          },
+          {
+            "uid": "21930046400019202204401_30123000",
+            "objet": "LOCATION ET MAINTENANCE MATERIEL PRODUCTION POUR LES SERVICES MUNICIPAUX LES ECOLES ET LE CCAS"
+          },
+          {
+            "uid": "21670507900012A5R2024F0000202_45112723",
+            "objet": "Création d’une aire de jeux et aménagement du parc de la commune de Villé"
+          },
+          {
+            "uid": "213801913000122021WRENOPK0401_09310000",
+            "objet": "RENOVATION 5 PARCS DE STATIONNEMENT PUBLICS LOT04 ELECTRICITE"
+          },
+          {
+            "uid": "2157046360001220201909503200_45111291",
+            "objet": "TRAVAUX POUR LE POLE PARCS JARDINS ET ESPACES NATURELS"
+          },
+          {
+            "uid": "2162051040044320232022A0150002_45111291",
+            "objet": "RÉSEAUX SECS - ÉCLAIRAGE PUBLIC / EFFACEMENT DES RESEAUX EXISTANTS - Travaux d’aménagement du quartier Jean Jaurès et du parc linéaire à Liévin"
+          },
+          {
+            "uid": "2157046360001220201909505100_45111291",
+            "objet": "TRAVAUX POUR LE POLE PARCS JARDINS ET ESPACES NATURELS"
+          }
+        ]
+      }
+    ]
+  }
+}

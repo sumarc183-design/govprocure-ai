@@ -131,7 +131,7 @@ src/
 - LOF alerts are sensitive to the number of neighbours: with 10 or 50 instead of 20, only 31–45% of the alerts stay the same (Jaccard, 5 samples of 20,000 contracts). See the [LOF stability](docs/limitations.md#lof-stability-number-of-neighbours-and-identical-profiles).
 - The prediction model suffers from a selection bias, because `offresRecues` is incomplete.
 - The first embedding computation on an uncached subset remains expensive on CPU.
-- Search quality is measured in two separate ways: Precision@K, Recall@K and NDCG@K against **keyword rules**, and an agreement check of those rules against **80 human relevance judgements**. The first is reproducible but favours BM25; the second is small. See the [limitations](docs/limitations.md).
+- Search quality is measured in two separate ways: Precision@K, Recall@K and NDCG@K against **keyword rules**, and an agreement check of those rules against **80 human relevance judgements**. The first is reproducible but favours BM25; the second is small. Each run saves its corpus fingerprint, model revision, queries and top-20 results (`reports/search_evaluation_*.json`); `python -m src.search.run_evaluation --donnees demo` recomputes them from the versioned demo sample. See the [limitations](docs/limitations.md).
 - The prediction is exploratory: on a temporal split or on new buyers, the Random Forest is only 4–5% better than predicting the median (MAE 4.57 against 4.76 bids on the temporal test). See the [out-of-sample validation](docs/limitations.md#out-of-sample-validation-of-the-prediction-december-2026).
 - The project provides no API, authentication, SLA or production infrastructure.
 

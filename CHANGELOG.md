@@ -8,6 +8,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Fixed (independent audit of 1 December 2026, continued)
 
+- **Search evaluation recorded**: `run_evaluation` saves the corpus SHA-256, the model
+  revision, the queries with their relevance keywords, the metrics and the top 20 per
+  query (`reports/search_evaluation_*.json`); `--donnees demo` runs it on the versioned
+  demo sample, so anyone can recompute it.
 - **Demo manifest fully pinned**: `src/dashboard/requirements.txt` now pins all 72
   packages (transitive ones included) for Linux x86_64, generated from
   `src/dashboard/requirements.in`; checked to resolve identically on Python 3.11 to 3.13.
