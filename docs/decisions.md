@@ -849,6 +849,21 @@ content, and the versioned demo cache is opened read-only. **Accepted
 limitation**: two writes at the exact same moment still resolve as "last
 writer wins" on the merged content; there is no file lock.
 
+### Prediction: validated on later contracts and on new buyers
+
+**Finding**: the published results (real R² = 0.676) came from a random
+split, with the one-hot encoding built on the whole dataset before the split.
+
+**Decision**: `src/prediction/validation.py` puts the encoding and the model
+in one scikit-learn pipeline, fitted on the training part only, and compares
+three splits: random, temporal (trained before a cut-off date, tested after)
+and by buyer (no buyer in both parts). The temporal split becomes the
+reference protocol. **Result**: the Random Forest still beats the median, but
+by 4–5% of MAE out of sample instead of 26% on a random split; details in
+[limitations.md](limitations.md#out-of-sample-validation-of-the-prediction-december-2026).
+The historical function `construire_matrice_features` is kept so the earlier
+results stay reproducible.
+
 ## Cross-cutting practices
 
 ### One commit = one logical change

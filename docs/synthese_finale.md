@@ -42,10 +42,12 @@ than another) and each bug found (including through an external code review)
 is documented with its fix, not merely listed.
 
 **Supervised regression** — Prediction of the number of bids received by a
-contract (Random Forest, real R² = 0.676, MAE = 5.45 bids), compared with a
-naive baseline and a Ridge regression, with a data selection bias (missing
-rate depending on the procedure type) found and documented rather than
-ignored.
+contract (Random Forest, real R² = 0.676, MAE = 5.45 bids on a random
+split), compared with a naive baseline and a Ridge regression, with a data
+selection bias (missing rate depending on the procedure type) found and
+documented rather than ignored. **December 2026**: on a temporal split and on
+new buyers, the gain over the median falls to 4–5% of MAE — the module stays
+exploratory (see docs/limitations.md).
 
 ## What the project cannot do (accepted limitations)
 

@@ -18,7 +18,7 @@ The data, the search queries and the evaluation sets are in **French**, like the
 | Quality | Reliability score per column and detection of 64,408 inconsistent amounts |
 | Anomalies | Isolation Forest and LOF, with a stability comparison and traceable alerts |
 | Search | Filters, BM25, embeddings and RRF; on-disk cache measured 47× faster on a repeated query |
-| Prediction | Random Forest on `offresRecues`: R² = 0.676; MAE = 5.45 bids |
+| Prediction | Random Forest on `offresRecues`: R² = 0.676 on a random split, but only 4–5% better than the median on later contracts or new buyers (exploratory) |
 | Software quality | Tests, lint, type checking, dependency audit and GitHub Actions CI |
 
 ## Preview
@@ -126,7 +126,7 @@ src/
 - The prediction model suffers from a selection bias, because `offresRecues` is incomplete.
 - The first embedding computation on an uncached subset remains expensive on CPU.
 - Search quality is measured in two separate ways: Precision@K, Recall@K and NDCG@K against **keyword rules**, and an agreement check of those rules against **80 human relevance judgements**. The first is reproducible but favours BM25; the second is small. See the [limitations](docs/limitations.md).
-- The prediction results come from a random train/test split; a temporal validation has not been done yet.
+- The prediction is exploratory: on a temporal split or on new buyers, the Random Forest is only 4–5% better than predicting the median (MAE 4.57 against 4.76 bids on the temporal test). See the [out-of-sample validation](docs/limitations.md#out-of-sample-validation-of-the-prediction-december-2026).
 - The project provides no API, authentication, SLA or production infrastructure.
 
 These limitations are not hidden: they are detailed in the [final summary](docs/synthese_finale.md) and in the [limitations](docs/limitations.md).

@@ -91,6 +91,29 @@ def preparer_donnees_completes(df: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
+FEATURES_NUMERIQUES = ["log_montant", "dureeMois"]
+FEATURES_CATEGORIELLES = ["procedure_normalisee", "nature_normalisee", "cpv_division", "acheteur_region_nom"]
+CIBLE = "log_offresRecues"
+
+
+def preparer_table_prediction(df: pd.DataFrame) -> pd.DataFrame:
+    """Prepared table, one row per contract, before any encoding.
+
+    Keeps the raw feature columns (and any extra column such as
+    `dateNotification` or `acheteur_id`) so that a split can be made first and
+    the encoding learnt on the training part only — see
+    src/prediction/validation.py. Nothing here is learnt from the data: the
+    filters guarantee a positive amount and a duration in (0, 240] months, so
+    no imputation statistic is needed.
+    """
+    df = preparer_donnees_completes(df)
+    df["log_montant"] = np.log1p(df["montant"])
+    df[CIBLE] = np.log1p(df["offresRecues"])
+    for col in FEATURES_CATEGORIELLES:
+        df[col] = df[col].fillna("inconnu")
+    return df.reset_index(drop=True)
+
+
 def construire_matrice_features(
     df: pd.DataFrame,
 ) -> tuple[pd.DataFrame, pd.Series, list[str]]:
@@ -105,6 +128,11 @@ def construire_matrice_features(
 
     Returns (X, y, feature_cols) where X holds the already transformed
     numerical columns and the one-hot encoded categorical ones.
+
+    The one-hot columns are built on the whole dataset, before any split:
+    kept to reproduce the historical results (R² = 0.676). The validation in
+    src/prediction/validation.py learns the encoding on the training part
+    only.
     """
     df = preparer_donnees_completes(df)
 

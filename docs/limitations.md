@@ -1039,6 +1039,53 @@ hidden.
 full dataset); a finer analysis of the subset where the model fails the most
 (beyond the mere observation of the selection bias).
 
+## Out-of-sample validation of the prediction (December 2026)
+
+**Question**: does the Random Forest still beat a naive prediction on later
+contracts, and on buyers it has never seen? Script:
+`python -m src.prediction.run_validation`; results with the data fingerprint
+and the library versions in
+[`reports/prediction_validation.json`](../reports/prediction_validation.json).
+Sample of 200,000 contracts drawn from the 788,185 current contracts with a
+valid target (snapshot of 1 December 2026). In all three settings, the
+encoding of the categories is learnt on the training part only.
+
+| Setting | Test contracts | Median baseline MAE | Random Forest MAE | RF real R² | RF log R² |
+|---|---:|---:|---:|---:|---:|
+| Random split (as before) | 40,000 | 7.20 | **5.36** | 0.629 | 0.356 |
+| Temporal (notified from 9 March 2026) | 40,247 | 4.76 | 4.57 | 0.269 | 0.173 |
+| New buyers (no shared buyer) | 40,779 | 5.07 | 4.82 | 0.050 | 0.181 |
+
+**Reading**:
+
+- On a random split, the gain over the median is large (MAE −26%). On later
+  contracts or new buyers, it shrinks to 4–5%: most of the historical score
+  came from contracts of buyers and periods also present in training.
+- The real-space R² is driven by a few contracts with hundreds or thousands
+  of bids. It collapses for new buyers (0.050) because those extreme counts
+  are tied to specific buyers; the 0.676 of the historical results should not
+  be read as the expected performance on new data.
+- The errors differ by procedure: about 3.3 bids for adapted procedures
+  (*procédure adaptée*), 4.4 for open calls for tenders, and 55.6 for the 821
+  restricted calls for tenders of the temporal test, inflated by a few extreme
+  counts.
+
+**Target coverage** (current contracts, all procedures): `offresRecues` is
+filled for 40% of adapted procedures, 44% of open calls for tenders, and
+almost never for some negotiated procedures (1.5% and 0.1%). The model only
+learns from the procedures that report the target.
+
+**Availability of the features**: the amount and the duration used are those
+of the awarded contract, known at notification, as is the number of bids. The
+model therefore describes the competition of awarded contracts; it is not a
+forecast usable before the call for tenders, where only an estimated amount
+exists.
+
+**Conclusion**: the prediction module stays an exploratory analysis. Making it
+useful on new contracts would need buyer-level history as a feature, a target
+less sensitive to extreme counts (e.g. capped or by class), and a temporal
+validation as the reference protocol.
+
 ## RRF weighting: a more nuanced result than expected
 
 Tested on "travaux de voirie" (hard query, 581 relevant contracts):
