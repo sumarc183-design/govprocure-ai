@@ -1039,6 +1039,33 @@ hidden.
 full dataset); a finer analysis of the subset where the model fails the most
 (beyond the mere observation of the selection bias).
 
+## LOF stability: number of neighbours and identical profiles
+
+**Question**: are the LOF alerts a property of the data, or of the settings?
+Script: `python -m src.anomaly.run_lof_stability`, five samples of 20,000
+current contracts (the dashboard size), contamination 5%; results in
+[`reports/lof_stability.json`](../reports/lof_stability.json).
+
+| Measure (mean of 5 samples) | Value |
+|---|---:|
+| Contracts sharing their exact profile with another one | 14.5% |
+| Alerts in common with the default (20 neighbours), Jaccard — 10 neighbours | 0.338 |
+| Same — 35 neighbours | 0.454 |
+| Same — 50 neighbours | 0.310 |
+| Same — LOF fitted on unique profiles only | 0.815 |
+
+**Reading**: the list of LOF alerts depends strongly on the number of
+neighbours: changing it keeps only a third to a half of the same contracts.
+Identical profiles (same amount, duration and CPV ratios) matter less (81.5%
+overlap when they are merged) but trigger the scikit-learn duplicate warning.
+LOF alerts are therefore leads to review, not a stable list; the dashboard
+says so next to the results. The IF/LOF agreement rate measures an overlap
+between two lists of fixed size (contamination 5% by design), not an accuracy.
+
+**To go further**: rank contracts by their score across several numbers of
+neighbours and keep those flagged in most settings; have a sample of
+agreements and disagreements reviewed by a person.
+
 ## Out-of-sample validation of the prediction (December 2026)
 
 **Question**: does the Random Forest still beat a naive prediction on later

@@ -140,6 +140,12 @@ def onglet_anomalies():
             "A low agreement rate is normal and expected: the two methods "
             "detect different kinds of anomalies (see docs/decisions.md)."
         )
+        st.caption(
+            "LOF alerts depend on its settings: with 10 or 50 neighbours instead of 20, only about "
+            "a third of the alerts stay the same, and 15% of contracts share their exact profile "
+            "with another one. Treat them as leads to review, not as a stable list "
+            "(see docs/limitations.md)."
+        )
 
         st.subheader("Top 10 anomalies (Isolation Forest)")
         top_if = result_if.nsmallest(10, "anomaly_score_iforest")

@@ -201,3 +201,19 @@ def test_deduplicate_marches_sans_colonne_uid_ne_plante_pas():
     df = pd.DataFrame({"montant": [100.0, 200.0]})
     result = deduplicate_marches(df)
     assert len(result) == 2  # unchanged, no error
+
+
+def test_stabilite_lof_mesure_profils_partages_et_recouvrement(synthetic_df):
+    from src.anomaly.robustness import stabilite_lof
+
+    doublons = synthetic_df.iloc[:10].copy()
+    doublons["uid"] = [f"copie_{i}" for i in range(10)]
+    doublons[["montant", "dureeMois"]] = [50_000.0, 6.0]  # ten identical profiles
+    df = pd.concat([synthetic_df, doublons], ignore_index=True)
+
+    res = stabilite_lof(df, voisinages=(10, 20), reference=20)
+    assert res["n_marches"] == len(df)
+    assert res["plus_grand_groupe_identique"] >= 10
+    assert res["part_profils_partages"] >= 10 / len(df)
+    assert res["jaccard_vs_reference"]["20"] == 1.0
+    assert 0.0 <= res["jaccard_profils_uniques"] <= 1.0

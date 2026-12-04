@@ -123,6 +123,7 @@ src/
 ## Scope and limitations
 
 - Anomalies are used to **prioritise a human review**; they are not fraud detection.
+- LOF alerts are sensitive to the number of neighbours: with 10 or 50 instead of 20, only 31–45% of the alerts stay the same (Jaccard, 5 samples of 20,000 contracts). See the [LOF stability](docs/limitations.md#lof-stability-number-of-neighbours-and-identical-profiles).
 - The prediction model suffers from a selection bias, because `offresRecues` is incomplete.
 - The first embedding computation on an uncached subset remains expensive on CPU.
 - Search quality is measured in two separate ways: Precision@K, Recall@K and NDCG@K against **keyword rules**, and an agreement check of those rules against **80 human relevance judgements**. The first is reproducible but favours BM25; the second is small. See the [limitations](docs/limitations.md).

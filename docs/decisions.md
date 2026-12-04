@@ -849,6 +849,19 @@ content, and the versioned demo cache is opened read-only. **Accepted
 limitation**: two writes at the exact same moment still resolve as "last
 writer wins" on the merged content; there is no file lock.
 
+### LOF: stability measured rather than assumed
+
+**Finding**: LOF triggers the scikit-learn warning on duplicate profiles, and
+its alerts had only been compared with Isolation Forest.
+
+**Decision**: `stabilite_lof` (src/anomaly/robustness.py) measures the share
+of identical profiles and the overlap of the alerts across numbers of
+neighbours. The alerts turned out to depend strongly on that setting (Jaccard
+0.31 to 0.45 against the default), so the dashboard now says so next to the
+results instead of presenting a stable list. **Rejected for now**: changing
+the default number of neighbours — no labelled data says which setting is
+right, so the honest fix is to show the instability.
+
 ### Prediction: validated on later contracts and on new buyers
 
 **Finding**: the published results (real R² = 0.676) came from a random
