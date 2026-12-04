@@ -191,6 +191,12 @@ def onglet_recherche():
         col3.metric("Contracts after strict filter", explication["n_marches_apres_filtre_strict"])
         st.caption(f"Interpreted search text: “{explication['texte_recherche']}”")
 
+        if explication.get("correspondance_faible"):
+            st.warning(
+                "Weak match: no contract is semantically close to this query "
+                f"(best similarity {explication['meilleur_score_embeddings']:.2f}, below 0.73). "
+                "The results below are probably off-topic."
+            )
         st.subheader(f"Results ({len(result)})")
         if len(result) == 0:
             st.info("No results. Try a less restrictive query.")

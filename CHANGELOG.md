@@ -14,6 +14,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   results in `reports/prediction_validation.json`. On later contracts or new
   buyers, the Random Forest is only 4–5% better than the median (MAE); the
   README and the limitations now say so.
+- **Weak-match flag for off-topic searches**: threshold 0.73 on the best
+  semantic similarity, calibrated on 24 procurement and 24 unrelated queries
+  with a held-out half (`python -m src.search.calibrate_abstention`); the
+  dashboard warns instead of refusing, and only for unfiltered queries.
 - **LOF stability measured**: `stabilite_lof` and `python -m src.anomaly.run_lof_stability`
   (results in `reports/lof_stability.json`): with 10 or 50 neighbours instead of
   20, only 31–45% of the alerts stay the same; 14.5% of contracts share their

@@ -832,9 +832,19 @@ score, and their rank then counted in the RRF fusion.
 
 **Decision**: only documents sharing at least one term with the query are
 BM25 candidates; equal scores are ordered by `uid` at every step; a query
-with filters only is ordered by amount. No abstention threshold on the
-semantic side yet: it would have to be calibrated on off-topic queries, so the
-best similarity is only reported in the explanation for now.
+with filters only is ordered by amount.
+
+**Weak-match flag (added afterwards)**: a lexical filter alone cannot spot an
+off-topic query — 21 of 24 unrelated queries still share a word with some
+contract. The best MiniLM similarity separates them better: threshold 0.73,
+chosen on half of 24 procurement and 24 unrelated queries, then 11/12 and
+10/12 correct on the other half (`python -m src.search.calibrate_abstention`,
+`reports/abstention_calibration.json`). Below it, an unfiltered query is
+flagged and the dashboard warns that the results are probably off-topic.
+**Rejected**: refusing to answer — one in-scope query in twelve falls below
+the threshold, and with region or amount filters a legitimate query can drop
+to 0.62 just because the subset is smaller (cybersecurity in Île-de-France
+reaches 0.731), so the flag is not computed in that uncalibrated case.
 
 ### Embedding cache keyed by text, model and revision
 

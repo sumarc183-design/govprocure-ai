@@ -1,0 +1,299 @@
+{
+  "seuil": 0.7345,
+  "precision_equilibree_calibration": 0.958,
+  "test": {
+    "acceptes_dans_perimetre": "11/12",
+    "refuses_hors_perimetre": "10/12"
+  },
+  "hors_perimetre_avec_candidat_bm25": 21,
+  "requetes": [
+    {
+      "requete": "marchés de cybersécurité",
+      "dans_perimetre": true,
+      "meilleur_score_embeddings": 0.876,
+      "n_candidats_bm25": 200
+    },
+    {
+      "requete": "travaux de voirie et de chaussée",
+      "dans_perimetre": true,
+      "meilleur_score_embeddings": 0.8754,
+      "n_candidats_bm25": 200
+    },
+    {
+      "requete": "restauration scolaire et cantine",
+      "dans_perimetre": true,
+      "meilleur_score_embeddings": 0.9197,
+      "n_candidats_bm25": 200
+    },
+    {
+      "requete": "entretien des espaces verts et tonte",
+      "dans_perimetre": true,
+      "meilleur_score_embeddings": 0.9478,
+      "n_candidats_bm25": 200
+    },
+    {
+      "requete": "protection des systèmes informatiques",
+      "dans_perimetre": true,
+      "meilleur_score_embeddings": 0.7693,
+      "n_candidats_bm25": 200
+    },
+    {
+      "requete": "entretien des routes communales",
+      "dans_perimetre": true,
+      "meilleur_score_embeddings": 0.8027,
+      "n_candidats_bm25": 200
+    },
+    {
+      "requete": "repas pour les élèves des écoles primaires",
+      "dans_perimetre": true,
+      "meilleur_score_embeddings": 0.8918,
+      "n_candidats_bm25": 200
+    },
+    {
+      "requete": "maintenance des parcs municipaux",
+      "dans_perimetre": true,
+      "meilleur_score_embeddings": 0.8909,
+      "n_candidats_bm25": 200
+    },
+    {
+      "requete": "nettoyage des locaux administratifs",
+      "dans_perimetre": true,
+      "meilleur_score_embeddings": 0.8461,
+      "n_candidats_bm25": 200
+    },
+    {
+      "requete": "fourniture de papier et de consommables de bureau",
+      "dans_perimetre": true,
+      "meilleur_score_embeddings": 0.8934,
+      "n_candidats_bm25": 200
+    },
+    {
+      "requete": "assurance de la flotte automobile",
+      "dans_perimetre": true,
+      "meilleur_score_embeddings": 0.9204,
+      "n_candidats_bm25": 200
+    },
+    {
+      "requete": "maintenance des ascenseurs",
+      "dans_perimetre": true,
+      "meilleur_score_embeddings": 0.9722,
+      "n_candidats_bm25": 200
+    },
+    {
+      "requete": "transport scolaire par autocar",
+      "dans_perimetre": true,
+      "meilleur_score_embeddings": 0.897,
+      "n_candidats_bm25": 200
+    },
+    {
+      "requete": "réfection de la toiture d'un gymnase",
+      "dans_perimetre": true,
+      "meilleur_score_embeddings": 0.7231,
+      "n_candidats_bm25": 200
+    },
+    {
+      "requete": "achat d'ordinateurs portables",
+      "dans_perimetre": true,
+      "meilleur_score_embeddings": 0.7448,
+      "n_candidats_bm25": 200
+    },
+    {
+      "requete": "collecte et traitement des déchets ménagers",
+      "dans_perimetre": true,
+      "meilleur_score_embeddings": 0.8985,
+      "n_candidats_bm25": 200
+    },
+    {
+      "requete": "éclairage public et candélabres",
+      "dans_perimetre": true,
+      "meilleur_score_embeddings": 0.883,
+      "n_candidats_bm25": 200
+    },
+    {
+      "requete": "location de véhicules utilitaires",
+      "dans_perimetre": true,
+      "meilleur_score_embeddings": 0.8743,
+      "n_candidats_bm25": 200
+    },
+    {
+      "requete": "mobilier scolaire",
+      "dans_perimetre": true,
+      "meilleur_score_embeddings": 0.8863,
+      "n_candidats_bm25": 200
+    },
+    {
+      "requete": "gardiennage et surveillance de bâtiments",
+      "dans_perimetre": true,
+      "meilleur_score_embeddings": 0.7849,
+      "n_candidats_bm25": 200
+    },
+    {
+      "requete": "formation des agents territoriaux",
+      "dans_perimetre": true,
+      "meilleur_score_embeddings": 0.6543,
+      "n_candidats_bm25": 200
+    },
+    {
+      "requete": "assistance juridique et conseil",
+      "dans_perimetre": true,
+      "meilleur_score_embeddings": 0.9265,
+      "n_candidats_bm25": 200
+    },
+    {
+      "requete": "fourniture de carburant",
+      "dans_perimetre": true,
+      "meilleur_score_embeddings": 0.9029,
+      "n_candidats_bm25": 200
+    },
+    {
+      "requete": "construction d'une crèche",
+      "dans_perimetre": true,
+      "meilleur_score_embeddings": 0.8593,
+      "n_candidats_bm25": 200
+    },
+    {
+      "requete": "recette de la tarte aux pommes",
+      "dans_perimetre": false,
+      "meilleur_score_embeddings": 0.6273,
+      "n_candidats_bm25": 9
+    },
+    {
+      "requete": "résultat du match de football d'hier soir",
+      "dans_perimetre": false,
+      "meilleur_score_embeddings": 0.6259,
+      "n_candidats_bm25": 31
+    },
+    {
+      "requete": "horoscope du signe du lion",
+      "dans_perimetre": false,
+      "meilleur_score_embeddings": 0.5045,
+      "n_candidats_bm25": 4
+    },
+    {
+      "requete": "comment apprendre la guitare rapidement",
+      "dans_perimetre": false,
+      "meilleur_score_embeddings": 0.4561,
+      "n_candidats_bm25": 200
+    },
+    {
+      "requete": "météo de demain à Brest",
+      "dans_perimetre": false,
+      "meilleur_score_embeddings": 0.5272,
+      "n_candidats_bm25": 41
+    },
+    {
+      "requete": "meilleur film de science-fiction de l'année",
+      "dans_perimetre": false,
+      "meilleur_score_embeddings": 0.6032,
+      "n_candidats_bm25": 68
+    },
+    {
+      "requete": "paroles d'une chanson d'amour",
+      "dans_perimetre": false,
+      "meilleur_score_embeddings": 0.4962,
+      "n_candidats_bm25": 1
+    },
+    {
+      "requete": "cours du bitcoin aujourd'hui",
+      "dans_perimetre": false,
+      "meilleur_score_embeddings": 0.4412,
+      "n_candidats_bm25": 75
+    },
+    {
+      "requete": "pourquoi mon chat miaule la nuit",
+      "dans_perimetre": false,
+      "meilleur_score_embeddings": 0.5246,
+      "n_candidats_bm25": 7
+    },
+    {
+      "requete": "idée de cadeau pour un anniversaire",
+      "dans_perimetre": false,
+      "meilleur_score_embeddings": 0.6525,
+      "n_candidats_bm25": 1
+    },
+    {
+      "requete": "biographie de Napoléon Bonaparte",
+      "dans_perimetre": false,
+      "meilleur_score_embeddings": 0.6911,
+      "n_candidats_bm25": 200
+    },
+    {
+      "requete": "comment faire du pain au levain",
+      "dans_perimetre": false,
+      "meilleur_score_embeddings": 0.6631,
+      "n_candidats_bm25": 200
+    },
+    {
+      "requete": "signification des rêves de serpent",
+      "dans_perimetre": false,
+      "meilleur_score_embeddings": 0.5541,
+      "n_candidats_bm25": 0
+    },
+    {
+      "requete": "blague drôle pour un enfant",
+      "dans_perimetre": false,
+      "meilleur_score_embeddings": 0.6355,
+      "n_candidats_bm25": 8
+    },
+    {
+      "requete": "vacances pas chères en Grèce",
+      "dans_perimetre": false,
+      "meilleur_score_embeddings": 0.6177,
+      "n_candidats_bm25": 67
+    },
+    {
+      "requete": "règles du jeu d'échecs",
+      "dans_perimetre": false,
+      "meilleur_score_embeddings": 0.5448,
+      "n_candidats_bm25": 16
+    },
+    {
+      "requete": "quel âge a la tour Eiffel",
+      "dans_perimetre": false,
+      "meilleur_score_embeddings": 0.6409,
+      "n_candidats_bm25": 50
+    },
+    {
+      "requete": "exercice de musculation pour les bras",
+      "dans_perimetre": false,
+      "meilleur_score_embeddings": 0.7347,
+      "n_candidats_bm25": 17
+    },
+    {
+      "requete": "traduction de bonjour en japonais",
+      "dans_perimetre": false,
+      "meilleur_score_embeddings": 0.5939,
+      "n_candidats_bm25": 9
+    },
+    {
+      "requete": "astuces pour mieux dormir",
+      "dans_perimetre": false,
+      "meilleur_score_embeddings": 0.5194,
+      "n_candidats_bm25": 1
+    },
+    {
+      "requete": "histoire de la mythologie grecque",
+      "dans_perimetre": false,
+      "meilleur_score_embeddings": 0.7241,
+      "n_candidats_bm25": 0
+    },
+    {
+      "requete": "programme télé de ce soir",
+      "dans_perimetre": false,
+      "meilleur_score_embeddings": 0.7377,
+      "n_candidats_bm25": 200
+    },
+    {
+      "requete": "comment tricoter une écharpe",
+      "dans_perimetre": false,
+      "meilleur_score_embeddings": 0.676,
+      "n_candidats_bm25": 200
+    },
+    {
+      "requete": "poème sur l'automne",
+      "dans_perimetre": false,
+      "meilleur_score_embeddings": 0.5317,
+      "n_candidats_bm25": 0
+    }
+  ]
+}

@@ -1039,6 +1039,21 @@ hidden.
 full dataset); a finer analysis of the subset where the model fails the most
 (beyond the mere observation of the selection bias).
 
+## Search: weak-match flag for off-topic queries
+
+**Calibration** (`python -m src.search.calibrate_abstention`, results in
+[`reports/abstention_calibration.json`](../reports/abstention_calibration.json)):
+24 procurement queries and 24 unrelated ones on the demo sample. Mean best
+similarity 0.86 for the former, 0.60 for the latter. Threshold 0.73, chosen on
+one half; on the other half, 11/12 in-scope queries are above it and 10/12
+unrelated ones below.
+
+**Limits**: 48 queries written for the purpose, not a sample of real user
+queries; one model (MiniLM) and one dataset (the demo sample). The flag is
+only computed without strict filters: in a subset reduced by region or
+amount, legitimate queries reach lower similarities (0.59 to 0.73 on the
+examples checked). It warns, it does not refuse.
+
 ## LOF stability: number of neighbours and identical profiles
 
 **Question**: are the LOF alerts a property of the data, or of the settings?

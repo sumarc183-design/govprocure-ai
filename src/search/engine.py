@@ -21,6 +21,14 @@ from src.search.embeddings_search import EmbeddingIndex
 from src.search.filters import ParsedQuery, parse_query
 from src.search.fusion import reciprocal_rank_fusion
 
+# Best MiniLM similarity under which an unfiltered query is flagged as a weak
+# match (likely off-topic). Calibrated on 24 procurement and 24 unrelated
+# queries over the demo sample (python -m src.search.calibrate_abstention):
+# held-out half, 11/12 in-scope queries above, 10/12 unrelated ones below.
+# Not applied when strict filters are used: a smaller subset lowers the best
+# similarity of legitimate queries, and that case is not calibrated.
+SEUIL_CORRESPONDANCE_FAIBLE = 0.73
+
 
 def apply_strict_filters(df: pd.DataFrame, parsed: ParsedQuery) -> pd.DataFrame:
     """Applies the strict filters extracted from the query, then deduplicates
@@ -151,11 +159,16 @@ def search(
     explication["ordre"] = "relevance (RRF fusion of BM25 and embeddings)"
     explication["n_candidats_bm25"] = len(ranking_bm25)
     explication["n_candidats_embeddings"] = len(ranking_embeddings)
-    # No abstention threshold yet (it would need calibrating on off-topic
-    # queries): the best semantic similarity is reported so that a weak
-    # result set can at least be spotted.
-    explication["meilleur_score_embeddings"] = (
-        float(ranking_embeddings["embedding_score"].max()) if len(ranking_embeddings) else None
+    meilleur = float(ranking_embeddings["embedding_score"].max()) if len(ranking_embeddings) else None
+    explication["meilleur_score_embeddings"] = meilleur
+    # Weak-match flag: only for the default model and an unfiltered query,
+    # the only calibrated case (see SEUIL_CORRESPONDANCE_FAIBLE). None means
+    # "not assessed", not "strong match".
+    sans_filtre = parsed.region is None and parsed.montant_min is None and not parsed.montant_eleve_qualitatif
+    explication["correspondance_faible"] = (
+        meilleur is not None and meilleur < SEUIL_CORRESPONDANCE_FAIBLE
+        if sans_filtre and embedding_model_name is None
+        else None
     )
 
     return result, explication

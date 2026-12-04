@@ -123,6 +123,7 @@ src/
 ## Scope and limitations
 
 - Anomalies are used to **prioritise a human review**; they are not fraud detection.
+- Off-topic queries are flagged, not refused: without filters, a best semantic similarity under 0.73 triggers a "weak match" warning (calibrated on 48 queries; see the [limitations](docs/limitations.md#search-weak-match-flag-for-off-topic-queries)).
 - LOF alerts are sensitive to the number of neighbours: with 10 or 50 instead of 20, only 31–45% of the alerts stay the same (Jaccard, 5 samples of 20,000 contracts). See the [LOF stability](docs/limitations.md#lof-stability-number-of-neighbours-and-identical-profiles).
 - The prediction model suffers from a selection bias, because `offresRecues` is incomplete.
 - The first embedding computation on an uncached subset remains expensive on CPU.

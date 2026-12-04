@@ -57,3 +57,26 @@ def test_requete_limitee_aux_filtres_triee_par_montant():
     assert explication["texte_recherche"] == ""
     assert result["uid"].tolist() == ["m1", "m3"]
     assert explication["ordre"].startswith("amount")
+
+
+def test_correspondance_faible_signalee_sans_filtre_seulement(monkeypatch):
+    import pandas as pd
+
+    from src.search import engine
+
+    class FauxIndex:
+        def __init__(self, df, **kwargs):
+            self.df = df
+
+        def search(self, texte, top_k=10):
+            return pd.DataFrame({"uid": self.df["uid"].head(1), "embedding_score": [0.40]})
+
+    monkeypatch.setattr(engine, "EmbeddingIndex", FauxIndex)
+    df = pd.DataFrame({
+        "uid": ["a", "b"], "objet": ["travaux de voirie", "nettoyage des locaux"],
+        "montant": [1e5, 2e5], "acheteur_region_nom": ["Bretagne", "Occitanie"],
+    })
+    _, sans_filtre = engine.search(df, "recette de la tarte aux pommes", cache_embeddings_path=None)
+    assert sans_filtre["correspondance_faible"] is True
+    _, avec_filtre = engine.search(df, "recette de la tarte aux pommes en Bretagne", cache_embeddings_path=None)
+    assert avec_filtre["correspondance_faible"] is None
