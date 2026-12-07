@@ -2,83 +2,83 @@
   "synthese": {
     "part_profils_partages": 0.145,
     "jaccard_vs_reference": {
-      "10": 0.338,
+      "10": 0.316,
       "20": 1.0,
-      "35": 0.454,
-      "50": 0.31
+      "35": 0.45,
+      "50": 0.324
     },
-    "jaccard_profils_uniques": 0.815
+    "jaccard_profils_uniques": 0.808
   },
   "tirages": [
     {
       "graine": 0,
       "n_marches": 20000,
-      "part_profils_partages": 0.1431,
-      "plus_grand_groupe_identique": 67,
-      "n_alertes_reference": 1000,
+      "part_profils_partages": 0.1444,
+      "plus_grand_groupe_identique": 72,
+      "n_alertes_reference": 999,
       "jaccard_vs_reference": {
-        "10": 0.3263,
+        "10": 0.2872,
         "20": 1.0,
-        "35": 0.5163,
-        "50": 0.3831
+        "35": 0.4549,
+        "50": 0.3398
       },
-      "jaccard_profils_uniques": 0.845
+      "jaccard_profils_uniques": 0.9108
     },
     {
       "graine": 1,
       "n_marches": 20000,
-      "part_profils_partages": 0.1443,
-      "plus_grand_groupe_identique": 107,
+      "part_profils_partages": 0.1475,
+      "plus_grand_groupe_identique": 83,
       "n_alertes_reference": 1000,
       "jaccard_vs_reference": {
-        "10": 0.3643,
+        "10": 0.3151,
         "20": 1.0,
-        "35": 0.5083,
-        "50": 0.3046
+        "35": 0.4472,
+        "50": 0.2979
       },
-      "jaccard_profils_uniques": 0.8483
+      "jaccard_profils_uniques": 0.7294
     },
     {
       "graine": 2,
       "n_marches": 20000,
-      "part_profils_partages": 0.1498,
-      "plus_grand_groupe_identique": 83,
+      "part_profils_partages": 0.1426,
+      "plus_grand_groupe_identique": 77,
       "n_alertes_reference": 1000,
       "jaccard_vs_reference": {
-        "10": 0.3405,
+        "10": 0.3201,
         "20": 1.0,
-        "35": 0.4194,
-        "50": 0.2895
+        "35": 0.4392,
+        "50": 0.3055
       },
-      "jaccard_profils_uniques": 0.9002
+      "jaccard_profils_uniques": 0.7724
     },
     {
       "graine": 3,
       "n_marches": 20000,
-      "part_profils_partages": 0.1409,
-      "plus_grand_groupe_identique": 86,
+      "part_profils_partages": 0.1421,
+      "plus_grand_groupe_identique": 73,
       "n_alertes_reference": 1000,
       "jaccard_vs_reference": {
-        "10": 0.3289,
+        "10": 0.3236,
         "20": 1.0,
-        "35": 0.4194,
-        "50": 0.3012
+        "35": 0.4588,
+        "50": 0.3661
       },
-      "jaccard_profils_uniques": 0.7084
+      "jaccard_profils_uniques": 0.795
     },
     {
       "graine": 4,
       "n_marches": 20000,
-      "part_profils_partages": 0.1452,
-      "plus_grand_groupe_identique": 67,
+      "part_profils_partages": 0.1469,
+      "plus_grand_groupe_identique": 100,
       "n_alertes_reference": 1000,
       "jaccard_vs_reference": {
-        "10": 0.3324,
+        "10": 0.3316,
         "20": 1.0,
-        "35": 0.4045,
-        "50": 0.2706
+        "35": 0.4514,
+        "50": 0.3123
       },
-      "jaccard_profils_uniques": 0.7751
+      "jaccard_profils_uniques": 0.8349
     }
   ]
 }

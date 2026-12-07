@@ -881,7 +881,7 @@ its alerts had only been compared with Isolation Forest.
 **Decision**: `stabilite_lof` (src/anomaly/robustness.py) measures the share
 of identical profiles and the overlap of the alerts across numbers of
 neighbours. The alerts turned out to depend strongly on that setting (Jaccard
-0.31 to 0.45 against the default), so the dashboard now says so next to the
+0.32 to 0.45 against the default), so the dashboard now says so next to the
 results instead of presenting a stable list. **Rejected for now**: changing
 the default number of neighbours — no labelled data says which setting is
 right, so the honest fix is to show the instability.
@@ -893,13 +893,38 @@ split, with the one-hot encoding built on the whole dataset before the split.
 
 **Decision**: `src/prediction/validation.py` puts the encoding and the model
 in one scikit-learn pipeline, fitted on the training part only, and compares
-three splits: random, temporal (trained before a cut-off date, tested after)
-and by buyer (no buyer in both parts). The temporal split becomes the
+four splits: random, temporal (trained before a cut-off date, tested after),
+by buyer (no buyer in both parts), and later contracts of unseen buyers. The temporal split becomes the
 reference protocol. **Result**: the Random Forest still beats the median, but
-by 4–5% of MAE out of sample instead of 26% on a random split; details in
+by 3–5% of MAE out of sample instead of 25% on a random split, and not at all
+on later contracts of unseen buyers; details in
 [limitations.md](limitations.md#out-of-sample-validation-of-the-prediction-december-2026).
 The historical function `construire_matrice_features` is kept so the earlier
 results stay reproducible.
+
+### One loading function chooses the row of each contract
+
+**Finding**: each module applied the deduplication rule to its own columns. The
+search and the anomalies did not load the publication date, so they could keep
+another row than the demo builder: on the demo sample, 5 contracts had another
+subject and 2 another duration. Filters were sometimes applied first. And
+`load_current_only` skipped its filter when `donneesActuelles` was not
+requested: on the full file, the search and the anomalies also read the
+historical versions (1,225,894 rows out of 3,408,114). The online demo only
+holds current versions and was not affected by that last point.
+
+**Decision**: `load_contracts` reads the core columns, keeps the current
+versions, chooses the row, and only then projects; every module uses it. The
+flag is always read. Rows are selected by position, since a repeated pandas
+index let duplicates through. **Accepted cost**: more columns to load.
+
+### The embedding cache is written under a lock
+
+**Finding**: the file was swapped atomically, but two sessions saving at the
+same time could both start from the same content and lose one addition.
+
+**Decision**: a lock file shared between processes covers the whole
+read-merge-write sequence, with a test where the two writers really overlap.
 
 ## Cross-cutting practices
 

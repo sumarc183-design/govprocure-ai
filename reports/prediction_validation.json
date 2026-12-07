@@ -2,7 +2,7 @@
   "donnees": {
     "sha256": "a93137c5eb6590492dbb036086f83c1fbf1a22dc4d3acc380d04ca0a5def1985",
     "marches_courants": 1895961,
-    "marches_avec_cible_valide": 788185,
+    "marches_avec_cible_valide": 788158,
     "echantillon": 200000
   },
   "environnement": {
@@ -12,17 +12,17 @@
   "couverture_cible_par_procedure": [
     {
       "segment": "procedure adaptee",
-      "n": 977048,
+      "n": 977049,
       "taux_renseigne": 0.4
     },
     {
       "segment": "appel d'offres ouvert",
-      "n": 641606,
+      "n": 641608,
       "taux_renseigne": 0.437
     },
     {
       "segment": "inconnu",
-      "n": 134268,
+      "n": 134265,
       "taux_renseigne": 0.71
     },
     {
@@ -78,186 +78,228 @@
       "metriques": {
         "baseline_mediane": {
           "r2_log": -0.042,
-          "rmse_log": 0.91,
-          "r2_reel": -0.026,
-          "rmse_reel": 36.65,
-          "mae_reel": 7.2
+          "rmse_log": 0.903,
+          "r2_reel": -0.025,
+          "rmse_reel": 36.44,
+          "mae_reel": 7.04
         },
         "ridge": {
-          "r2_log": 0.18,
-          "rmse_log": 0.807,
-          "r2_reel": 0.027,
-          "rmse_reel": 35.69,
-          "mae_reel": 7.07
+          "r2_log": 0.182,
+          "rmse_log": 0.8,
+          "r2_reel": 0.026,
+          "rmse_reel": 35.52,
+          "mae_reel": 6.91
         },
         "random_forest": {
-          "r2_log": 0.356,
-          "rmse_log": 0.715,
-          "r2_reel": 0.629,
-          "rmse_reel": 22.03,
-          "mae_reel": 5.36
+          "r2_log": 0.354,
+          "rmse_log": 0.711,
+          "r2_reel": 0.567,
+          "rmse_reel": 23.68,
+          "mae_reel": 5.28
         }
       },
       "erreurs_rf_par_procedure": [
         {
           "segment": "procedure adaptee",
-          "n": 19614,
-          "mae_reel": 3.57,
+          "n": 19553,
+          "mae_reel": 3.44,
           "mediane_offres": 3.0
         },
         {
           "segment": "appel d'offres ouvert",
-          "n": 12653,
-          "mae_reel": 7.65,
+          "n": 12703,
+          "mae_reel": 7.37,
           "mediane_offres": 3.0
         },
         {
           "segment": "inconnu",
-          "n": 3883,
-          "mae_reel": 7.78,
-          "mediane_offres": 5.0
+          "n": 3959,
+          "mae_reel": 8.12,
+          "mediane_offres": 5.999999999999999
         },
         {
           "segment": "marche passe sans publicite ni mise en concurrence prealable",
-          "n": 2329,
-          "mae_reel": 1.0,
+          "n": 2296,
+          "mae_reel": 2.17,
           "mediane_offres": 1.0
         },
         {
           "segment": "procedure avec negociation",
-          "n": 808,
-          "mae_reel": 3.82,
+          "n": 807,
+          "mae_reel": 4.36,
           "mediane_offres": 3.0
         },
         {
           "segment": "appel d'offres restreint",
-          "n": 657,
-          "mae_reel": 18.25,
+          "n": 637,
+          "mae_reel": 14.79,
           "mediane_offres": 3.0
         }
       ]
     },
     "temporel": {
-      "n_train": 159700,
-      "n_test": 40247,
+      "n_train": 159702,
+      "n_test": 40253,
       "date_seuil": "2026-03-09",
       "metriques": {
         "baseline_mediane": {
           "r2_log": -0.018,
-          "rmse_log": 0.745,
-          "r2_reel": -0.018,
-          "rmse_reel": 26.21,
-          "mae_reel": 4.76
+          "rmse_log": 0.749,
+          "r2_reel": -0.015,
+          "rmse_reel": 29.33,
+          "mae_reel": 4.87
         },
         "ridge": {
-          "r2_log": 0.089,
-          "rmse_log": 0.705,
-          "r2_reel": 0.064,
-          "rmse_reel": 25.14,
-          "mae_reel": 4.8
+          "r2_log": 0.091,
+          "rmse_log": 0.708,
+          "r2_reel": 0.046,
+          "rmse_reel": 28.43,
+          "mae_reel": 4.9
         },
         "random_forest": {
-          "r2_log": 0.173,
-          "rmse_log": 0.672,
-          "r2_reel": 0.269,
-          "rmse_reel": 22.21,
-          "mae_reel": 4.57
+          "r2_log": 0.169,
+          "rmse_log": 0.677,
+          "r2_reel": 0.146,
+          "rmse_reel": 26.91,
+          "mae_reel": 4.73
         }
       },
       "erreurs_rf_par_procedure": [
         {
           "segment": "procedure adaptee",
-          "n": 22157,
-          "mae_reel": 3.31,
+          "n": 22163,
+          "mae_reel": 3.33,
           "mediane_offres": 3.0
         },
         {
           "segment": "appel d'offres ouvert",
-          "n": 13648,
-          "mae_reel": 4.41,
+          "n": 13617,
+          "mae_reel": 4.43,
           "mediane_offres": 3.0
         },
         {
           "segment": "marche passe sans publicite ni mise en concurrence prealable",
-          "n": 2685,
-          "mae_reel": 0.53,
+          "n": 2684,
+          "mae_reel": 1.69,
           "mediane_offres": 1.0
         },
         {
           "segment": "procedure avec negociation",
-          "n": 845,
-          "mae_reel": 3.14,
+          "n": 891,
+          "mae_reel": 2.85,
           "mediane_offres": 3.0
         },
         {
           "segment": "appel d'offres restreint",
-          "n": 821,
-          "mae_reel": 55.59,
+          "n": 813,
+          "mae_reel": 60.09,
           "mediane_offres": 3.0
         }
       ]
     },
     "nouveaux_acheteurs": {
-      "n_train": 159221,
-      "n_test": 40779,
+      "n_train": 164138,
+      "n_test": 35862,
       "metriques": {
         "baseline_mediane": {
-          "r2_log": -0.029,
-          "rmse_log": 0.846,
-          "r2_reel": -0.07,
-          "rmse_reel": 14.39,
-          "mae_reel": 5.07
+          "r2_log": -0.051,
+          "rmse_log": 0.896,
+          "r2_reel": -0.026,
+          "rmse_reel": 35.9,
+          "mae_reel": 6.94
         },
         "ridge": {
-          "r2_log": 0.033,
-          "rmse_log": 0.82,
-          "r2_reel": 0.007,
-          "rmse_reel": 13.86,
-          "mae_reel": 5.28
+          "r2_log": 0.15,
+          "rmse_log": 0.806,
+          "r2_reel": -0.0,
+          "rmse_reel": 35.45,
+          "mae_reel": 6.82
         },
         "random_forest": {
-          "r2_log": 0.181,
-          "rmse_log": 0.754,
-          "r2_reel": 0.05,
-          "rmse_reel": 13.56,
-          "mae_reel": 4.82
+          "r2_log": 0.182,
+          "rmse_log": 0.791,
+          "r2_reel": 0.001,
+          "rmse_reel": 35.42,
+          "mae_reel": 6.62
         }
       },
       "erreurs_rf_par_procedure": [
         {
           "segment": "procedure adaptee",
-          "n": 18902,
-          "mae_reel": 3.23,
+          "n": 17324,
+          "mae_reel": 3.43,
           "mediane_offres": 3.0
         },
         {
           "segment": "appel d'offres ouvert",
-          "n": 12711,
-          "mae_reel": 6.01,
+          "n": 11566,
+          "mae_reel": 11.95,
           "mediane_offres": 3.0
         },
         {
           "segment": "inconnu",
-          "n": 4487,
-          "mae_reel": 11.27,
+          "n": 4073,
+          "mae_reel": 7.71,
           "mediane_offres": 5.0
         },
         {
           "segment": "marche passe sans publicite ni mise en concurrence prealable",
-          "n": 2708,
-          "mae_reel": 0.5,
-          "mediane_offres": 1.0
-        },
-        {
-          "segment": "appel d'offres restreint",
-          "n": 1054,
-          "mae_reel": 4.03,
+          "n": 1825,
+          "mae_reel": 2.73,
           "mediane_offres": 1.0
         },
         {
           "segment": "procedure avec negociation",
-          "n": 867,
-          "mae_reel": 3.07,
+          "n": 720,
+          "mae_reel": 2.85,
+          "mediane_offres": 3.0
+        },
+        {
+          "segment": "appel d'offres restreint",
+          "n": 301,
+          "mae_reel": 3.73,
+          "mediane_offres": 3.0
+        }
+      ]
+    },
+    "temporel_nouveaux_acheteurs": {
+      "n_train": 159702,
+      "n_test": 2111,
+      "date_seuil": "2026-03-09",
+      "metriques": {
+        "baseline_mediane": {
+          "r2_log": -0.035,
+          "rmse_log": 0.76,
+          "r2_reel": -0.06,
+          "rmse_reel": 13.08,
+          "mae_reel": 4.3
+        },
+        "ridge": {
+          "r2_log": -0.031,
+          "rmse_log": 0.758,
+          "r2_reel": -0.038,
+          "rmse_reel": 12.94,
+          "mae_reel": 4.43
+        },
+        "random_forest": {
+          "r2_log": 0.018,
+          "rmse_log": 0.74,
+          "r2_reel": -0.032,
+          "rmse_reel": 12.9,
+          "mae_reel": 4.39
+        }
+      },
+      "erreurs_rf_par_procedure": [
+        {
+          "segment": "procedure adaptee",
+          "n": 1601,
+          "mae_reel": 4.43,
+          "mediane_offres": 3.0
+        },
+        {
+          "segment": "appel d'offres ouvert",
+          "n": 410,
+          "mae_reel": 4.88,
           "mediane_offres": 3.0
         }
       ]

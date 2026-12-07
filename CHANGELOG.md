@@ -6,6 +6,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Fixed (7 December 2026)
+
+- **Same row for a contract everywhere**: `load_contracts` chooses it before any projection
+  or filter, for the search, the anomalies and the prediction.
+- **Historical versions excluded**: the current-version filter was skipped when its column
+  was not requested, so local searches and anomalies on the full file also read old versions.
+- **Deduplication** no longer depends on a unique pandas index; **embedding cache** written
+  under a lock shared between processes.
+- **Search evaluation** drawn and counted in contracts; weak-match check shown as weak,
+  passed or not assessed.
+- **Prediction**: later contracts of unseen buyers added. Reports recomputed: 3–5% better
+  than the median on later contracts or new buyers, no gain on both at once.
+
 ### Fixed (independent audit of 1 December 2026, continued)
 
 - **Search evaluation recorded**: `run_evaluation` saves the corpus SHA-256, the model

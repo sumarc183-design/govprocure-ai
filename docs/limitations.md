@@ -1052,7 +1052,8 @@ unrelated ones below.
 queries; one model (MiniLM) and one dataset (the demo sample). The flag is
 only computed without strict filters: in a subset reduced by region or
 amount, legitimate queries reach lower similarities (0.59 to 0.73 on the
-examples checked). It warns, it does not refuse.
+examples checked); the interface then says "not assessed". It warns, it does
+not refuse.
 
 ## LOF stability: number of neighbours and identical profiles
 
@@ -1064,14 +1065,14 @@ current contracts (the dashboard size), contamination 5%; results in
 | Measure (mean of 5 samples) | Value |
 |---|---:|
 | Contracts sharing their exact profile with another one | 14.5% |
-| Alerts in common with the default (20 neighbours), Jaccard — 10 neighbours | 0.338 |
-| Same — 35 neighbours | 0.454 |
-| Same — 50 neighbours | 0.310 |
-| Same — LOF fitted on unique profiles only | 0.815 |
+| Alerts in common with the default (20 neighbours), Jaccard — 10 neighbours | 0.316 |
+| Same — 35 neighbours | 0.450 |
+| Same — 50 neighbours | 0.324 |
+| Same — LOF fitted on unique profiles only | 0.808 |
 
 **Reading**: the list of LOF alerts depends strongly on the number of
 neighbours: changing it keeps only a third to a half of the same contracts.
-Identical profiles (same amount, duration and CPV ratios) matter less (81.5%
+Identical profiles (same amount, duration and CPV ratios) matter less (80.8%
 overlap when they are merged) but trigger the scikit-learn duplicate warning.
 LOF alerts are therefore leads to review, not a stable list; the dashboard
 says so next to the results. The IF/LOF agreement rate measures an overlap
@@ -1084,31 +1085,40 @@ agreements and disagreements reviewed by a person.
 ## Out-of-sample validation of the prediction (December 2026)
 
 **Question**: does the Random Forest still beat a naive prediction on later
-contracts, and on buyers it has never seen? Script:
+contracts, on buyers it has never seen, and on both at once? Script:
 `python -m src.prediction.run_validation`; results with the data fingerprint
 and the library versions in
 [`reports/prediction_validation.json`](../reports/prediction_validation.json).
-Sample of 200,000 contracts drawn from the 788,185 current contracts with a
-valid target (snapshot of 1 December 2026). In all three settings, the
+Sample of 200,000 contracts drawn from the 788,158 current contracts with a
+valid target (snapshot of 1 December 2026). In all four settings, the
 encoding of the categories is learnt on the training part only.
 
 | Setting | Test contracts | Median baseline MAE | Random Forest MAE | RF real R² | RF log R² |
 |---|---:|---:|---:|---:|---:|
-| Random split (as before) | 40,000 | 7.20 | **5.36** | 0.629 | 0.356 |
-| Temporal (notified from 9 March 2026) | 40,247 | 4.76 | 4.57 | 0.269 | 0.173 |
-| New buyers (no shared buyer) | 40,779 | 5.07 | 4.82 | 0.050 | 0.181 |
+| Random split (as before) | 40,000 | 7.04 | **5.28** | 0.567 | 0.354 |
+| Temporal (notified from 9 March 2026) | 40,253 | 4.87 | 4.73 | 0.146 | 0.169 |
+| New buyers (no shared buyer) | 35,862 | 6.94 | 6.62 | 0.001 | 0.182 |
+| Temporal and new buyers | 2,111 | **4.30** | 4.39 | -0.032 | 0.018 |
 
 **Reading**:
 
-- On a random split, the gain over the median is large (MAE −26%). On later
-  contracts or new buyers, it shrinks to 4–5%: most of the historical score
-  came from contracts of buyers and periods also present in training.
+- On a random split, the gain over the median is large (MAE −25%). On later
+  contracts it shrinks to 3%, on new buyers to 5%, and it disappears on later
+  contracts of buyers never seen in training (2% worse than the median, on a
+  small test set): most of the historical score came from contracts of buyers
+  and periods also present in training.
 - The real-space R² is driven by a few contracts with hundreds or thousands
-  of bids. It collapses for new buyers (0.050) because those extreme counts
-  are tied to specific buyers; the 0.676 of the historical results should not
-  be read as the expected performance on new data.
+  of bids. It falls to zero for new buyers because those extreme counts are
+  tied to specific buyers; the 0.676 of the historical results should not be
+  read as the expected performance on new data.
+- These figures replace those of 4 December 2026 (temporal 4.57 against 4.76,
+  new buyers 4.82 against 5.07). The reference row of each contract is now
+  chosen before the target filter, which removes only 27 contracts but changes
+  the 200,000 drawn. The real-space R² and the MAE move with the draw (temporal
+  R² 0.269, then 0.146): no interval is computed, so small differences between
+  settings should not be over-read.
 - The errors differ by procedure: about 3.3 bids for adapted procedures
-  (*procédure adaptée*), 4.4 for open calls for tenders, and 55.6 for the 821
+  (*procédure adaptée*), 4.4 for open calls for tenders, and 60.1 for the 813
   restricted calls for tenders of the temporal test, inflated by a few extreme
   counts.
 
@@ -1221,3 +1231,26 @@ the simple import test that existed before, and this point was explicitly
 the lowest priority of the 5 recommendations of the final summary — a clear
 case where one had to know when to stop rather than pursue a problem with
 diminishing returns.
+
+## Search evaluation counted in contracts (7 December 2026)
+
+Until then, `run_evaluation` drew supplier rows, not contracts, and on the full
+file it also drew historical versions (see decisions.md). The corpus is now one
+current row per contract: 19,958 contracts with a subject in the demo sample
+(23,020 rows before) and 1,891,667 in the full snapshot (3,403,820 rows before).
+Precision@5 against the keyword rules, full hybrid pipeline:
+
+| Theme | Demo, easy | Demo, rephrased | Full, easy | Full, rephrased |
+|---|---:|---:|---:|---:|
+| cybersécurité | 0.2 | 0.0 | 0.6 | 0.0 |
+| travaux de voirie | 1.0 | 0.6 | 1.0 | 0.0 |
+| restauration scolaire | 1.0 | 0.2 | 0.8 | 0.4 |
+| espaces verts | 1.0 | 0.0 | 1.0 | 0.0 |
+
+The rephrased queries remain a weak point. The cybersecurity query also filters
+by region and high amount, which leaves 1 relevant contract in the demo and 4
+in the full sample: its maximum P@5 is 0.2 and 0.8. With four themes and one
+draw, differences of one or two results are not significant. The older tables
+of this document were measured on the previous corpus and kept as history.
+These figures follow keyword rules; the 80 human judgements are a separate
+check of those rules and do not cover these new results.

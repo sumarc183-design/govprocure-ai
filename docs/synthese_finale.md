@@ -46,8 +46,8 @@ contract (Random Forest, real R² = 0.676, MAE = 5.45 bids on a random
 split), compared with a naive baseline and a Ridge regression, with a data
 selection bias (missing rate depending on the procedure type) found and
 documented rather than ignored. **December 2026**: on a temporal split and on
-new buyers, the gain over the median falls to 4–5% of MAE — the module stays
-exploratory (see docs/limitations.md).
+new buyers, the gain over the median falls to 3–5% of MAE, and to nothing on
+later contracts of new buyers — the module stays exploratory (see docs/limitations.md).
 
 ## What the project cannot do (accepted limitations)
 
