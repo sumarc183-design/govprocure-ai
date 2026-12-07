@@ -9,3 +9,4 @@ streamlit==1.67.0
 openpyxl==3.1.5
 pytest==9.1.1
 requests==2.34.2
+filelock==4.3.2

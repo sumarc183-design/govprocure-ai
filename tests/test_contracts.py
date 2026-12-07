@@ -5,6 +5,7 @@ import pandas as pd
 import pytest
 
 from src.common.contracts import dedupliquer_par_marche
+from src.quality.loader import CORE_COLUMNS, load_contracts, load_current_only
 
 
 def _cotraitance() -> pd.DataFrame:
@@ -64,3 +65,75 @@ def test_sans_colonne_uid_ou_vide_renvoie_une_copie():
     pd.testing.assert_frame_equal(dedupliquer_par_marche(df), df)
     vide = pd.DataFrame({"uid": [], "montant": []})
     assert dedupliquer_par_marche(vide).empty
+
+
+def test_index_repete_apres_concatenation():
+    df = pd.DataFrame({"uid": ["m1", "m2"], "montant": [1.0, 5.0]})
+    autre = pd.DataFrame({"uid": ["m1", "m3"], "montant": [2.0, 7.0]})
+    result = dedupliquer_par_marche(pd.concat([df, autre]))
+    assert result.set_index("uid")["montant"].to_dict() == {"m1": 2.0, "m2": 5.0, "m3": 7.0}
+
+
+@pytest.fixture
+def fichier_decp(tmp_path):
+    """m1: the latest publication has the LOWEST amount; m2: historical version
+    with a larger amount; m3: the reference row has no subject."""
+    lignes = [
+        {"uid": "m1", "montant": 100.0, "objet": "ancien", "datePublicationDonnees": "2024-01-01"},
+        {"uid": "m1", "montant": 90.0, "objet": "recent", "datePublicationDonnees": "2024-06-01"},
+        {"uid": "m2", "montant": 10.0, "objet": "actuel", "datePublicationDonnees": "2024-01-01"},
+        {"uid": "m2", "montant": 999.0, "objet": "historique", "datePublicationDonnees": "2025-01-01",
+         "donneesActuelles": False},
+        {"uid": "m3", "montant": 5.0, "objet": "perime", "datePublicationDonnees": "2023-01-01"},
+        {"uid": "m3", "montant": 5.0, "objet": None, "datePublicationDonnees": "2024-01-01"},
+    ]
+    df = pd.DataFrame([{"donneesActuelles": True, **ligne} for ligne in lignes]).reindex(columns=CORE_COLUMNS)
+    chemin = tmp_path / "decp.parquet"
+    df.to_parquet(chemin)
+    return chemin
+
+
+@pytest.mark.parametrize("colonnes", [
+    ["uid", "objet", "montant"], ["uid", "montant"], ["montant", "uid", "objet", "dureeMois"], None,
+])
+def test_meme_ligne_quelles_que_soient_les_colonnes(fichier_decp, colonnes):
+    marches = load_contracts(fichier_decp, colonnes).set_index("uid")
+    assert marches["montant"].to_dict() == {"m1": 90.0, "m2": 10.0, "m3": 5.0}
+    if colonnes is None or "objet" in colonnes:
+        assert marches.loc["m1", "objet"] == "recent"
+        assert pd.isna(marches.loc["m3", "objet"])
+
+
+def test_versions_historiques_ecartees_meme_sans_demander_la_colonne(fichier_decp):
+    df = load_current_only(fichier_decp, columns=["uid", "montant"])
+    assert list(df.columns) == ["uid", "montant"]
+    assert 999.0 not in df["montant"].tolist()
+
+
+def test_colonne_hors_du_socle_refusee(fichier_decp):
+    with pytest.raises(ValueError, match="CORE_COLUMNS"):
+        load_contracts(fichier_decp, ["uid", "inconnue"])
+
+
+def test_filtre_de_montant_applique_a_la_ligne_de_reference():
+    from src.search.engine import apply_strict_filters
+    from src.search.filters import ParsedQuery
+
+    df = pd.DataFrame({
+        "uid": ["m1", "m1"], "montant": [100.0, 90.0],
+        "datePublicationDonnees": pd.to_datetime(["2024-01-01", "2024-06-01"]),
+    })
+    requete = ParsedQuery(region=None, montant_min=95.0, montant_eleve_qualitatif=False, texte_libre="")
+    assert apply_strict_filters(df, requete).empty
+
+
+def test_interface_et_moteur_decrivent_les_memes_marches():
+    """On the versioned demo sample, every projection used by a module agrees
+    with the full contract table."""
+    demo = "data/demo/decp_demo.parquet"
+    reference = load_contracts(demo).set_index("uid")
+    for colonnes in (["uid", "objet", "montant", "acheteur_region_nom", "dureeMois", "codeCPV"],
+                     ["uid", "montant", "dureeMois", "codeCPV"]):
+        projection = load_contracts(demo, colonnes).set_index("uid")
+        pd.testing.assert_frame_equal(projection, reference[colonnes[1:]])
+    assert len(reference) == 20_000

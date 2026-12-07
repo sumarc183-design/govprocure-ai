@@ -44,7 +44,7 @@ def test_ancien_format_sans_metadonnees_est_ignore(tmp_path):
     assert charger_cache_embeddings(chemin) == {}
 
 
-def test_ecritures_concurrentes_fusionnees(tmp_path):
+def test_ecritures_successives_fusionnees(tmp_path):
     """Two sessions loaded the same cache, then each saves its own new
     vectors: the second save must not erase the first one's."""
     chemin = tmp_path / "cache.npz"
@@ -69,3 +69,35 @@ def test_identifier_textes_manquants_sans_doublon_dans_l_ordre():
     cache = {"b": np.array([1.0])}
     assert identifier_textes_manquants(["a", "b", "c", "a"], cache) == ["a", "c"]
     assert identifier_textes_manquants(["b"], cache) == []
+
+
+def test_ecritures_simultanees_gardent_les_deux_ajouts(tmp_path, monkeypatch):
+    """Two writers overlap for real: each read is slowed down, so that without
+    a lock both would start from the same content."""
+    import threading
+    import time
+
+    from src.search import embeddings_search
+
+    chemin = tmp_path / "cache.npz"
+    sauver_cache_embeddings({"commun": np.array([0.0])}, chemin)
+    lecture = embeddings_search.charger_cache_embeddings
+
+    def lecture_lente(*args, **kwargs):
+        contenu = lecture(*args, **kwargs)
+        time.sleep(0.3)
+        return contenu
+
+    monkeypatch.setattr(embeddings_search, "charger_cache_embeddings", lecture_lente)
+    depart = threading.Barrier(2)
+
+    def ecrire(cle):
+        depart.wait()
+        embeddings_search.sauver_cache_embeddings({cle: np.array([1.0])}, chemin)
+
+    fils = [threading.Thread(target=ecrire, args=(cle,)) for cle in ("a", "b")]
+    for fil in fils:
+        fil.start()
+    for fil in fils:
+        fil.join()
+    assert set(lecture(chemin)) == {"commun", "a", "b"}

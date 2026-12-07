@@ -29,7 +29,7 @@ import platform
 from dataclasses import asdict
 from pathlib import Path
 
-from src.quality.loader import load_current_only
+from src.quality.loader import load_contracts, load_current_only
 from src.search.bm25_search import BM25Index
 from src.search.engine import apply_strict_filters, search
 from src.search.evaluation import (
@@ -69,7 +69,8 @@ def _sorties(result) -> list[dict]:
 
 def _echantillon(df, rt):
     taille = taille_echantillon_pour(rt.nom)
-    return df.sample(n=min(taille, len(df)), random_state=42)
+    # sorted by uid, so the draw does not depend on the row order of the file
+    return df.sort_values("uid", kind="mergesort").sample(n=min(taille, len(df)), random_state=42)
 
 
 def evaluer_bm25_seul(df, requetes):
@@ -116,7 +117,8 @@ def main():
     args = parser.parse_args()
     chemin, cache, lecture_seule = SOURCES[args.donnees]
 
-    df = load_current_only(chemin, columns=["uid", "objet", "montant", "acheteur_region_nom"])
+    df = load_contracts(chemin, columns=["uid", "objet", "montant", "acheteur_region_nom"])
+    n_marches = len(df)
     df = df.dropna(subset=["objet"])
     print(f"Available corpus: {len(df):,} contracts (sample size adapted per theme, see the script header)")
 
@@ -142,8 +144,10 @@ def main():
     sortie = Path(f"reports/search_evaluation_{args.donnees}.json")
     sortie.parent.mkdir(exist_ok=True)
     sortie.write_text(json.dumps({
-        "corpus": {"fichier": chemin, "sha256": _empreinte(chemin), "marches_avec_objet": len(df),
-                   "echantillon": "df.sample(n=taille par theme, random_state=42)"},
+        "corpus": {"fichier": chemin, "sha256": _empreinte(chemin), "unite": "contract (uid), current version, one row each",
+                   "lignes_fournisseurs_actuelles": len(load_current_only(chemin, ["uid"])),
+                   "marches": n_marches, "marches_avec_objet": len(df),
+                   "echantillon": "contracts sorted by uid, df.sample(n=taille par theme, random_state=42)"},
         "modele_embeddings": {"nom": _MODEL_NAME, "revision": _MODEL_REVISIONS.get(_MODEL_NAME)},
         "environnement": {"python": platform.python_version(), "scikit_learn": sklearn.__version__},
         "pertinence": "keyword rules (src/search/evaluation.py); human judgements in docs/annotations/",

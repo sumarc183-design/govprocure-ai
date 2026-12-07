@@ -17,7 +17,7 @@ Needs the embedding model (internet access the first time).
 
 import pandas as pd
 
-from src.quality.loader import load_current_only
+from src.quality.loader import load_contracts
 from src.search.engine import search
 from src.search.evaluation import (
     REQUETES_TEST_DIFFICILES,
@@ -49,7 +49,7 @@ def evaluer_theme(df: pd.DataFrame, requete_test) -> list[dict]:
 
 
 def main():
-    df = load_current_only(
+    df = load_contracts(
         "data/raw/decp.parquet",
         columns=["uid", "objet", "montant", "acheteur_region_nom"],
     )

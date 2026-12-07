@@ -25,8 +25,7 @@ from __future__ import annotations
 
 import time
 
-from src.anomaly.features import deduplicate_marches
-from src.quality.loader import load_current_only
+from src.quality.loader import load_contracts
 from src.search.embeddings_search import EmbeddingIndex, _get_model
 from src.search.faiss_index import FaissEmbeddingIndex, recherche_bruteforce
 
@@ -48,12 +47,11 @@ def mesurer(label: str, fonction, n_repeats: int = N_REPETITIONS):
 
 
 def main():
-    df = load_current_only(
+    df = load_contracts(
         "data/raw/decp.parquet",
         columns=["uid", "objet", "montant", "acheteur_region_nom"],
     )
     df = df.dropna(subset=["objet"])
-    df = deduplicate_marches(df)
     sample = df.sample(n=min(TAILLE_ECHANTILLON, len(df)), random_state=7)
     print(f"Corpus: {len(sample):,} unique contracts")
 

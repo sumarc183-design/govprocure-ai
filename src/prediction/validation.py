@@ -84,6 +84,15 @@ def decoupage_temporel(
     return valides[dates < seuil], valides[dates >= seuil], seuil
 
 
+def decoupage_temporel_nouveaux_acheteurs(table: pd.DataFrame, colonne_groupe: str = "acheteur_id"):
+    """Later contracts of buyers never seen in training: the two constraints
+    together. Same training set and cut-off as `decoupage_temporel`; the test
+    set is its subset of unseen buyers. Returns (train, test, cut-off date)."""
+    train, test, seuil = decoupage_temporel(table)
+    nouveaux = test[colonne_groupe].notna() & ~test[colonne_groupe].isin(train[colonne_groupe])
+    return train, test[nouveaux], seuil
+
+
 def decoupage_par_acheteur(
     table: pd.DataFrame, colonne_groupe: str = "acheteur_id", fraction_test: float = 0.2
 ):

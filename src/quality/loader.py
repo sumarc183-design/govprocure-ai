@@ -69,11 +69,29 @@ def load_current_only(path: str | Path, columns: list[str] | None = None) -> pd.
 
     Filters on donneesActuelles == True. Useful for any analysis that wants a
     "current state" view rather than the full history of amendments.
+
+    The flag is always read, even when `columns` does not ask for it: without
+    it, the historical versions would silently stay in the result.
     """
-    df = load_raw(path, columns=columns)
-    if "donneesActuelles" in df.columns:
-        df = df[df["donneesActuelles"] == True]  # noqa: E712
-    return df
+    demandees = columns or CORE_COLUMNS
+    df = load_raw(path, columns=list(dict.fromkeys([*demandees, "donneesActuelles"])))
+    df = df[df["donneesActuelles"] == True]  # noqa: E712
+    return df[demandees]
+
+
+def load_contracts(path: str | Path, columns: list[str] | None = None) -> pd.DataFrame:
+    """Current contracts, one row per uid, with the same row for every caller.
+
+    The row of each contract is chosen on all CORE_COLUMNS, before keeping
+    `columns` and before any filter of the caller: search, anomalies and
+    prediction therefore describe a contract with the same subject, amount and
+    duration. Use `load_current_only` when the supplier rows are needed.
+    """
+    demandees = columns or CORE_COLUMNS
+    inconnues = sorted(set(demandees) - set(CORE_COLUMNS))
+    if inconnues:
+        raise ValueError(f"Columns outside CORE_COLUMNS: {inconnues}")
+    return dedupliquer_par_marche(load_current_only(path, CORE_COLUMNS))[demandees].reset_index(drop=True)
 
 
 def group_by_marche(df: pd.DataFrame) -> pd.DataFrame:

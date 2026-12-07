@@ -23,7 +23,7 @@ it as an intuition.
 import os
 import time
 
-from src.quality.loader import load_current_only
+from src.quality.loader import load_contracts
 from src.search.bm25_search import BM25Index
 from src.search.embeddings_search import EmbeddingIndex
 from src.search.engine import apply_strict_filters, search
@@ -41,7 +41,7 @@ def mesurer(label: str, fonction) -> float:
 
 
 def main():
-    df = load_current_only(
+    df = load_contracts(
         "data/raw/decp.parquet",
         columns=["uid", "objet", "montant", "acheteur_region_nom"],
     )

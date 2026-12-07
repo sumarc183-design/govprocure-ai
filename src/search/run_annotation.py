@@ -38,7 +38,7 @@ function as run_evaluation.py, rather than copying the logic once more.
 import sys
 from pathlib import Path
 
-from src.quality.loader import load_current_only
+from src.quality.loader import load_contracts
 from src.search.annotation import (
     charger_annotations,
     comparer_annotation_vs_motscles,
@@ -57,7 +57,7 @@ def generer():
         print(f"{CHEMIN_FICHIER} already exists: delete or rename it before regenerating "
               "(protection against overwriting annotations in progress).")
         return
-    df = load_current_only(
+    df = load_contracts(
         "data/raw/decp.parquet",
         columns=["uid", "objet", "montant", "acheteur_region_nom"],
     )

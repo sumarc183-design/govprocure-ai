@@ -19,8 +19,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from src.common.contracts import dedupliquer_par_marche
-from src.quality.loader import load_current_only
+from src.quality.loader import load_contracts
 from src.search.bm25_search import BM25Index
 from src.search.embeddings_search import EmbeddingIndex
 from src.search.filters import parse_query
@@ -94,7 +93,7 @@ def choisir_seuil(scores: np.ndarray, positifs: np.ndarray) -> tuple[float, floa
 
 
 def main() -> None:
-    df = dedupliquer_par_marche(load_current_only(DONNEES).dropna(subset=["objet"]))
+    df = load_contracts(DONNEES).dropna(subset=["objet"])
     lignes = mesurer(df, DANS_LE_PERIMETRE, True) + mesurer(df, HORS_PERIMETRE, False)
     table = pd.DataFrame(lignes)
     # Alternate assignment within each group: calibration / test halves.

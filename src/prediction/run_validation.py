@@ -1,6 +1,6 @@
 """
-Runs the out-of-sample validation of the prediction (random, temporal and
-by-buyer splits) and writes the results to reports/prediction_validation.json.
+Runs the out-of-sample validation of the prediction (random, temporal,
+by-buyer, and later contracts of new buyers) and writes the results to reports/prediction_validation.json.
 
 Run: python -m src.prediction.run_validation   (needs data/raw/decp.parquet)
 """
@@ -14,7 +14,6 @@ from pathlib import Path
 
 import sklearn
 
-from src.anomaly.features import deduplicate_marches
 from src.common.text_normalization import normaliser_texte_categorie
 from src.prediction.features import preparer_table_prediction
 from src.prediction.validation import (
@@ -22,17 +21,17 @@ from src.prediction.validation import (
     decoupage_aleatoire,
     decoupage_par_acheteur,
     decoupage_temporel,
+    decoupage_temporel_nouveaux_acheteurs,
     erreurs_par_segment,
     evaluer_scenario,
 )
-from src.quality.loader import load_current_only
+from src.quality.loader import load_contracts
 
 CHEMIN_DONNEES = "data/raw/decp.parquet"
 SORTIE = Path("reports/prediction_validation.json")
 COLONNES = [
     "uid", "offresRecues", "montant", "dureeMois", "codeCPV", "procedure", "nature",
-    "acheteur_region_nom", "acheteur_id", "dateNotification", "datePublicationDonnees",
-    "titulaire_id", "donneesActuelles",
+    "acheteur_region_nom", "acheteur_id", "dateNotification",
 ]
 TAILLE_ECHANTILLON = 200_000  # same size as the historical hyperparameter search
 
@@ -46,8 +45,8 @@ def empreinte_fichier(chemin: str) -> str:
 
 
 def main() -> None:
-    df = load_current_only(CHEMIN_DONNEES, columns=COLONNES)
-    marches = deduplicate_marches(df.copy())
+    df = load_contracts(CHEMIN_DONNEES, columns=COLONNES)
+    marches = df.copy()
     marches["procedure_normalisee"] = marches["procedure"].apply(normaliser_texte_categorie)
 
     table = preparer_table_prediction(df)
@@ -72,6 +71,8 @@ def main() -> None:
     scenarios["temporel"] = (train, test, {"date_seuil": str(seuil.date())})
     train, test = decoupage_par_acheteur(echantillon)
     scenarios["nouveaux_acheteurs"] = (train, test, {})
+    train, test, seuil = decoupage_temporel_nouveaux_acheteurs(echantillon)
+    scenarios["temporel_nouveaux_acheteurs"] = (train, test, {"date_seuil": str(seuil.date())})
 
     for nom, (train, test, extra) in scenarios.items():
         metriques, predictions = evaluer_scenario(train, test)

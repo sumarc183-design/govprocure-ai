@@ -8,3 +8,4 @@ pyarrow==25.0.1
 numpy==2.4.6
 scikit-learn==1.9.1
 rank_bm25==0.2.2
+filelock==4.3.2

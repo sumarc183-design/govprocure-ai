@@ -28,7 +28,7 @@ WARNING before running:
 
 import pandas as pd
 
-from src.quality.loader import load_current_only
+from src.quality.loader import load_contracts
 from src.search.engine import search
 from src.search.evaluation import (
     REQUETES_TEST_DIFFICILES,
@@ -60,7 +60,7 @@ def evaluer_theme_pour_modele(df: pd.DataFrame, requete_test, model_name: str) -
 
 
 def main():
-    df = load_current_only(
+    df = load_contracts(
         "data/raw/decp.parquet",
         columns=["uid", "objet", "montant", "acheteur_region_nom"],
     )

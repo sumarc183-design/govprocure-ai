@@ -35,11 +35,11 @@ from src.prediction.models import (
     rechercher_hyperparametres,
     separer_train_test,
 )
-from src.quality.loader import load_current_only
+from src.quality.loader import load_contracts
 
 COLONNES = [
     "uid", "offresRecues", "montant", "dureeMois", "codeCPV",
-    "procedure", "nature", "acheteur_region_nom", "donneesActuelles",
+    "procedure", "nature", "acheteur_region_nom",
 ]
 
 TAILLE_ECHANTILLON = 200_000
@@ -48,7 +48,7 @@ N_ITER = 60
 
 def main():
     print("Loading the data...")
-    df = load_current_only("data/raw/decp.parquet", columns=COLONNES)
+    df = load_contracts("data/raw/decp.parquet", columns=COLONNES)
 
     print("Building the features...")
     X, y, _feature_cols = construire_matrice_features(df)

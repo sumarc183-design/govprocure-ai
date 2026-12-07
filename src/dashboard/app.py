@@ -21,10 +21,9 @@ import streamlit as st
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from src.anomaly.detection import detect_isolation_forest, detect_lof
-from src.common.contracts import dedupliquer_par_marche
 from src.dashboard.export import csv_securise
 from src.quality.audit import run_full_audit
-from src.quality.loader import load_current_only
+from src.quality.loader import load_contracts, load_current_only
 from src.search.engine import search
 
 FULL_DATA_PATH = "data/raw/decp.parquet"
@@ -55,8 +54,8 @@ def charger_donnees_qualite() -> pd.DataFrame:
 
 @st.cache_data
 def charger_donnees_recherche() -> pd.DataFrame:
-    """Loads the columns needed for search (a lighter subset)."""
-    df = load_current_only(
+    """One row per contract, with the columns needed for search."""
+    df = load_contracts(
         DATA_PATH,
         columns=["uid", "objet", "montant", "acheteur_region_nom", "dureeMois", "codeCPV"],
     )
@@ -118,10 +117,9 @@ def onglet_anomalies():
 
     if st.button("Run the detection"):
         with st.spinner("Loading the data..."):
-            df = load_current_only(
+            df = load_contracts(
                 DATA_PATH, columns=["uid", "montant", "dureeMois", "codeCPV"]
-            )
-            df = dedupliquer_par_marche(df.dropna(subset=["montant", "codeCPV"]))
+            ).dropna(subset=["montant", "codeCPV"])
             sample = echantillon_de_marches(df, taille_echantillon)
 
         with st.spinner("Isolation Forest..."):
@@ -178,7 +176,7 @@ def onglet_recherche():
 
     if requete and st.button("Search"):
         with st.spinner("Loading the data..."):
-            df = dedupliquer_par_marche(charger_donnees_recherche())
+            df = charger_donnees_recherche()
             sample = echantillon_de_marches(df, taille_echantillon)
 
         with st.spinner("Searching (the first run downloads the embedding model)..."):
@@ -193,11 +191,22 @@ def onglet_recherche():
         col3.metric("Contracts after strict filter", explication["n_marches_apres_filtre_strict"])
         st.caption(f"Interpreted search text: “{explication['texte_recherche']}”")
 
-        if explication.get("correspondance_faible"):
+        faible = explication.get("correspondance_faible")
+        if faible:
             st.warning(
                 "Weak match: no contract is semantically close to this query "
                 f"(best similarity {explication['meilleur_score_embeddings']:.2f}, below 0.73). "
                 "The results below are probably off-topic."
+            )
+        elif faible is None:
+            st.info(
+                "Match not assessed: the weak-match check is only calibrated for text queries "
+                "without a region or amount filter. Judge the relevance of the results yourself."
+            )
+        else:
+            st.caption(
+                f"Match check passed (best similarity {explication['meilleur_score_embeddings']:.2f}, "
+                "at least 0.73): the topic exists in the data, not every result is relevant."
             )
         st.subheader(f"Results ({len(result)})")
         if len(result) == 0:

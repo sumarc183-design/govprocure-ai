@@ -17,11 +17,15 @@ business rule instead (see docs/decisions.md):
 4. remaining ties are broken by the other columns, compared as text.
 
 Missing values always come last. Columns absent from the dataframe are
-skipped, so the function works on any subset of the DECP columns.
+skipped, so the function works on any subset of the DECP columns, but the row
+kept can then differ from one subset to another. To get the same row
+everywhere, load the contracts with `src.quality.loader.load_contracts`, which
+applies the rule on all the core columns, before any projection or filter.
 """
 
 from __future__ import annotations
 
+import numpy as np
 import pandas as pd
 
 # (column, ascending) — the business rule, in priority order.
@@ -43,22 +47,31 @@ def dedupliquer_par_marche(df: pd.DataFrame, id_column: str = "uid") -> pd.DataF
     if id_column not in df.columns or df.empty:
         return df.copy()
 
+    # Only the contracts with several rows need sorting. Rows are tracked by
+    # position, not by index label: labels can repeat after a concatenation.
+    ids = df[id_column].astype(str)
+    en_double = ids.duplicated(keep=False).to_numpy()
+    if not en_double.any():
+        return df.copy()
+    doubles = df.loc[en_double].reset_index(drop=True)
+
     regle = [(col, asc) for col, asc in _REGLE_CANONIQUE if col in df.columns and col != id_column]
     autres = [c for c in df.columns if c != id_column and c not in {col for col, _ in regle}]
 
-    cles = pd.DataFrame(index=df.index)
-    cles["__id"] = df[id_column].astype(str)
+    cles = pd.DataFrame({"__id": ids[en_double].to_numpy()})
     colonnes_tri = ["__id"]
     sens_tri = [True]
     for i, (col, asc) in enumerate(regle):
-        cles[f"__r{i}"] = df[col]
+        cles[f"__r{i}"] = doubles[col]
         colonnes_tri.append(f"__r{i}")
         sens_tri.append(asc)
     for i, col in enumerate(autres):
-        cles[f"__a{i}"] = df[col].astype(str)
+        cles[f"__a{i}"] = doubles[col].astype(str)
         colonnes_tri.append(f"__a{i}")
         sens_tri.append(True)
 
     ordre = cles.sort_values(colonnes_tri, ascending=sens_tri, na_position="last", kind="mergesort")
-    garder = ordre.drop_duplicates(subset="__id", keep="first").index
-    return df.loc[df.index.isin(garder)].copy()
+    gardees = ordre.drop_duplicates(subset="__id", keep="first").index.to_numpy()
+    garder = ~en_double
+    garder[np.flatnonzero(en_double)[gardees]] = True
+    return df.loc[garder].copy()

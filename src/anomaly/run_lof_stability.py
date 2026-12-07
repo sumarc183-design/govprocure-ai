@@ -13,17 +13,15 @@ import statistics
 from pathlib import Path
 
 from src.anomaly.robustness import stabilite_lof
-from src.common.contracts import dedupliquer_par_marche
-from src.quality.loader import load_current_only
+from src.quality.loader import load_contracts
 
 SORTIE = Path("reports/lof_stability.json")
-COLONNES = ["uid", "montant", "dureeMois", "codeCPV", "datePublicationDonnees",
-            "titulaire_id", "donneesActuelles"]
+COLONNES = ["uid", "montant", "dureeMois", "codeCPV"]
 
 
 def main() -> None:
-    df = load_current_only("data/raw/decp.parquet", columns=COLONNES)
-    df = dedupliquer_par_marche(df.dropna(subset=["montant", "codeCPV"]))
+    df = load_contracts("data/raw/decp.parquet", columns=COLONNES)
+    df = df.dropna(subset=["montant", "codeCPV"]).sort_values("uid", kind="mergesort")
     tirages = []
     for graine in range(5):
         echantillon = df.sample(n=20_000, random_state=graine)

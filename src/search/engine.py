@@ -31,8 +31,13 @@ SEUIL_CORRESPONDANCE_FAIBLE = 0.73
 
 
 def apply_strict_filters(df: pd.DataFrame, parsed: ParsedQuery) -> pd.DataFrame:
-    """Applies the strict filters extracted from the query, then deduplicates
-    at contract level.
+    """Keeps one row per contract, then applies the strict filters extracted
+    from the query.
+
+    In that order: filtering first could keep a secondary row of a contract
+    whose reference row does not pass the filter, and would compute the amount
+    percentile on supplier rows. Pass contracts loaded with `load_contracts`,
+    so that the reference row is the one of the other modules.
 
     The qualitative amount ("montant élevé") is resolved here as a
     percentile of the dataset *already reduced by the other filters* (e.g. the
@@ -48,7 +53,7 @@ def apply_strict_filters(df: pd.DataFrame, parsed: ParsedQuery) -> pd.DataFrame:
     search results, which degrades the experience while the search relevance
     (subject, amount, region) is identical for all these rows.
     """
-    result = df.copy()
+    result = deduplicate_marches(df)
 
     if parsed.region is not None and "acheteur_region_nom" in result.columns:
         result = result[result["acheteur_region_nom"] == parsed.region]
@@ -59,7 +64,7 @@ def apply_strict_filters(df: pd.DataFrame, parsed: ParsedQuery) -> pd.DataFrame:
         seuil = result["montant"].quantile(0.90)
         result = result[result["montant"] >= seuil]
 
-    return deduplicate_marches(result)
+    return result
 
 
 def search(

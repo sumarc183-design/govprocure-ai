@@ -54,6 +54,7 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
+from filelock import FileLock
 from sentence_transformers import SentenceTransformer
 
 from src.search.bm25_search import trier_par_score
@@ -122,10 +123,18 @@ def sauver_cache_embeddings(
     The entries already on disk (possibly added by another session since this
     one loaded the cache) are kept; the file is written to a temporary file in
     the same folder, then swapped in with os.replace, so a reader never sees a
-    half-written file.
+    half-written file. The whole read-merge-write sequence holds a lock shared
+    between processes (`<cache>.lock`): two sessions saving at the same time
+    would otherwise both start from the same content, and the last one would
+    erase the vectors of the other.
     """
     chemin = Path(chemin)
     chemin.parent.mkdir(parents=True, exist_ok=True)
+    with FileLock(f"{chemin}.lock"):
+        _fusionner_et_ecrire(cache, chemin, model_name)
+
+
+def _fusionner_et_ecrire(cache: dict[str, np.ndarray], chemin: Path, model_name: str) -> None:
     fusion = {**charger_cache_embeddings(chemin, model_name), **cache}
     contenu: dict[str, Any] = dict(fusion)
     contenu[_META_KEY] = np.array(json.dumps(_meta_attendue(model_name)))

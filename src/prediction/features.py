@@ -67,12 +67,10 @@ def filtrer_cible_valide(df: pd.DataFrame) -> pd.DataFrame:
 def preparer_donnees_completes(df: pd.DataFrame) -> pd.DataFrame:
     """Full preparation pipeline, in the order that matters:
 
-    1. Filter the valid target (before anything else, no point processing
-       rows that will be excluded anyway).
-    2. Deduplicate by contract through `deduplicate_marches` (anomaly
-       module), rather than duplicating the same line of code here again — a
-       block 1 lesson, already reapplied 3 times elsewhere in the project
-       (see docs/decisions.md).
+    1. Deduplicate by contract through `deduplicate_marches`, before any
+       filter: filtering first could keep a secondary row of a contract whose
+       reference row has no valid target.
+    2. Filter the valid target.
     3. Normalise the text categories (procedure, nature) through the common
        module — which also fixes a never-handled bug on `procedure` (16
        distinct values, 11 real ones once normalised).
@@ -80,8 +78,8 @@ def preparer_donnees_completes(df: pd.DataFrame) -> pd.DataFrame:
        principle: the full CPV code is too fine, the 2-digit division gives
        reliable groups).
     """
-    df = filtrer_cible_valide(df)
     df = deduplicate_marches(df)
+    df = filtrer_cible_valide(df).copy()
 
     df["procedure_normalisee"] = df["procedure"].apply(normaliser_texte_categorie)
     df["nature_normalisee"] = df["nature"].apply(normaliser_texte_categorie)
