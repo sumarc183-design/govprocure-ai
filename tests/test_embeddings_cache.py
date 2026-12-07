@@ -28,7 +28,8 @@ def test_sauver_cache_cree_le_dossier_parent_sans_fichier_temporaire(tmp_path):
     chemin = tmp_path / "sous_dossier" / "cache.npz"
     sauver_cache_embeddings({"t1": np.array([1.0])}, chemin)
     assert chemin.exists()
-    assert [p.name for p in chemin.parent.iterdir()] == ["cache.npz"]
+    # filelock removes the lock file on Windows but leaves it on Linux.
+    assert {p.name for p in chemin.parent.iterdir()} - {"cache.npz.lock"} == {"cache.npz"}
 
 
 def test_cache_d_un_autre_modele_est_ignore(tmp_path):
