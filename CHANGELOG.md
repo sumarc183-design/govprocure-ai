@@ -6,6 +6,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Added (9 December 2026)
+
+- **Single-bid risk** (`python -m src.prediction.single_bid`): competitive tenders ranked by
+  their risk of receiving one bid, from what the buyer knows before the bids arrive. Tested
+  once on 2025: AUC 0.712, against 0.631 for the buyer's earlier single-bid rate.
+- **Dashboard**: a fourth tab shows the aggregated results, read from the report.
+
 ### Fixed (7 December 2026)
 
 - **Same row for a contract everywhere**: `load_contracts` chooses it before any projection

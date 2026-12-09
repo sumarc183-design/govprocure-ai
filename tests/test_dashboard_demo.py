@@ -91,6 +91,9 @@ def test_parcours_demo_qualite_anomalies_recherche_export(url_demo, tmp_path):
             champ.press("Enter")
             page.locator("[data-testid=stBaseButton-secondary]", has_text="Search").click()
             page.get_by_text("Weak match").wait_for(timeout=300_000)
+
+            page.get_by_role("tab", name="Single-bid risk").click()
+            page.get_by_text("never evidence of favouritism").wait_for(timeout=30_000)
         except Exception:
             page.screenshot(path=str(tmp_path / "echec_demo.png"), full_page=True)
             raise

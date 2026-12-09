@@ -1,0 +1,273 @@
+{
+  "data": {
+    "sha256": "a93137c5eb6590492dbb036086f83c1fbf1a22dc4d3acc380d04ca0a5def1985"
+  },
+  "environment": {
+    "python": "3.11.18",
+    "scikit_learn": "1.9.1"
+  },
+  "scope": "current contracts, competitive procedures, bid count filled, notified 2021-2025; 2020 only as buyer history",
+  "features": [
+    "procedure_normalisee",
+    "nature_normalisee",
+    "cpv_division",
+    "acheteur_region_nom",
+    "acheteur_categorie",
+    "techniques",
+    "formePrix",
+    "ccag",
+    "considerationsSociales",
+    "considerationsEnvironnementales",
+    "marcheInnovant",
+    "attributionAvance",
+    "log_montant",
+    "dureeMois",
+    "taux_acheteur",
+    "log_historique_acheteur"
+  ],
+  "development": {
+    "train": {
+      "contracts": 61306,
+      "single_bid": 8536,
+      "single_bid_rate": 0.139,
+      "buyers": 4790
+    },
+    "validation": {
+      "contracts": 210622,
+      "single_bid": 45320,
+      "single_bid_rate": 0.215,
+      "buyers": 11846
+    },
+    "results": {
+      "rule_procedure_cpv": {
+        "auc": 0.57,
+        "average_precision": 0.276,
+        "capture": [
+          {
+            "share_reviewed": 0.05,
+            "contracts_reviewed": 10531,
+            "single_bid_found": 0.092,
+            "precision": 0.397
+          },
+          {
+            "share_reviewed": 0.1,
+            "contracts_reviewed": 21062,
+            "single_bid_found": 0.169,
+            "precision": 0.363
+          },
+          {
+            "share_reviewed": 0.2,
+            "contracts_reviewed": 42124,
+            "single_bid_found": 0.293,
+            "precision": 0.316
+          }
+        ]
+      },
+      "rule_buyer_history": {
+        "auc": 0.565,
+        "average_precision": 0.261,
+        "capture": [
+          {
+            "share_reviewed": 0.05,
+            "contracts_reviewed": 10531,
+            "single_bid_found": 0.078,
+            "precision": 0.335
+          },
+          {
+            "share_reviewed": 0.1,
+            "contracts_reviewed": 21062,
+            "single_bid_found": 0.143,
+            "precision": 0.307
+          },
+          {
+            "share_reviewed": 0.2,
+            "contracts_reviewed": 42124,
+            "single_bid_found": 0.253,
+            "precision": 0.273
+          }
+        ]
+      },
+      "logistic_regression": {
+        "auc": 0.61,
+        "average_precision": 0.302,
+        "capture": [
+          {
+            "share_reviewed": 0.05,
+            "contracts_reviewed": 10531,
+            "single_bid_found": 0.094,
+            "precision": 0.405
+          },
+          {
+            "share_reviewed": 0.1,
+            "contracts_reviewed": 21062,
+            "single_bid_found": 0.17,
+            "precision": 0.367
+          },
+          {
+            "share_reviewed": 0.2,
+            "contracts_reviewed": 42124,
+            "single_bid_found": 0.302,
+            "precision": 0.325
+          }
+        ]
+      },
+      "gradient_boosting": {
+        "auc": 0.648,
+        "average_precision": 0.337,
+        "capture": [
+          {
+            "share_reviewed": 0.05,
+            "contracts_reviewed": 10531,
+            "single_bid_found": 0.106,
+            "precision": 0.456
+          },
+          {
+            "share_reviewed": 0.1,
+            "contracts_reviewed": 21062,
+            "single_bid_found": 0.19,
+            "precision": 0.408
+          },
+          {
+            "share_reviewed": 0.2,
+            "contracts_reviewed": 42124,
+            "single_bid_found": 0.333,
+            "precision": 0.358
+          }
+        ]
+      },
+      "gradient_boosting_large": {
+        "auc": 0.644,
+        "average_precision": 0.335,
+        "capture": [
+          {
+            "share_reviewed": 0.05,
+            "contracts_reviewed": 10531,
+            "single_bid_found": 0.107,
+            "precision": 0.459
+          },
+          {
+            "share_reviewed": 0.1,
+            "contracts_reviewed": 21062,
+            "single_bid_found": 0.187,
+            "precision": 0.402
+          },
+          {
+            "share_reviewed": 0.2,
+            "contracts_reviewed": 42124,
+            "single_bid_found": 0.33,
+            "precision": 0.355
+          }
+        ]
+      }
+    },
+    "selected": "gradient_boosting"
+  },
+  "final_test": {
+    "train": {
+      "contracts": 271928,
+      "single_bid": 53856,
+      "single_bid_rate": 0.198,
+      "buyers": 12811
+    },
+    "test": {
+      "contracts": 228069,
+      "single_bid": 46737,
+      "single_bid_rate": 0.205,
+      "buyers": 13198
+    },
+    "results": {
+      "rule_procedure_cpv": {
+        "auc": 0.609,
+        "average_precision": 0.294,
+        "capture": [
+          {
+            "share_reviewed": 0.05,
+            "contracts_reviewed": 11403,
+            "single_bid_found": 0.104,
+            "precision": 0.425
+          },
+          {
+            "share_reviewed": 0.1,
+            "contracts_reviewed": 22807,
+            "single_bid_found": 0.183,
+            "precision": 0.376
+          },
+          {
+            "share_reviewed": 0.2,
+            "contracts_reviewed": 45614,
+            "single_bid_found": 0.321,
+            "precision": 0.329
+          }
+        ],
+        "auc_95": [
+          0.592,
+          0.63
+        ]
+      },
+      "rule_buyer_history": {
+        "auc": 0.631,
+        "average_precision": 0.33,
+        "capture": [
+          {
+            "share_reviewed": 0.05,
+            "contracts_reviewed": 11403,
+            "single_bid_found": 0.117,
+            "precision": 0.478
+          },
+          {
+            "share_reviewed": 0.1,
+            "contracts_reviewed": 22807,
+            "single_bid_found": 0.189,
+            "precision": 0.387
+          },
+          {
+            "share_reviewed": 0.2,
+            "contracts_reviewed": 45614,
+            "single_bid_found": 0.307,
+            "precision": 0.315
+          }
+        ],
+        "auc_95": [
+          0.61,
+          0.654
+        ]
+      },
+      "gradient_boosting": {
+        "auc": 0.712,
+        "average_precision": 0.43,
+        "capture": [
+          {
+            "share_reviewed": 0.05,
+            "contracts_reviewed": 11403,
+            "single_bid_found": 0.155,
+            "precision": 0.633
+          },
+          {
+            "share_reviewed": 0.1,
+            "contracts_reviewed": 22807,
+            "single_bid_found": 0.252,
+            "precision": 0.517
+          },
+          {
+            "share_reviewed": 0.2,
+            "contracts_reviewed": 45614,
+            "single_bid_found": 0.404,
+            "precision": 0.414
+          }
+        ],
+        "auc_95": [
+          0.694,
+          0.736
+        ]
+      },
+      "gain_over_best_rule": {
+        "rule": "rule_buyer_history",
+        "value": 0.081,
+        "95": [
+          0.071,
+          0.091
+        ]
+      }
+    }
+  }
+}

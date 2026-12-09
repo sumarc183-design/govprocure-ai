@@ -1254,3 +1254,35 @@ draw, differences of one or two results are not significant. The older tables
 of this document were measured on the previous corpus and kept as history.
 These figures follow keyword rules; the 80 human judgements are a separate
 check of those rules and do not cover these new results.
+
+## Single-bid risk (December 2026)
+
+`python -m src.prediction.single_bid` ranks competitive tenders by their risk
+of receiving a single bid (`reports/single_bid.json`). Three candidates were
+compared on the 210,622 contracts of 2024 after training on 2021-2023; the
+gradient boosting was kept (AUC 0.648, against 0.610 for a logistic regression
+and 0.570 for the best simple rule). Adding the buyer's department or a finer
+purchase category lowered it on 2024, so neither was kept. Trained on 2021-2024
+and tested once on the 228,069 contracts of 2025:
+
+| 2025 | AUC [95%] | Top 10% reviewed: single-bid tenders found | Precision |
+|---|---:|---:|---:|
+| Gradient boosting | 0.712 [0.694; 0.736] | 25% | 52% |
+| Buyer's earlier single-bid rate | 0.631 [0.610; 0.654] | 19% | 39% |
+| Procedure and purchase category | 0.609 [0.592; 0.630] | 18% | 38% |
+
+The intervals resample buyers, not contracts. Limits:
+
+- only the contracts with a filled bid count are used, about four in ten, and
+  the filling rate depends on the procedure: the others may behave differently;
+- the awarded amount stands in for the estimated amount, which is not
+  published; contracts awarded without publicity or competition are left out;
+- the volume of published contracts quadruples in 2024 and the single-bid rate
+  doubles between 2021 and 2024: part of that is a change in who publishes, so
+  the earlier years weigh little and the 2025 result may not hold for later
+  years;
+- 2020 only feeds the buyer history, since it has no earlier year; three
+  contracts in ten of 2024 came from a buyer with no history;
+- a high score is a reason to widen publicity or check the specifications,
+  never evidence of favouritism.
+

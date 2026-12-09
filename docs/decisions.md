@@ -926,6 +926,20 @@ same time could both start from the same content and lose one addition.
 **Decision**: a lock file shared between processes covers the whole
 read-merge-write sequence, with a test where the two writers really overlap.
 
+## Single-bid risk rather than a better regression (December 2026)
+
+**Finding**: the regression on `offresRecues` is only 3-5% better than the
+median on later contracts.
+
+**Decision**: a second target, "a single bid", ranked rather than predicted,
+with the protocol of a real use: features known before the bids arrive, the
+buyer's history taken from earlier years only, a model chosen on 2024 and
+tested once on 2025, two simple rules as references, and intervals that
+resample buyers. **Rejected**: the supplier's history, which is only known
+after the award, and a random split. **Bug avoided**: the first year had no
+earlier year to draw a buyer rate from; its fallback used every year, future
+ones included. A test caught it; 2020 now only feeds the history.
+
 ## Cross-cutting practices
 
 ### One commit = one logical change

@@ -2,7 +2,7 @@
 
 [![Tests](https://github.com/sumarc183-design/govprocure-ai/actions/workflows/tests.yml/badge.svg)](https://github.com/sumarc183-design/govprocure-ai/actions/workflows/tests.yml)
 
-> Analysis platform for French public procurement contracts: data quality control, anomaly detection, natural-language hybrid search and prediction of the number of bids received.
+> Analysis platform for French public procurement contracts: data quality control, anomaly detection, natural-language hybrid search, single-bid risk and prediction of the number of bids received.
 
 **Status: v1.1 — functional scope completed, independent audit fixes applied.** The project is designed as a reproducible, documented technical demonstration, not as an automated decision tool in production. See the [delivery status](docs/project_status.md) for the exact scope and the validations carried out.
 
@@ -19,6 +19,7 @@ The data, the search queries and the evaluation sets are in **French**, like the
 | Anomalies | Isolation Forest and LOF, with a stability comparison and traceable alerts |
 | Search | Filters, BM25, embeddings and RRF; on-disk cache measured 47× faster on a repeated query |
 | Prediction | Exploratory Random Forest on `offresRecues`: 3–5% better than the median (MAE) on later contracts or on new buyers, and no better on later contracts of new buyers; the historical R² of 0.676 comes from a random split |
+| Single-bid risk | Gradient boosting tested once on the 228,069 competitive contracts of 2025: AUC 0.712, against 0.631 for the buyer's earlier single-bid rate; reviewing the top 10% finds 25% of the single-bid tenders (52% precision) |
 | Software quality | Tests, lint, type checking, dependency audit and GitHub Actions CI |
 
 ## Preview
@@ -27,11 +28,14 @@ The data, the search queries and the evaluation sets are in **French**, like the
 
 - **Waking the app up**: after a period of inactivity, Streamlit shows a sleep screen with a button to wake the app up; it then takes about thirty seconds to a minute. If the page stays blank, reload it.
 - **Suggested walkthrough**: open the *Data quality* tab, run the detection in *Anomaly detection*, then in *Search* try `marchés de cybersécurité en Île-de-France de montant élevé` and export the results as CSV.
+- **Single-bid risk** tab: the aggregated results of the study on the full dataset, read from `reports/single_bid.json`.
 - **Not in the interface**: the prediction of the number of bids is an analysis module run from the command line (`src/prediction/`).
 
 | Data quality | Anomaly detection | Hybrid search |
 |---|---|---|
 | ![Data quality](docs/images/dashboard-qualite-donnees.png) | ![Anomaly detection](docs/images/dashboard-anomalies-resultats.png) | ![Hybrid search](docs/images/dashboard-recherche-resultats.png) |
+
+![Single-bid risk tab: share of the 2025 single-bid tenders found by the model and two simple rules](docs/images/dashboard-candidat-unique.png)
 
 ## Features
 
@@ -39,7 +43,8 @@ The data, the search queries and the evaluation sets are in **French**, like the
 2. **Anomaly detection** — two complementary methods, run on contracts deduplicated before analysis.
 3. **Hybrid search** — business filters, BM25 lexical search, embedding-based semantic search and Reciprocal Rank Fusion.
 4. **Streamlit dashboard** — three-tab interface with CSV export of the results.
-5. **Supervised prediction** — comparison of a baseline, Ridge and Random Forest for `offresRecues`; an analysis module run from the command line, not part of the dashboard.
+5. **Single-bid risk** — ranks competitive tenders by their risk of receiving one bid, from what the buyer knows before the bids arrive; chosen on 2024, tested once on 2025 (`python -m src.prediction.single_bid [--final]`).
+6. **Supervised prediction** — comparison of a baseline, Ridge and Random Forest for `offresRecues`; an analysis module run from the command line, not part of the dashboard.
 
 ## Quick start
 
@@ -129,6 +134,7 @@ src/
 - Anomalies are used to **prioritise a human review**; they are not fraud detection.
 - Off-topic queries are flagged, not refused: without filters, a best semantic similarity under 0.73 triggers a "weak match" warning; filtered queries are shown as "not assessed" (calibrated on 48 queries; see the [limitations](docs/limitations.md#search-weak-match-flag-for-off-topic-queries)).
 - LOF alerts are sensitive to the number of neighbours: with 10 or 50 instead of 20, only about 32% of the alerts stay the same (Jaccard, 5 samples of 20,000 contracts). See the [LOF stability](docs/limitations.md#lof-stability-number-of-neighbours-and-identical-profiles).
+- The single-bid study only uses the contracts whose bid count is filled, about four in ten; its gain over the buyer's own history is real (+0.081 AUC, 95% interval +0.071 to +0.091, resampling buyers) but the ranking stays modest: half of the top 10% did get several bids. See the [limitations](docs/limitations.md#single-bid-risk-december-2026).
 - The prediction model suffers from a selection bias, because `offresRecues` is incomplete.
 - The first embedding computation on an uncached subset remains expensive on CPU.
 - Search quality is measured in two separate ways: Precision@K, Recall@K and NDCG@K against **keyword rules**, and an agreement check of those rules against **80 human relevance judgements**. The first is reproducible but favours BM25; the second is small. Each run saves its corpus fingerprint, model revision, queries and top-20 results (`reports/search_evaluation_*.json`); `python -m src.search.run_evaluation --donnees demo` recomputes them from the versioned demo sample. See the [limitations](docs/limitations.md).
