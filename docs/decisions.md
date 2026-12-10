@@ -940,6 +940,17 @@ after the award, and a random split. **Bug avoided**: the first year had no
 earlier year to draw a buyer rate from; its fallback used every year, future
 ones included. A test caught it; 2020 now only feeds the history.
 
+## A reason for each alert, measured on the model (December 2026)
+
+**Finding**: the anomaly tab listed amounts and durations, with no word on
+why a contract was flagged.
+
+**Decision**: reset each feature to the median, one at a time, and name the
+one that lowers the anomaly score most, in a sentence against the contract's
+CPV division, with notes on doubtful inputs. **Rejected**: a separate rule
+(for example "more than 10× the division median"), which could name a reason
+the model does not react to.
+
 ## Cross-cutting practices
 
 ### One commit = one logical change

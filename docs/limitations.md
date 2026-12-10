@@ -1286,3 +1286,22 @@ The intervals resample buyers, not contracts. Limits:
 - a high score is a reason to widen publicity or check the specifications,
   never evidence of favouritism.
 
+## Reasons given for the anomalies (December 2026)
+
+Each of the top Isolation Forest alerts of the dashboard comes with a main
+reason (`src/anomaly/explanation.py`). For each of the four features, the
+contract's value is set back to the median of the analysed contracts and the
+anomaly score is computed again; the feature whose reset makes the contract
+look most normal is named, then described against the contracts of the same
+CPV division. On the 200 top alerts of the demo sample, the main reason is the
+amount against its division for 51%, the amount itself for 37%, the duration
+against its division for 11% and the duration for 1%. Limits:
+
+- one feature is reset at a time: when an alert comes from two features
+  together, only the stronger one is named;
+- the reason says why the model flags the contract, not whether the contract
+  is wrong; many top alerts are entry errors (amounts above EUR 1bn, which the
+  quality audit already flags, are noted as such);
+- only the Isolation Forest alerts are explained: LOF has no score for a
+  changed contract without refitting.
+

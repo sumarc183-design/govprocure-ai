@@ -16,7 +16,7 @@ The data, the search queries and the evaluation sets are in **French**, like the
 |---|---|
 | Data | 3.14M rows; ~1.73M contracts after grouping co-contractors |
 | Quality | Reliability score per column and detection of 64,408 inconsistent amounts |
-| Anomalies | Isolation Forest and LOF, with a stability comparison and traceable alerts |
+| Anomalies | Isolation Forest and LOF, with a stability comparison; each top alert comes with its main reason in plain words, measured on the model |
 | Search | Filters, BM25, embeddings and RRF; on-disk cache measured 47× faster on a repeated query |
 | Prediction | Exploratory Random Forest on `offresRecues`: 3–5% better than the median (MAE) on later contracts or on new buyers, and no better on later contracts of new buyers; the historical R² of 0.676 comes from a random split |
 | Single-bid risk | Gradient boosting tested once on the 228,069 competitive contracts of 2025: AUC 0.712, against 0.631 for the buyer's earlier single-bid rate; reviewing the top 10% finds 25% of the single-bid tenders (52% precision) |
@@ -40,7 +40,7 @@ The data, the search queries and the evaluation sets are in **French**, like the
 ## Features
 
 1. **Data audit and quality** — completeness scores and explicit rules for amounts, dates and categories.
-2. **Anomaly detection** — two complementary methods, run on contracts deduplicated before analysis.
+2. **Anomaly detection** — two complementary methods, run on contracts deduplicated before analysis. Each of the top Isolation Forest alerts gets a main reason, for example "Amount €62.6M, 515× the median of division 45 construction work", and notes on doubtful inputs.
 3. **Hybrid search** — business filters, BM25 lexical search, embedding-based semantic search and Reciprocal Rank Fusion.
 4. **Streamlit dashboard** — three-tab interface with CSV export of the results.
 5. **Single-bid risk** — ranks competitive tenders by their risk of receiving one bid, from what the buyer knows before the bids arrive; chosen on 2024, tested once on 2025 (`python -m src.prediction.single_bid [--final]`).

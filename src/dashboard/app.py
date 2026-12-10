@@ -20,7 +20,8 @@ import streamlit as st
 # Makes src.* importable when `streamlit run` is launched from the project root
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from src.anomaly.detection import detect_isolation_forest, detect_lof
+from src.anomaly.detection import detect_lof, explain_isolation_forest
+from src.anomaly.explanation import tableau
 from src.dashboard.export import csv_securise
 from src.dashboard.single_bid_tab import onglet_candidat_unique
 from src.quality.audit import run_full_audit
@@ -124,7 +125,7 @@ def onglet_anomalies():
             sample = echantillon_de_marches(df, taille_echantillon)
 
         with st.spinner("Isolation Forest..."):
-            result_if = detect_isolation_forest(sample, contamination=0.05)
+            result_if, explications = explain_isolation_forest(sample, contamination=0.05)
         with st.spinner("Local Outlier Factor..."):
             result_lof = detect_lof(sample, contamination=0.05)
 
@@ -150,9 +151,12 @@ def onglet_anomalies():
 
         st.subheader("Top 10 anomalies (Isolation Forest)")
         top_if = result_if.nsmallest(10, "anomaly_score_iforest")
-        st.dataframe(
-            top_if[["uid", "montant", "dureeMois", "montant_ratio_mediane_cpv"]],
-            width="stretch", hide_index=True,
+        raisons = top_if[["uid"]].rename(columns={"uid": "Contract"}).join(tableau(explications))
+        st.table(raisons.set_index("Contract"))
+        st.caption(
+            "Main reason: the feature that, set back to the median of the analysed contracts, "
+            "makes the contract look most normal to the model. It explains why the model flags "
+            "the contract, not whether the contract is wrong."
         )
 
 

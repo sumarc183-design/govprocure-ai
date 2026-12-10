@@ -70,6 +70,7 @@ def test_parcours_demo_qualite_anomalies_recherche_export(url_demo, tmp_path):
             page.get_by_role("button", name="Run the detection").click()
             page.get_by_text("Top 10 anomalies (Isolation Forest)").wait_for(timeout=180_000)
             page.get_by_text("LOF alerts depend on its settings").wait_for(timeout=10_000)
+            page.get_by_text("Main reason: the feature that").wait_for(timeout=10_000)
 
             page.get_by_role("tab", name="Search").click()
             champ = page.get_by_label("Natural-language query (in French)")

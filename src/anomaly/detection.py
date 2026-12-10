@@ -21,7 +21,8 @@ from sklearn.ensemble import IsolationForest
 from sklearn.neighbors import LocalOutlierFactor
 from sklearn.preprocessing import StandardScaler
 
-from src.anomaly.features import build_feature_matrix
+from src.anomaly.explanation import expliquer
+from src.anomaly.features import build_feature_matrix, deduplicate_marches
 
 RANDOM_STATE = 42
 
@@ -55,6 +56,11 @@ def detect_isolation_forest(
     - anomaly_score_iforest: raw score (more negative = more anomalous)
     - is_anomaly_iforest: boolean based on the contamination threshold
     """
+    return _isolation_forest(df, contamination, transformation_log)[0]
+
+
+def _isolation_forest(df: pd.DataFrame, contamination: float, transformation_log: bool):
+    """Detection result, the scaled matrix and the fitted model."""
     df, feature_cols = build_feature_matrix(df, transformation_log=transformation_log)
     X = _scale_features(df[feature_cols])
 
@@ -67,7 +73,21 @@ def detect_isolation_forest(
     df = df.copy()
     df["anomaly_score_iforest"] = scores
     df["is_anomaly_iforest"] = predictions == -1
-    return df
+    return df, X, model
+
+
+def explain_isolation_forest(
+    df: pd.DataFrame, contamination: float = 0.05, top: int = 10
+) -> tuple[pd.DataFrame, dict]:
+    """Same detection as detect_isolation_forest, plus a plain-word reason for
+    the `top` most anomalous contracts (see src/anomaly/explanation.py).
+
+    Returns (result, {row index: Explication}).
+    """
+    brut = deduplicate_marches(df)[["montant", "dureeMois"]]
+    result, X, model = _isolation_forest(df, contamination, transformation_log=False)
+    lignes = result.nsmallest(top, "anomaly_score_iforest").index
+    return result, expliquer(result, X, model, lignes, brut)
 
 
 def detect_lof(
