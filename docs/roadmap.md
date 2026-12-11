@@ -27,7 +27,7 @@ Version v1.0 covers the announced scope. The items below are delivered, document
 | High | Human evaluation set | Extend the annotation and separate it from the person who builds the queries (80 judgements today, 1 annotator, 4 easy queries) | Versioned test set, annotation protocol and measured inter-annotator agreement |
 | Medium | Embedding model | Compare a stronger multilingual model with the lightweight CPU model | Quality gain measured on the difficult queries, with a documented cost |
 | Medium | Rank fusion | Evaluate the RRF weights on a larger query set | Weights selected on validation, without degrading the reference queries |
-| Medium | Data observability | Track volume, schema, missing rates and drift between two downloads | Automated drift report and documented alert thresholds |
+| Medium | Data observability | Track volume, schema, missing rates and drift between two downloads | Done (December 2026): `python -m src.quality.drift`, thresholds in the module |
 | Low | Deployment | Add an API, authentication, storage and monitoring | Architecture, security and SLA defined before any external release |
 
 ## Out of scope for v1.0

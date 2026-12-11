@@ -15,6 +15,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - **Profiles** (`python -m src.profiles.build`): the 500 buyers and 500 suppliers with the
   most contracts, with volume per year, amounts, categories, single-bid share and main
   counterparts; a fifth dashboard tab shows them.
+- **Drift report** (`python -m src.quality.drift`): compares two downloads of the source
+  (schema, volume, missing values, distributions, shrinking sources, revised values) with
+  fixed thresholds; first run on 30 November against 11 December 2026.
 - **Anomaly reasons**: each of the top Isolation Forest alerts gets its main reason in plain
   words, measured on the model by resetting one feature at a time, and notes on doubtful
   inputs (missing duration, negative or implausible amount, small CPV division).

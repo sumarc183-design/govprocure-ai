@@ -1323,3 +1323,21 @@ buyers and the 500 suppliers with the most current contracts, identified by a
 - the profiles are built from the snapshot whose SHA-256 is recorded in the
   file; the demo does not recompute them.
 
+## Drift report (December 2026)
+
+`python -m src.quality.drift` compares two downloads (`reports/data_drift.json`).
+Between 30 November and 11 December 2026, no check reached its threshold:
+3,785 contracts appeared and 119 left, all from EDF, 118 of which only changed
+identifier because the `uid` contains the CPV code. Limits:
+
+- the amount of 5,657 common contracts (0.3%) changed, and for 5,345 of them
+  the number of rows did not: the source replaced a value rather than adding
+  an amendment. The cause was not established; a figure quoted for one
+  contract should name its snapshot;
+- the thresholds were set by judgement, on a single pair of files; only more
+  downloads will show how often they fire for nothing;
+- new contracts differ from the stock (bid count missing for 7% of them,
+  against 55% overall): the models were trained and tested on the older
+  contracts, and the report does not measure what this changes for them;
+- the breakages were chosen by hand and are mostly large; the CPV check was
+  added after one of them went unseen, so it is no proof of coverage.

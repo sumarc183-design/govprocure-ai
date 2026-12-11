@@ -961,6 +961,18 @@ contracts, built once on the full dataset and versioned as aggregates; masked
 identifiers are left out. **Rejected**: profiles computed live on the demo
 sample, which would describe a handful of contracts.
 
+## A drift report before using a new download (December 2026)
+
+**Finding**: the source is rebuilt every day, and nothing said whether a new
+file was safe to use.
+
+**Decision**: compare the new file with the previous one, with fixed warning
+and alert thresholds and an exit code of 1 on alert. The report is also run on
+files broken on purpose, to check what it catches. That test found two faults,
+fixed since: CPV codes cut to two digits went unseen, and a mere change of
+case in the procedures raised an alert. **Rejected**: distribution distances
+alone, since two files that share 99.8% of their contracts always look alike.
+
 ## Cross-cutting practices
 
 ### One commit = one logical change

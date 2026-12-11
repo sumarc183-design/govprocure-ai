@@ -78,6 +78,12 @@ data/raw/decp.parquet
 
 The source is updated frequently: the documented figures match the audited snapshot (3.14M rows) and change with a new download — the snapshot checked on 1 December 2026 has 3.41M rows, 2.18M current rows and 1.90M current contracts. Details are in the [data sources](docs/data_sources.md). Without this file, the dashboard falls back to the versioned demo sample.
 
+Before replacing the file with a newer download, compare the two: the report covers schema, volume, missing values, distributions, shrinking sources and revised values, and the command exits with code 1 on an alert (last run in `reports/data_drift.json`).
+
+```bash
+python -m src.quality.drift --old data/raw/decp.parquet --new data/raw/decp_new.parquet
+```
+
 ### Running the application
 
 ```bash
@@ -114,7 +120,7 @@ GOVPROCURE_DEMO_BROWSER_TEST=1 pytest tests/test_dashboard_demo.py -v
 ```text
 src/
 ├── common/       # shared text normalisation
-├── quality/      # audit, loading and cleaning
+├── quality/      # audit, loading, cleaning and drift report
 ├── anomaly/      # features, Isolation Forest, LOF, robustness
 ├── search/       # filters, BM25, embeddings, RRF and evaluation
 ├── dashboard/    # Streamlit interface
