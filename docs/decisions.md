@@ -951,6 +951,16 @@ CPV division, with notes on doubtful inputs. **Rejected**: a separate rule
 (for example "more than 10× the division median"), which could name a reason
 the model does not react to.
 
+## Profiles built on the full dataset (December 2026)
+
+**Finding**: the demo sample holds about four contracts per buyer, too few for a
+profile.
+
+**Decision**: profiles of the 500 buyers and 500 suppliers with the most
+contracts, built once on the full dataset and versioned as aggregates; masked
+identifiers are left out. **Rejected**: profiles computed live on the demo
+sample, which would describe a handful of contracts.
+
 ## Cross-cutting practices
 
 ### One commit = one logical change

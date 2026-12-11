@@ -1,6 +1,6 @@
 """
 GovProcure AI dashboard — brings blocks 1 (quality), 2 (anomalies) and 3
-(search), and the single-bid study, together in a single Streamlit interface.
+(search), the single-bid study and the buyer and supplier profiles together in a single Streamlit interface.
 
 Run: streamlit run src/dashboard/app.py
 
@@ -23,6 +23,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from src.anomaly.detection import detect_lof, explain_isolation_forest
 from src.anomaly.explanation import tableau
 from src.dashboard.export import csv_securise
+from src.dashboard.profiles_tab import onglet_profils
 from src.dashboard.single_bid_tab import onglet_candidat_unique
 from src.quality.audit import run_full_audit
 from src.quality.loader import load_contracts, load_current_only
@@ -239,7 +240,8 @@ def main():
             "(Licence Ouverte / Open Licence 2.0)."
         )
 
-    tab1, tab2, tab3, tab4 = st.tabs(["Data quality", "Anomaly detection", "Search", "Single-bid risk"])
+    tab1, tab2, tab3, tab4, tab5 = st.tabs(
+        ["Data quality", "Anomaly detection", "Search", "Single-bid risk", "Profiles"])
     with tab1:
         onglet_qualite()
     with tab2:
@@ -248,6 +250,8 @@ def main():
         onglet_recherche()
     with tab4:
         onglet_candidat_unique()
+    with tab5:
+        onglet_profils()
 
 
 if __name__ == "__main__":

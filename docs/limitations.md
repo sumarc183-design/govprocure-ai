@@ -1305,3 +1305,21 @@ against its division for 11% and the duration for 1%. Limits:
 - only the Isolation Forest alerts are explained: LOF has no score for a
   changed contract without refitting.
 
+## Buyer and supplier profiles (December 2026)
+
+`python -m src.profiles.build` writes `reports/profiles.json` (1.7 MB): the 500
+buyers and the 500 suppliers with the most current contracts, identified by a
+14-digit SIRET. Limits:
+
+- masked identifiers ("Donnée protégée", "00001"...) never get a profile and
+  never appear as counterparts, so a buyer's main suppliers can miss some;
+- amounts below or equal to zero or above EUR 1bn are left out of the totals
+  and counted apart; a contract won with co-contractors counts in full for each
+  of them;
+- every year is summed at once and the last year is still being published;
+- the single-bid share only covers competitive contracts with a filled bid
+  count, and depends on the purchase categories: comparing it with the whole
+  dataset says nothing by itself;
+- the profiles are built from the snapshot whose SHA-256 is recorded in the
+  file; the demo does not recompute them.
+

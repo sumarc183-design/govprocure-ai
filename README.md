@@ -20,6 +20,7 @@ The data, the search queries and the evaluation sets are in **French**, like the
 | Search | Filters, BM25, embeddings and RRF; on-disk cache measured 47× faster on a repeated query |
 | Prediction | Exploratory Random Forest on `offresRecues`: 3–5% better than the median (MAE) on later contracts or on new buyers, and no better on later contracts of new buyers; the historical R² of 0.676 comes from a random split |
 | Single-bid risk | Gradient boosting tested once on the 228,069 competitive contracts of 2025: AUC 0.712, against 0.631 for the buyer's earlier single-bid rate; reviewing the top 10% finds 25% of the single-bid tenders (52% precision) |
+| Profiles | Precomputed profiles of the 500 buyers and 500 suppliers with the most contracts: volume per year, amounts, categories, single-bid share and main counterparts |
 | Software quality | Tests, lint, type checking, dependency audit and GitHub Actions CI |
 
 ## Preview
@@ -29,6 +30,7 @@ The data, the search queries and the evaluation sets are in **French**, like the
 - **Waking the app up**: after a period of inactivity, Streamlit shows a sleep screen with a button to wake the app up; it then takes about thirty seconds to a minute. If the page stays blank, reload it.
 - **Suggested walkthrough**: open the *Data quality* tab, run the detection in *Anomaly detection*, then in *Search* try `marchés de cybersécurité en Île-de-France de montant élevé` and export the results as CSV.
 - **Single-bid risk** tab: the aggregated results of the study on the full dataset, read from `reports/single_bid.json`.
+- **Profiles** tab: a buyer or a supplier among the 500 with the most contracts, built on the full dataset (`reports/profiles.json`).
 - **Not in the interface**: the prediction of the number of bids is an analysis module run from the command line (`src/prediction/`).
 
 | Data quality | Anomaly detection | Hybrid search |
@@ -44,7 +46,8 @@ The data, the search queries and the evaluation sets are in **French**, like the
 3. **Hybrid search** — business filters, BM25 lexical search, embedding-based semantic search and Reciprocal Rank Fusion.
 4. **Streamlit dashboard** — three-tab interface with CSV export of the results.
 5. **Single-bid risk** — ranks competitive tenders by their risk of receiving one bid, from what the buyer knows before the bids arrive; chosen on 2024, tested once on 2025 (`python -m src.prediction.single_bid [--final]`).
-6. **Supervised prediction** — comparison of a baseline, Ridge and Random Forest for `offresRecues`; an analysis module run from the command line, not part of the dashboard.
+6. **Buyer and supplier profiles** — what the open data says about one buyer or supplier: contracts per year, plausible amounts, CPV divisions, contracts without competition, single-bid share and main counterparts, against the whole dataset (`python -m src.profiles.build`).
+7. **Supervised prediction** — comparison of a baseline, Ridge and Random Forest for `offresRecues`; an analysis module run from the command line, not part of the dashboard.
 
 ## Quick start
 

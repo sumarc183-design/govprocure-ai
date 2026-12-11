@@ -12,6 +12,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   their risk of receiving one bid, from what the buyer knows before the bids arrive. Tested
   once on 2025: AUC 0.712, against 0.631 for the buyer's earlier single-bid rate.
 - **Dashboard**: a fourth tab shows the aggregated results, read from the report.
+- **Profiles** (`python -m src.profiles.build`): the 500 buyers and 500 suppliers with the
+  most contracts, with volume per year, amounts, categories, single-bid share and main
+  counterparts; a fifth dashboard tab shows them.
 - **Anomaly reasons**: each of the top Isolation Forest alerts gets its main reason in plain
   words, measured on the model by resetting one feature at a time, and notes on doubtful
   inputs (missing duration, negative or implausible amount, small CPV division).
