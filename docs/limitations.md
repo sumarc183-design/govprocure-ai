@@ -1341,3 +1341,27 @@ identifier because the `uid` contains the CPV code. Limits:
   contracts, and the report does not measure what this changes for them;
 - the breakages were chosen by hand and are mostly large; the CPV check was
   added after one of them went unseen, so it is no proof of coverage.
+
+## Search benchmark with blind judgements (December 2026)
+
+`python -m src.search.compare_rankers` scores 11 systems on the demo corpus
+(20,000 contracts) and 40 queries (`docs/annotations/search_queries_v2.csv`);
+the rankings are in `reports/search_pool_v2.json`, the judgements in
+`docs/annotations/search_judgements_v2.csv` and the scores in
+`reports/search_rankers.json`. NDCG@10 of the current engine: 0.816 on the
+development queries, 0.650 on the test queries. Limits:
+
+- the queries, their intent and all 1,506 judgements come from one AI
+  assistant, not from a person; the agreement with a human annotator is the
+  next step, and nothing here is a human measure;
+- the judge did not see which system returned a result, but could recognise
+  wording typical of BM25 (the exact words of the query);
+- only the pooled top 10 of the 11 systems were judged: an unjudged relevant
+  contract counts as not relevant, which is fair between these systems but
+  not for a new one;
+- 20 queries per half give wide intervals: development and test disagree on
+  the order of the systems. On test, both rerankers scored about 0.78 against
+  0.65, a lead that was not on development and that a new query set must
+  confirm before any change;
+- the rerankers take 1.6 s (mmarco) and 16 to 25 s (bge-m3) per query on CPU;
+  bge-m3 (2.3 GB) does not fit the online demo.

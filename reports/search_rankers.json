@@ -1,0 +1,197 @@
+{
+ "corpus": {
+  "file": "data\\demo\\decp_demo.parquet",
+  "contracts": 20000
+ },
+ "queries": "docs\\annotations\\search_queries_v2.csv",
+ "judgements": {
+  "file": "docs\\annotations\\search_judgements_v2.csv",
+  "pairs": 1506,
+  "relevant": 923,
+  "judge": "Claude (AI assistant), blind to the system"
+ },
+ "environment": {
+  "python": "3.11.18"
+ },
+ "rule": "NDCG@10 gain >= 0.03 over hybrid_minilm on dev, weights <= 500 MB beyond MiniLM, <= 2.0 s per query",
+ "latency_s": {
+  "bm25": 0.035,
+  "minilm": 0.053,
+  "hybrid_minilm": 0.096,
+  "e5_small": 0.053,
+  "hybrid_e5_small": 0.096,
+  "e5_base": 0.079,
+  "hybrid_e5_base": 0.122,
+  "hybrid_minilm+mmarco": 1.605,
+  "hybrid_e5_small+mmarco": 1.677,
+  "hybrid_minilm+bge_m3": 16.014,
+  "hybrid_e5_small+bge_m3": 25.087
+ },
+ "weights_mb": {
+  "bm25": 0,
+  "minilm": 470,
+  "hybrid_minilm": 470,
+  "e5_small": 470,
+  "hybrid_e5_small": 470,
+  "e5_base": 1110,
+  "hybrid_e5_base": 1110,
+  "hybrid_minilm+mmarco": 940,
+  "hybrid_e5_small+mmarco": 940,
+  "hybrid_minilm+bge_m3": 2740,
+  "hybrid_e5_small+bge_m3": 2740
+ },
+ "development": {
+  "queries": 20,
+  "without_relevant": 0,
+  "systems": {
+   "bm25": {
+    "ndcg10": 0.846,
+    "p10": 0.82,
+    "ndcg10_literal": 0.901,
+    "ndcg10_paraphrase": 0.79
+   },
+   "minilm": {
+    "ndcg10": 0.703,
+    "p10": 0.675,
+    "ndcg10_literal": 0.787,
+    "ndcg10_paraphrase": 0.618
+   },
+   "hybrid_minilm": {
+    "ndcg10": 0.816,
+    "p10": 0.805,
+    "ndcg10_literal": 0.853,
+    "ndcg10_paraphrase": 0.779
+   },
+   "e5_small": {
+    "ndcg10": 0.767,
+    "p10": 0.745,
+    "ndcg10_literal": 0.912,
+    "ndcg10_paraphrase": 0.623
+   },
+   "hybrid_e5_small": {
+    "ndcg10": 0.881,
+    "p10": 0.85,
+    "ndcg10_literal": 0.915,
+    "ndcg10_paraphrase": 0.846
+   },
+   "e5_base": {
+    "ndcg10": 0.726,
+    "p10": 0.715,
+    "ndcg10_literal": 0.809,
+    "ndcg10_paraphrase": 0.643
+   },
+   "hybrid_e5_base": {
+    "ndcg10": 0.877,
+    "p10": 0.855,
+    "ndcg10_literal": 0.897,
+    "ndcg10_paraphrase": 0.857
+   },
+   "hybrid_minilm+mmarco": {
+    "ndcg10": 0.847,
+    "p10": 0.83,
+    "ndcg10_literal": 0.876,
+    "ndcg10_paraphrase": 0.819
+   },
+   "hybrid_e5_small+mmarco": {
+    "ndcg10": 0.824,
+    "p10": 0.82,
+    "ndcg10_literal": 0.931,
+    "ndcg10_paraphrase": 0.716
+   },
+   "hybrid_minilm+bge_m3": {
+    "ndcg10": 0.895,
+    "p10": 0.875,
+    "ndcg10_literal": 0.933,
+    "ndcg10_paraphrase": 0.857
+   },
+   "hybrid_e5_small+bge_m3": {
+    "ndcg10": 0.911,
+    "p10": 0.885,
+    "ndcg10_literal": 0.929,
+    "ndcg10_paraphrase": 0.892
+   }
+  }
+ },
+ "best_eligible_on_dev": "hybrid_e5_small",
+ "selected": "hybrid_e5_small",
+ "test": {
+  "queries": 20,
+  "without_relevant": 0,
+  "systems": {
+   "bm25": {
+    "ndcg10": 0.624,
+    "p10": 0.61,
+    "ndcg10_literal": 0.796,
+    "ndcg10_paraphrase": 0.453
+   },
+   "minilm": {
+    "ndcg10": 0.584,
+    "p10": 0.52,
+    "ndcg10_literal": 0.594,
+    "ndcg10_paraphrase": 0.573
+   },
+   "hybrid_minilm": {
+    "ndcg10": 0.65,
+    "p10": 0.615,
+    "ndcg10_literal": 0.747,
+    "ndcg10_paraphrase": 0.552
+   },
+   "e5_small": {
+    "ndcg10": 0.697,
+    "p10": 0.685,
+    "ndcg10_literal": 0.803,
+    "ndcg10_paraphrase": 0.592
+   },
+   "hybrid_e5_small": {
+    "ndcg10": 0.673,
+    "p10": 0.675,
+    "ndcg10_literal": 0.804,
+    "ndcg10_paraphrase": 0.541
+   },
+   "e5_base": {
+    "ndcg10": 0.669,
+    "p10": 0.64,
+    "ndcg10_literal": 0.712,
+    "ndcg10_paraphrase": 0.625
+   },
+   "hybrid_e5_base": {
+    "ndcg10": 0.68,
+    "p10": 0.66,
+    "ndcg10_literal": 0.759,
+    "ndcg10_paraphrase": 0.601
+   },
+   "hybrid_minilm+mmarco": {
+    "ndcg10": 0.778,
+    "p10": 0.745,
+    "ndcg10_literal": 0.857,
+    "ndcg10_paraphrase": 0.698
+   },
+   "hybrid_e5_small+mmarco": {
+    "ndcg10": 0.779,
+    "p10": 0.76,
+    "ndcg10_literal": 0.879,
+    "ndcg10_paraphrase": 0.678
+   },
+   "hybrid_minilm+bge_m3": {
+    "ndcg10": 0.769,
+    "p10": 0.755,
+    "ndcg10_literal": 0.809,
+    "ndcg10_paraphrase": 0.728
+   },
+   "hybrid_e5_small+bge_m3": {
+    "ndcg10": 0.781,
+    "p10": 0.785,
+    "ndcg10_literal": 0.873,
+    "ndcg10_paraphrase": 0.689
+   }
+  }
+ },
+ "test_gain": {
+  "system": "hybrid_e5_small",
+  "value": 0.023,
+  "95": [
+   -0.032,
+   0.087
+  ]
+ }
+}

@@ -1,0 +1,41 @@
+id,split,kind,query,intent
+q01,dev,literal,nettoyage des locaux,cleaning of buildings or offices
+q02,test,literal,fourniture de repas pour la restauration scolaire,meals or catering for school canteens
+q03,dev,paraphrase,entretien des parcs et jardins de la commune,"upkeep of green spaces: mowing, pruning, planting, parks"
+q04,test,paraphrase,protection des systèmes informatiques contre les attaques,"IT security: cybersecurity, intrusion tests, security audits of information systems"
+q05,dev,literal,réfection de la chaussée,"road surface works: paving, resurfacing, road repairs"
+q06,test,literal,maintenance des ascenseurs,maintenance of lifts or elevators
+q07,dev,paraphrase,transport des élèves vers l'école,school transport of pupils
+q08,test,paraphrase,achat de véhicules électriques,purchase or lease of electric vehicles
+q09,dev,literal,fourniture de papier et de consommables de bureau,"office supplies: paper, stationery, printer consumables"
+q10,test,literal,collecte des ordures ménagères,household waste collection
+q11,dev,paraphrase,rénovation énergétique des bâtiments publics,"energy renovation of buildings: insulation, heating replacement, thermal works"
+q12,test,paraphrase,surveillance des bâtiments la nuit,"security guarding of sites: guards, patrols, remote surveillance"
+q13,dev,literal,assurance des véhicules,motor fleet insurance
+q14,test,literal,location de photocopieurs,rental or lease of copiers / multifunction printers
+q15,dev,paraphrase,médicaments pour l'hôpital,supply of medicines or pharmaceutical products to a hospital
+q16,test,paraphrase,aide juridique pour la collectivité,legal advice or legal representation for a public body
+q17,dev,literal,construction d'une école,construction or extension of a school building
+q18,test,literal,maîtrise d'œuvre,project management / architect services (maîtrise d'oeuvre) for works
+q19,dev,paraphrase,fourniture d'électricité,electricity supply contracts
+q20,test,paraphrase,chauffage des bâtiments communaux,"heating of public buildings: operation, maintenance or fuel supply"
+q21,dev,literal,éclairage public,public lighting: installation or maintenance of street lights
+q22,test,literal,travaux de toiture,"roofing works: roof, cover, waterproofing of roofs"
+q23,dev,paraphrase,matériel pour les pompiers,equipment or vehicles for firefighters
+q24,test,paraphrase,formation des agents,training of staff / civil servants
+q25,dev,literal,fourniture de mobilier scolaire,school furniture supply
+q26,test,literal,réseau d'assainissement,sewerage / wastewater network works or maintenance
+q27,dev,paraphrase,ordinateurs portables pour les services,supply of computers / laptops / IT hardware
+q28,test,paraphrase,impression de documents de communication,"printing services for communication material: leaflets, magazines, posters"
+q29,dev,literal,entretien des espaces verts,"upkeep of green spaces: mowing, pruning, planting, parks"
+q30,test,literal,contrôle technique des installations électriques,periodic inspection / compliance checks of electrical or technical installations
+q31,dev,paraphrase,déneigement des routes en hiver,"snow clearing / winter road service, road salt"
+q32,test,paraphrase,logiciel de gestion des ressources humaines,HR or payroll software
+q33,dev,literal,travaux de peinture,painting works
+q34,test,literal,fourniture de denrées alimentaires,"food supply (groceries, meat, dairy, fruit, etc.)"
+q35,dev,paraphrase,accessibilité des bâtiments aux personnes handicapées,works or studies making buildings accessible to disabled people
+q36,test,paraphrase,matériel médical pour les blocs opératoires,medical devices or equipment for operating theatres / surgery
+q37,dev,literal,télécommunications et téléphonie,telephony / telecommunication services
+q38,test,literal,démolition d'un bâtiment,demolition works
+q39,dev,paraphrase,vidéoprotection de la ville,CCTV / video surveillance systems
+q40,test,paraphrase,location de bus pour les sorties,hire of coaches with driver for trips or outings

@@ -15,6 +15,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - **Profiles** (`python -m src.profiles.build`): the 500 buyers and 500 suppliers with the
   most contracts, with volume per year, amounts, categories, single-bid share and main
   counterparts; a fifth dashboard tab shows them.
+- **Search benchmark** (`python -m src.search.compare_rankers`): 40 queries written before any
+  result, 1,506 pooled results judged blind (by an AI assistant), 11 systems including
+  multilingual-e5 and two rerankers. The system chosen on the development queries
+  (BM25 + e5-small) did not confirm its gain on the test queries; the default is unchanged.
 - **Drift report** (`python -m src.quality.drift`): compares two downloads of the source
   (schema, volume, missing values, distributions, shrinking sources, revised values) with
   fixed thresholds; first run on 30 November against 11 December 2026.

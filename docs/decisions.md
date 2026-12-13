@@ -973,6 +973,20 @@ fixed since: CPV codes cut to two digits went unseen, and a mere change of
 case in the procedures raised an alert. **Rejected**: distribution distances
 alone, since two files that share 99.8% of their contracts always look alike.
 
+## The search model stays MiniLM (December 2026)
+
+**Finding**: the earlier comparison of embedding models rested on 4 themes and a
+keyword ground truth.
+
+**Decision**: a new benchmark, with 40 queries written before any result, a
+development half and a test half, blind judgements of the pooled results, and
+a rule fixed in advance (+0.03 NDCG@10 on development, at most 500 MB more and
+2 s per query). BM25 + e5-small won on development (+0.065) but gained only
++0.023 on test, interval [-0.032; 0.087]: the default stays BM25 + MiniLM.
+**Rejected**: switching to the rerankers, which did best on test but were not
+the system chosen on development; choosing them now would use the test to
+choose.
+
 ## Cross-cutting practices
 
 ### One commit = one logical change
