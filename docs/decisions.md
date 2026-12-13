@@ -987,6 +987,16 @@ a rule fixed in advance (+0.03 NDCG@10 on development, at most 500 MB more and
 the system chosen on development; choosing them now would use the test to
 choose.
 
+## A person checks the AI judgements (December 2026)
+
+**Finding**: every judgement of the search benchmark comes from one AI assistant.
+
+**Decision**: a person judges 200 of the same pairs (5 per query, seed 42),
+without seeing the AI label. The rule is committed before the annotation: a
+Cohen's kappa of at least 0.6 lets the AI judgements stand; below, the
+benchmark is reported as unreliable. **Rejected**: letting the person review
+the AI labels, which would measure deference rather than agreement.
+
 ## Cross-cutting practices
 
 ### One commit = one logical change
