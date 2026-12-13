@@ -98,6 +98,9 @@ def test_parcours_demo_qualite_anomalies_recherche_export(url_demo, tmp_path):
 
             page.get_by_role("tab", name="Profiles").click()
             page.get_by_text("never evidence of a wrongdoing").wait_for(timeout=30_000)
+
+            page.get_by_role("tab", name="Map and trends").click()
+            page.get_by_text("Trends by year").wait_for(timeout=30_000)
         except Exception:
             page.screenshot(path=str(tmp_path / "echec_demo.png"), full_page=True)
             raise

@@ -1,0 +1,7162 @@
+{
+ "data": {
+  "sha256": "a93137c5eb6590492dbb036086f83c1fbf1a22dc4d3acc380d04ca0a5def1985",
+  "latest_notification": "2026-11-30"
+ },
+ "years": [
+  2019,
+  2020,
+  2021,
+  2022,
+  2023,
+  2024,
+  2025,
+  2026
+ ],
+ "national": {
+  "all": {
+   "contracts": 1878374,
+   "amount_median": 112536.0,
+   "without_competition": 0.0397,
+   "single_bid_known": 704169,
+   "single_bid_rate": 0.1969
+  },
+  "2019": {
+   "contracts": 117437,
+   "amount_median": 70174.0,
+   "without_competition": 0.0146,
+   "single_bid_known": 210,
+   "single_bid_rate": 0.3714
+  },
+  "2020": {
+   "contracts": 163299,
+   "amount_median": 85719.0,
+   "without_competition": 0.0167,
+   "single_bid_known": 9127,
+   "single_bid_rate": 0.0532
+  },
+  "2021": {
+   "contracts": 229972,
+   "amount_median": 102732.0,
+   "without_competition": 0.0188,
+   "single_bid_known": 13536,
+   "single_bid_rate": 0.0652
+  },
+  "2022": {
+   "contracts": 249641,
+   "amount_median": 120000.0,
+   "without_competition": 0.0224,
+   "single_bid_known": 15664,
+   "single_bid_rate": 0.0939
+  },
+  "2023": {
+   "contracts": 264269,
+   "amount_median": 124534.0,
+   "without_competition": 0.0266,
+   "single_bid_known": 32106,
+   "single_bid_rate": 0.1925
+  },
+  "2024": {
+   "contracts": 294678,
+   "amount_median": 110592.0,
+   "without_competition": 0.0593,
+   "single_bid_known": 210622,
+   "single_bid_rate": 0.2152
+  },
+  "2025": {
+   "contracts": 294627,
+   "amount_median": 120000.0,
+   "without_competition": 0.0639,
+   "single_bid_known": 228069,
+   "single_bid_rate": 0.2049
+  },
+  "2026": {
+   "contracts": 264451,
+   "amount_median": 142000.0,
+   "without_competition": 0.0636,
+   "single_bid_known": 194835,
+   "single_bid_rate": 0.1924
+  }
+ },
+ "departements": {
+  "01": {
+   "name": "Ain",
+   "region": "Auvergne-Rhône-Alpes",
+   "all": {
+    "contracts": 18510,
+    "amount_median": 103127.0,
+    "without_competition": 0.0323,
+    "single_bid_known": 8233,
+    "single_bid_rate": 0.1496
+   },
+   "2019": {
+    "contracts": 724,
+    "amount_median": 50714.0,
+    "without_competition": 0.0124,
+    "single_bid_known": 0,
+    "single_bid_rate": null
+   },
+   "2020": {
+    "contracts": 1819,
+    "amount_median": 72582.0,
+    "without_competition": 0.0044,
+    "single_bid_known": 271,
+    "single_bid_rate": 0.0295
+   },
+   "2021": {
+    "contracts": 2664,
+    "amount_median": 102140.0,
+    "without_competition": 0.009,
+    "single_bid_known": 335,
+    "single_bid_rate": 0.0269
+   },
+   "2022": {
+    "contracts": 2507,
+    "amount_median": 112990.0,
+    "without_competition": 0.014,
+    "single_bid_known": 283,
+    "single_bid_rate": 0.0424
+   },
+   "2023": {
+    "contracts": 2497,
+    "amount_median": 124935.0,
+    "without_competition": 0.0264,
+    "single_bid_known": 502,
+    "single_bid_rate": 0.1195
+   },
+   "2024": {
+    "contracts": 2868,
+    "amount_median": 89703.0,
+    "without_competition": 0.0561,
+    "single_bid_known": 2146,
+    "single_bid_rate": 0.1771
+   },
+   "2025": {
+    "contracts": 2934,
+    "amount_median": 114348.0,
+    "without_competition": 0.0583,
+    "single_bid_known": 2571,
+    "single_bid_rate": 0.1832
+   },
+   "2026": {
+    "contracts": 2497,
+    "amount_median": 132737.0,
+    "without_competition": 0.0493,
+    "single_bid_known": 2125,
+    "single_bid_rate": 0.1374
+   }
+  },
+  "02": {
+   "name": "Aisne",
+   "region": "Hauts-de-France",
+   "all": {
+    "contracts": 8011,
+    "amount_median": 110000.0,
+    "without_competition": 0.0437,
+    "single_bid_known": 3615,
+    "single_bid_rate": 0.2119
+   },
+   "2019": {
+    "contracts": 490,
+    "amount_median": 52521.0,
+    "without_competition": 0.0,
+    "single_bid_known": 0,
+    "single_bid_rate": null
+   },
+   "2020": {
+    "contracts": 837,
+    "amount_median": 82000.0,
+    "without_competition": 0.0335,
+    "single_bid_known": 0,
+    "single_bid_rate": null
+   },
+   "2021": {
+    "contracts": 797,
+    "amount_median": 78239.0,
+    "without_competition": 0.0351,
+    "single_bid_known": 1,
+    "single_bid_rate": 0.0
+   },
+   "2022": {
+    "contracts": 1071,
+    "amount_median": 137575.0,
+    "without_competition": 0.042,
+    "single_bid_known": 18,
+    "single_bid_rate": 0.3333
+   },
+   "2023": {
+    "contracts": 867,
+    "amount_median": 150000.0,
+    "without_competition": 0.0358,
+    "single_bid_known": 64,
+    "single_bid_rate": 0.4062
+   },
+   "2024": {
+    "contracts": 1592,
+    "amount_median": 112756.0,
+    "without_competition": 0.0452,
+    "single_bid_known": 1408,
+    "single_bid_rate": 0.2393
+   },
+   "2025": {
+    "contracts": 1379,
+    "amount_median": 135000.0,
+    "without_competition": 0.0551,
+    "single_bid_known": 1260,
+    "single_bid_rate": 0.1873
+   },
+   "2026": {
+    "contracts": 978,
+    "amount_median": 120260.0,
+    "without_competition": 0.0716,
+    "single_bid_known": 864,
+    "single_bid_rate": 0.1863
+   }
+  },
+  "03": {
+   "name": "Allier",
+   "region": "Auvergne-Rhône-Alpes",
+   "all": {
+    "contracts": 10601,
+    "amount_median": 100149.0,
+    "without_competition": 0.026,
+    "single_bid_known": 3742,
+    "single_bid_rate": 0.2122
+   },
+   "2019": {
+    "contracts": 679,
+    "amount_median": 38874.0,
+    "without_competition": 0.0074,
+    "single_bid_known": 1,
+    "single_bid_rate": 0.0
+   },
+   "2020": {
+    "contracts": 1079,
+    "amount_median": 100120.0,
+    "without_competition": 0.0102,
+    "single_bid_known": 4,
+    "single_bid_rate": 0.25
+   },
+   "2021": {
+    "contracts": 1406,
+    "amount_median": 110564.0,
+    "without_competition": 0.0256,
+    "single_bid_known": 8,
+    "single_bid_rate": 0.25
+   },
+   "2022": {
+    "contracts": 1292,
+    "amount_median": 118981.0,
+    "without_competition": 0.0193,
+    "single_bid_known": 18,
+    "single_bid_rate": 0.2778
+   },
+   "2023": {
+    "contracts": 1209,
+    "amount_median": 120136.0,
+    "without_competition": 0.0323,
+    "single_bid_known": 92,
+    "single_bid_rate": 0.1739
+   },
+   "2024": {
+    "contracts": 1592,
+    "amount_median": 94165.0,
+    "without_competition": 0.0327,
+    "single_bid_known": 1193,
+    "single_bid_rate": 0.2691
+   },
+   "2025": {
+    "contracts": 1810,
+    "amount_median": 97055.0,
+    "without_competition": 0.0232,
+    "single_bid_known": 1375,
+    "single_bid_rate": 0.1949
+   },
+   "2026": {
+    "contracts": 1534,
+    "amount_median": 109757.0,
+    "without_competition": 0.043,
+    "single_bid_known": 1051,
+    "single_bid_rate": 0.1722
+   }
+  },
+  "04": {
+   "name": "Alpes-de-Haute-Provence",
+   "region": "Provence-Alpes-Côte d'Azur",
+   "all": {
+    "contracts": 4745,
+    "amount_median": 91145.0,
+    "without_competition": 0.0314,
+    "single_bid_known": 1948,
+    "single_bid_rate": 0.2849
+   },
+   "2019": {
+    "contracts": 353,
+    "amount_median": 60000.0,
+    "without_competition": 0.0198,
+    "single_bid_known": 1,
+    "single_bid_rate": 0.0
+   },
+   "2020": {
+    "contracts": 432,
+    "amount_median": 80000.0,
+    "without_competition": 0.0162,
+    "single_bid_known": 0,
+    "single_bid_rate": null
+   },
+   "2021": {
+    "contracts": 421,
+    "amount_median": 68080.0,
+    "without_competition": 0.0285,
+    "single_bid_known": 3,
+    "single_bid_rate": 0.3333
+   },
+   "2022": {
+    "contracts": 427,
+    "amount_median": 73933.0,
+    "without_competition": 0.007,
+    "single_bid_known": 10,
+    "single_bid_rate": 0.4
+   },
+   "2023": {
+    "contracts": 602,
+    "amount_median": 99845.0,
+    "without_competition": 0.0249,
+    "single_bid_known": 73,
+    "single_bid_rate": 0.274
+   },
+   "2024": {
+    "contracts": 673,
+    "amount_median": 92902.0,
+    "without_competition": 0.0342,
+    "single_bid_known": 514,
+    "single_bid_rate": 0.2743
+   },
+   "2025": {
+    "contracts": 679,
+    "amount_median": 109126.0,
+    "without_competition": 0.0545,
+    "single_bid_known": 449,
+    "single_bid_rate": 0.2361
+   },
+   "2026": {
+    "contracts": 1158,
+    "amount_median": 118797.0,
+    "without_competition": 0.0389,
+    "single_bid_known": 898,
+    "single_bid_rate": 0.3151
+   }
+  },
+  "05": {
+   "name": "Hautes-Alpes",
+   "region": "Provence-Alpes-Côte d'Azur",
+   "all": {
+    "contracts": 8019,
+    "amount_median": 120000.0,
+    "without_competition": 0.0309,
+    "single_bid_known": 2470,
+    "single_bid_rate": 0.2522
+   },
+   "2019": {
+    "contracts": 534,
+    "amount_median": 59504.0,
+    "without_competition": 0.0375,
+    "single_bid_known": 0,
+    "single_bid_rate": null
+   },
+   "2020": {
+    "contracts": 540,
+    "amount_median": 100773.0,
+    "without_competition": 0.0222,
+    "single_bid_known": 2,
+    "single_bid_rate": 0.5
+   },
+   "2021": {
+    "contracts": 836,
+    "amount_median": 88869.0,
+    "without_competition": 0.0287,
+    "single_bid_known": 6,
+    "single_bid_rate": 0.3333
+   },
+   "2022": {
+    "contracts": 882,
+    "amount_median": 110000.0,
+    "without_competition": 0.0488,
+    "single_bid_known": 8,
+    "single_bid_rate": 0.625
+   },
+   "2023": {
+    "contracts": 1568,
+    "amount_median": 151500.0,
+    "without_competition": 0.0319,
+    "single_bid_known": 96,
+    "single_bid_rate": 0.3542
+   },
+   "2024": {
+    "contracts": 1162,
+    "amount_median": 120000.0,
+    "without_competition": 0.0241,
+    "single_bid_known": 633,
+    "single_bid_rate": 0.2954
+   },
+   "2025": {
+    "contracts": 1162,
+    "amount_median": 130000.0,
+    "without_competition": 0.0284,
+    "single_bid_known": 809,
+    "single_bid_rate": 0.2522
+   },
+   "2026": {
+    "contracts": 1335,
+    "amount_median": 154000.0,
+    "without_competition": 0.0285,
+    "single_bid_known": 916,
+    "single_bid_rate": 0.2074
+   }
+  },
+  "06": {
+   "name": "Alpes-Maritimes",
+   "region": "Provence-Alpes-Côte d'Azur",
+   "all": {
+    "contracts": 39659,
+    "amount_median": 184228.0,
+    "without_competition": 0.0745,
+    "single_bid_known": 8329,
+    "single_bid_rate": 0.2777
+   },
+   "2019": {
+    "contracts": 2150,
+    "amount_median": 123729.0,
+    "without_competition": 0.0786,
+    "single_bid_known": 2,
+    "single_bid_rate": 1.0
+   },
+   "2020": {
+    "contracts": 2879,
+    "amount_median": 172442.0,
+    "without_competition": 0.0775,
+    "single_bid_known": 4,
+    "single_bid_rate": 0.75
+   },
+   "2021": {
+    "contracts": 5077,
+    "amount_median": 200000.0,
+    "without_competition": 0.0683,
+    "single_bid_known": 22,
+    "single_bid_rate": 0.5455
+   },
+   "2022": {
+    "contracts": 6404,
+    "amount_median": 216000.0,
+    "without_competition": 0.0676,
+    "single_bid_known": 45,
+    "single_bid_rate": 0.5778
+   },
+   "2023": {
+    "contracts": 6780,
+    "amount_median": 200000.0,
+    "without_competition": 0.0646,
+    "single_bid_known": 167,
+    "single_bid_rate": 0.3593
+   },
+   "2024": {
+    "contracts": 4932,
+    "amount_median": 134460.0,
+    "without_competition": 0.0801,
+    "single_bid_known": 2065,
+    "single_bid_rate": 0.2683
+   },
+   "2025": {
+    "contracts": 5095,
+    "amount_median": 133083.0,
+    "without_competition": 0.0921,
+    "single_bid_known": 2701,
+    "single_bid_rate": 0.2832
+   },
+   "2026": {
+    "contracts": 6342,
+    "amount_median": 212000.0,
+    "without_competition": 0.076,
+    "single_bid_known": 3323,
+    "single_bid_rate": 0.2681
+   }
+  },
+  "07": {
+   "name": "Ardèche",
+   "region": "Auvergne-Rhône-Alpes",
+   "all": {
+    "contracts": 8018,
+    "amount_median": 90000.0,
+    "without_competition": 0.0241,
+    "single_bid_known": 3310,
+    "single_bid_rate": 0.1801
+   },
+   "2019": {
+    "contracts": 713,
+    "amount_median": 55172.0,
+    "without_competition": 0.0,
+    "single_bid_known": 1,
+    "single_bid_rate": 0.0
+   },
+   "2020": {
+    "contracts": 553,
+    "amount_median": 74172.0,
+    "without_competition": 0.0,
+    "single_bid_known": 2,
+    "single_bid_rate": 0.5
+   },
+   "2021": {
+    "contracts": 629,
+    "amount_median": 69841.0,
+    "without_competition": 0.0,
+    "single_bid_known": 5,
+    "single_bid_rate": 0.8
+   },
+   "2022": {
+    "contracts": 698,
+    "amount_median": 112530.0,
+    "without_competition": 0.0086,
+    "single_bid_known": 9,
+    "single_bid_rate": 0.4444
+   },
+   "2023": {
+    "contracts": 1198,
+    "amount_median": 108600.0,
+    "without_competition": 0.0359,
+    "single_bid_known": 70,
+    "single_bid_rate": 0.3
+   },
+   "2024": {
+    "contracts": 1484,
+    "amount_median": 82139.0,
+    "without_competition": 0.0276,
+    "single_bid_known": 1050,
+    "single_bid_rate": 0.2238
+   },
+   "2025": {
+    "contracts": 1426,
+    "amount_median": 94656.0,
+    "without_competition": 0.04,
+    "single_bid_known": 1080,
+    "single_bid_rate": 0.1713
+   },
+   "2026": {
+    "contracts": 1317,
+    "amount_median": 114806.0,
+    "without_competition": 0.0349,
+    "single_bid_known": 1093,
+    "single_bid_rate": 0.1336
+   }
+  },
+  "08": {
+   "name": "Ardennes",
+   "region": "Grand Est",
+   "all": {
+    "contracts": 3981,
+    "amount_median": 100000.0,
+    "without_competition": 0.0274,
+    "single_bid_known": 2016,
+    "single_bid_rate": 0.2103
+   },
+   "2019": {
+    "contracts": 133,
+    "amount_median": 60870.0,
+    "without_competition": 0.0,
+    "single_bid_known": 1,
+    "single_bid_rate": 0.0
+   },
+   "2020": {
+    "contracts": 318,
+    "amount_median": 85474.0,
+    "without_competition": 0.0,
+    "single_bid_known": 0,
+    "single_bid_rate": null
+   },
+   "2021": {
+    "contracts": 327,
+    "amount_median": 60000.0,
+    "without_competition": 0.0336,
+    "single_bid_known": 0,
+    "single_bid_rate": null
+   },
+   "2022": {
+    "contracts": 329,
+    "amount_median": 80000.0,
+    "without_competition": 0.0152,
+    "single_bid_known": 0,
+    "single_bid_rate": null
+   },
+   "2023": {
+    "contracts": 434,
+    "amount_median": 86676.0,
+    "without_competition": 0.0184,
+    "single_bid_known": 27,
+    "single_bid_rate": 0.2593
+   },
+   "2024": {
+    "contracts": 640,
+    "amount_median": 123823.0,
+    "without_competition": 0.0281,
+    "single_bid_known": 532,
+    "single_bid_rate": 0.2406
+   },
+   "2025": {
+    "contracts": 827,
+    "amount_median": 105558.0,
+    "without_competition": 0.0423,
+    "single_bid_known": 722,
+    "single_bid_rate": 0.2091
+   },
+   "2026": {
+    "contracts": 973,
+    "amount_median": 154658.0,
+    "without_competition": 0.0329,
+    "single_bid_known": 734,
+    "single_bid_rate": 0.188
+   }
+  },
+  "09": {
+   "name": "Ariège",
+   "region": "Occitanie",
+   "all": {
+    "contracts": 7480,
+    "amount_median": 105040.0,
+    "without_competition": 0.0497,
+    "single_bid_known": 2455,
+    "single_bid_rate": 0.2273
+   },
+   "2019": {
+    "contracts": 479,
+    "amount_median": 80000.0,
+    "without_competition": 0.0459,
+    "single_bid_known": 6,
+    "single_bid_rate": 0.6667
+   },
+   "2020": {
+    "contracts": 500,
+    "amount_median": 80000.0,
+    "without_competition": 0.076,
+    "single_bid_known": 2,
+    "single_bid_rate": 0.0
+   },
+   "2021": {
+    "contracts": 724,
+    "amount_median": 100000.0,
+    "without_competition": 0.0401,
+    "single_bid_known": 1,
+    "single_bid_rate": 1.0
+   },
+   "2022": {
+    "contracts": 1268,
+    "amount_median": 175472.0,
+    "without_competition": 0.0371,
+    "single_bid_known": 5,
+    "single_bid_rate": 0.4
+   },
+   "2023": {
+    "contracts": 1200,
+    "amount_median": 101655.0,
+    "without_competition": 0.03,
+    "single_bid_known": 91,
+    "single_bid_rate": 0.2857
+   },
+   "2024": {
+    "contracts": 1058,
+    "amount_median": 99710.0,
+    "without_competition": 0.0605,
+    "single_bid_known": 717,
+    "single_bid_rate": 0.2706
+   },
+   "2025": {
+    "contracts": 1141,
+    "amount_median": 106977.0,
+    "without_competition": 0.0605,
+    "single_bid_known": 846,
+    "single_bid_rate": 0.2281
+   },
+   "2026": {
+    "contracts": 1110,
+    "amount_median": 120000.0,
+    "without_competition": 0.0604,
+    "single_bid_known": 787,
+    "single_bid_rate": 0.1753
+   }
+  },
+  "10": {
+   "name": "Aube",
+   "region": "Grand Est",
+   "all": {
+    "contracts": 7768,
+    "amount_median": 100000.0,
+    "without_competition": 0.0736,
+    "single_bid_known": 2832,
+    "single_bid_rate": 0.2027
+   },
+   "2019": {
+    "contracts": 561,
+    "amount_median": 27504.0,
+    "without_competition": 0.0089,
+    "single_bid_known": 0,
+    "single_bid_rate": null
+   },
+   "2020": {
+    "contracts": 605,
+    "amount_median": 55825.0,
+    "without_competition": 0.1074,
+    "single_bid_known": 0,
+    "single_bid_rate": null
+   },
+   "2021": {
+    "contracts": 819,
+    "amount_median": 120000.0,
+    "without_competition": 0.0549,
+    "single_bid_known": 1,
+    "single_bid_rate": 0.0
+   },
+   "2022": {
+    "contracts": 703,
+    "amount_median": 133144.0,
+    "without_competition": 0.0427,
+    "single_bid_known": 6,
+    "single_bid_rate": 0.1667
+   },
+   "2023": {
+    "contracts": 836,
+    "amount_median": 120000.0,
+    "without_competition": 0.0275,
+    "single_bid_known": 15,
+    "single_bid_rate": 0.1333
+   },
+   "2024": {
+    "contracts": 1509,
+    "amount_median": 95000.0,
+    "without_competition": 0.0928,
+    "single_bid_known": 947,
+    "single_bid_rate": 0.1753
+   },
+   "2025": {
+    "contracts": 1351,
+    "amount_median": 113493.0,
+    "without_competition": 0.1044,
+    "single_bid_known": 926,
+    "single_bid_rate": 0.2149
+   },
+   "2026": {
+    "contracts": 1384,
+    "amount_median": 130000.0,
+    "without_competition": 0.0889,
+    "single_bid_known": 937,
+    "single_bid_rate": 0.2199
+   }
+  },
+  "11": {
+   "name": "Aude",
+   "region": "Occitanie",
+   "all": {
+    "contracts": 9777,
+    "amount_median": 100000.0,
+    "without_competition": 0.0512,
+    "single_bid_known": 4021,
+    "single_bid_rate": 0.2067
+   },
+   "2019": {
+    "contracts": 331,
+    "amount_median": 64447.0,
+    "without_competition": 0.0695,
+    "single_bid_known": 0,
+    "single_bid_rate": null
+   },
+   "2020": {
+    "contracts": 686,
+    "amount_median": 100000.0,
+    "without_competition": 0.0394,
+    "single_bid_known": 1,
+    "single_bid_rate": 0.0
+   },
+   "2021": {
+    "contracts": 900,
+    "amount_median": 99500.0,
+    "without_competition": 0.0444,
+    "single_bid_known": 14,
+    "single_bid_rate": 0.0
+   },
+   "2022": {
+    "contracts": 1583,
+    "amount_median": 100000.0,
+    "without_competition": 0.0366,
+    "single_bid_known": 15,
+    "single_bid_rate": 0.1333
+   },
+   "2023": {
+    "contracts": 1642,
+    "amount_median": 92087.0,
+    "without_competition": 0.0378,
+    "single_bid_known": 73,
+    "single_bid_rate": 0.3425
+   },
+   "2024": {
+    "contracts": 1905,
+    "amount_median": 92005.0,
+    "without_competition": 0.064,
+    "single_bid_known": 1488,
+    "single_bid_rate": 0.2023
+   },
+   "2025": {
+    "contracts": 1515,
+    "amount_median": 92900.0,
+    "without_competition": 0.0634,
+    "single_bid_known": 1347,
+    "single_bid_rate": 0.2324
+   },
+   "2026": {
+    "contracts": 1215,
+    "amount_median": 140815.0,
+    "without_competition": 0.0601,
+    "single_bid_known": 1083,
+    "single_bid_rate": 0.1754
+   }
+  },
+  "12": {
+   "name": "Aveyron",
+   "region": "Occitanie",
+   "all": {
+    "contracts": 7171,
+    "amount_median": 102191.0,
+    "without_competition": 0.0137,
+    "single_bid_known": 2541,
+    "single_bid_rate": 0.2861
+   },
+   "2019": {
+    "contracts": 219,
+    "amount_median": 50115.0,
+    "without_competition": 0.0,
+    "single_bid_known": 0,
+    "single_bid_rate": null
+   },
+   "2020": {
+    "contracts": 633,
+    "amount_median": 70000.0,
+    "without_competition": 0.0,
+    "single_bid_known": 1,
+    "single_bid_rate": 0.0
+   },
+   "2021": {
+    "contracts": 868,
+    "amount_median": 84000.0,
+    "without_competition": 0.0046,
+    "single_bid_known": 3,
+    "single_bid_rate": 1.0
+   },
+   "2022": {
+    "contracts": 962,
+    "amount_median": 101813.0,
+    "without_competition": 0.0104,
+    "single_bid_known": 5,
+    "single_bid_rate": 0.2
+   },
+   "2023": {
+    "contracts": 1322,
+    "amount_median": 102077.0,
+    "without_competition": 0.0061,
+    "single_bid_known": 55,
+    "single_bid_rate": 0.5273
+   },
+   "2024": {
+    "contracts": 1085,
+    "amount_median": 115566.0,
+    "without_competition": 0.0203,
+    "single_bid_known": 763,
+    "single_bid_rate": 0.2713
+   },
+   "2025": {
+    "contracts": 1145,
+    "amount_median": 120000.0,
+    "without_competition": 0.0271,
+    "single_bid_known": 915,
+    "single_bid_rate": 0.3104
+   },
+   "2026": {
+    "contracts": 937,
+    "amount_median": 130000.0,
+    "without_competition": 0.0245,
+    "single_bid_known": 799,
+    "single_bid_rate": 0.2541
+   }
+  },
+  "13": {
+   "name": "Bouches-du-Rhône",
+   "region": "Provence-Alpes-Côte d'Azur",
+   "all": {
+    "contracts": 59333,
+    "amount_median": 100000.0,
+    "without_competition": 0.0625,
+    "single_bid_known": 21723,
+    "single_bid_rate": 0.3042
+   },
+   "2019": {
+    "contracts": 3730,
+    "amount_median": 82700.0,
+    "without_competition": 0.0161,
+    "single_bid_known": 2,
+    "single_bid_rate": 1.0
+   },
+   "2020": {
+    "contracts": 4521,
+    "amount_median": 93867.0,
+    "without_competition": 0.0241,
+    "single_bid_known": 261,
+    "single_bid_rate": 0.0383
+   },
+   "2021": {
+    "contracts": 6078,
+    "amount_median": 115000.0,
+    "without_competition": 0.0441,
+    "single_bid_known": 280,
+    "single_bid_rate": 0.0464
+   },
+   "2022": {
+    "contracts": 7994,
+    "amount_median": 134400.0,
+    "without_competition": 0.032,
+    "single_bid_known": 297,
+    "single_bid_rate": 0.0976
+   },
+   "2023": {
+    "contracts": 9857,
+    "amount_median": 58104.0,
+    "without_competition": 0.0274,
+    "single_bid_known": 991,
+    "single_bid_rate": 0.1352
+   },
+   "2024": {
+    "contracts": 9765,
+    "amount_median": 92400.0,
+    "without_competition": 0.1065,
+    "single_bid_known": 6744,
+    "single_bid_rate": 0.3338
+   },
+   "2025": {
+    "contracts": 9728,
+    "amount_median": 103405.0,
+    "without_competition": 0.1042,
+    "single_bid_known": 7584,
+    "single_bid_rate": 0.3337
+   },
+   "2026": {
+    "contracts": 7660,
+    "amount_median": 149838.0,
+    "without_competition": 0.0899,
+    "single_bid_known": 5564,
+    "single_bid_rate": 0.2946
+   }
+  },
+  "14": {
+   "name": "Calvados",
+   "region": "Normandie",
+   "all": {
+    "contracts": 24857,
+    "amount_median": 111481.0,
+    "without_competition": 0.0504,
+    "single_bid_known": 8867,
+    "single_bid_rate": 0.2057
+   },
+   "2019": {
+    "contracts": 1957,
+    "amount_median": 54596.0,
+    "without_competition": 0.021,
+    "single_bid_known": 0,
+    "single_bid_rate": null
+   },
+   "2020": {
+    "contracts": 1800,
+    "amount_median": 85735.0,
+    "without_competition": 0.0306,
+    "single_bid_known": 0,
+    "single_bid_rate": null
+   },
+   "2021": {
+    "contracts": 2793,
+    "amount_median": 100000.0,
+    "without_competition": 0.029,
+    "single_bid_known": 5,
+    "single_bid_rate": 0.6
+   },
+   "2022": {
+    "contracts": 3299,
+    "amount_median": 136000.0,
+    "without_competition": 0.043,
+    "single_bid_known": 55,
+    "single_bid_rate": 0.3273
+   },
+   "2023": {
+    "contracts": 3569,
+    "amount_median": 123431.0,
+    "without_competition": 0.0412,
+    "single_bid_known": 328,
+    "single_bid_rate": 0.2104
+   },
+   "2024": {
+    "contracts": 3876,
+    "amount_median": 115970.0,
+    "without_competition": 0.0735,
+    "single_bid_known": 2700,
+    "single_bid_rate": 0.2144
+   },
+   "2025": {
+    "contracts": 4172,
+    "amount_median": 120000.0,
+    "without_competition": 0.0599,
+    "single_bid_known": 3274,
+    "single_bid_rate": 0.1933
+   },
+   "2026": {
+    "contracts": 3391,
+    "amount_median": 125406.0,
+    "without_competition": 0.074,
+    "single_bid_known": 2505,
+    "single_bid_rate": 0.2084
+   }
+  },
+  "15": {
+   "name": "Cantal",
+   "region": "Auvergne-Rhône-Alpes",
+   "all": {
+    "contracts": 4779,
+    "amount_median": 85000.0,
+    "without_competition": 0.0569,
+    "single_bid_known": 1079,
+    "single_bid_rate": 0.2159
+   },
+   "2019": {
+    "contracts": 466,
+    "amount_median": 44750.0,
+    "without_competition": 0.0043,
+    "single_bid_known": 0,
+    "single_bid_rate": null
+   },
+   "2020": {
+    "contracts": 508,
+    "amount_median": 60000.0,
+    "without_competition": 0.0118,
+    "single_bid_known": 0,
+    "single_bid_rate": null
+   },
+   "2021": {
+    "contracts": 663,
+    "amount_median": 74078.0,
+    "without_competition": 0.0226,
+    "single_bid_known": 1,
+    "single_bid_rate": 0.0
+   },
+   "2022": {
+    "contracts": 452,
+    "amount_median": 100377.0,
+    "without_competition": 0.042,
+    "single_bid_known": 2,
+    "single_bid_rate": 0.5
+   },
+   "2023": {
+    "contracts": 649,
+    "amount_median": 115260.0,
+    "without_competition": 0.0647,
+    "single_bid_known": 24,
+    "single_bid_rate": 0.3333
+   },
+   "2024": {
+    "contracts": 744,
+    "amount_median": 100952.0,
+    "without_competition": 0.1022,
+    "single_bid_known": 368,
+    "single_bid_rate": 0.2337
+   },
+   "2025": {
+    "contracts": 675,
+    "amount_median": 87870.0,
+    "without_competition": 0.0978,
+    "single_bid_known": 366,
+    "single_bid_rate": 0.2268
+   },
+   "2026": {
+    "contracts": 622,
+    "amount_median": 105408.0,
+    "without_competition": 0.074,
+    "single_bid_known": 318,
+    "single_bid_rate": 0.173
+   }
+  },
+  "16": {
+   "name": "Charente",
+   "region": "Nouvelle-Aquitaine",
+   "all": {
+    "contracts": 8630,
+    "amount_median": 70000.0,
+    "without_competition": 0.0366,
+    "single_bid_known": 3654,
+    "single_bid_rate": 0.2105
+   },
+   "2019": {
+    "contracts": 811,
+    "amount_median": 41667.0,
+    "without_competition": 0.0308,
+    "single_bid_known": 0,
+    "single_bid_rate": null
+   },
+   "2020": {
+    "contracts": 961,
+    "amount_median": 39736.0,
+    "without_competition": 0.0156,
+    "single_bid_known": 57,
+    "single_bid_rate": 0.0526
+   },
+   "2021": {
+    "contracts": 1073,
+    "amount_median": 54662.0,
+    "without_competition": 0.0196,
+    "single_bid_known": 164,
+    "single_bid_rate": 0.0061
+   },
+   "2022": {
+    "contracts": 901,
+    "amount_median": 58007.0,
+    "without_competition": 0.0189,
+    "single_bid_known": 82,
+    "single_bid_rate": 0.061
+   },
+   "2023": {
+    "contracts": 875,
+    "amount_median": 64075.0,
+    "without_competition": 0.0206,
+    "single_bid_known": 200,
+    "single_bid_rate": 0.265
+   },
+   "2024": {
+    "contracts": 1430,
+    "amount_median": 75367.0,
+    "without_competition": 0.0503,
+    "single_bid_known": 1165,
+    "single_bid_rate": 0.1931
+   },
+   "2025": {
+    "contracts": 1322,
+    "amount_median": 87090.0,
+    "without_competition": 0.053,
+    "single_bid_known": 1051,
+    "single_bid_rate": 0.1751
+   },
+   "2026": {
+    "contracts": 1257,
+    "amount_median": 107786.0,
+    "without_competition": 0.0621,
+    "single_bid_known": 935,
+    "single_bid_rate": 0.3187
+   }
+  },
+  "17": {
+   "name": "Charente-Maritime",
+   "region": "Nouvelle-Aquitaine",
+   "all": {
+    "contracts": 12606,
+    "amount_median": 100553.0,
+    "without_competition": 0.0409,
+    "single_bid_known": 4005,
+    "single_bid_rate": 0.2155
+   },
+   "2019": {
+    "contracts": 880,
+    "amount_median": 104440.0,
+    "without_competition": 0.0205,
+    "single_bid_known": 0,
+    "single_bid_rate": null
+   },
+   "2020": {
+    "contracts": 1084,
+    "amount_median": 98270.0,
+    "without_competition": 0.0037,
+    "single_bid_known": 8,
+    "single_bid_rate": 0.0
+   },
+   "2021": {
+    "contracts": 1582,
+    "amount_median": 95952.0,
+    "without_competition": 0.0107,
+    "single_bid_known": 17,
+    "single_bid_rate": 0.1765
+   },
+   "2022": {
+    "contracts": 1721,
+    "amount_median": 86125.0,
+    "without_competition": 0.0116,
+    "single_bid_known": 15,
+    "single_bid_rate": 0.2667
+   },
+   "2023": {
+    "contracts": 1532,
+    "amount_median": 106000.0,
+    "without_competition": 0.0183,
+    "single_bid_known": 113,
+    "single_bid_rate": 0.3009
+   },
+   "2024": {
+    "contracts": 1928,
+    "amount_median": 100000.0,
+    "without_competition": 0.082,
+    "single_bid_known": 1284,
+    "single_bid_rate": 0.2757
+   },
+   "2025": {
+    "contracts": 2123,
+    "amount_median": 102300.0,
+    "without_competition": 0.073,
+    "single_bid_known": 1518,
+    "single_bid_rate": 0.1976
+   },
+   "2026": {
+    "contracts": 1756,
+    "amount_median": 129079.0,
+    "without_competition": 0.0661,
+    "single_bid_known": 1050,
+    "single_bid_rate": 0.16
+   }
+  },
+  "18": {
+   "name": "Cher",
+   "region": "Centre-Val de Loire",
+   "all": {
+    "contracts": 6208,
+    "amount_median": 81409.0,
+    "without_competition": 0.0271,
+    "single_bid_known": 1937,
+    "single_bid_rate": 0.2664
+   },
+   "2019": {
+    "contracts": 454,
+    "amount_median": 49636.0,
+    "without_competition": 0.0,
+    "single_bid_known": 1,
+    "single_bid_rate": 0.0
+   },
+   "2020": {
+    "contracts": 575,
+    "amount_median": 57595.0,
+    "without_competition": 0.0122,
+    "single_bid_known": 0,
+    "single_bid_rate": null
+   },
+   "2021": {
+    "contracts": 842,
+    "amount_median": 70613.0,
+    "without_competition": 0.0071,
+    "single_bid_known": 3,
+    "single_bid_rate": 0.0
+   },
+   "2022": {
+    "contracts": 925,
+    "amount_median": 75413.0,
+    "without_competition": 0.0086,
+    "single_bid_known": 20,
+    "single_bid_rate": 0.35
+   },
+   "2023": {
+    "contracts": 777,
+    "amount_median": 87600.0,
+    "without_competition": 0.0245,
+    "single_bid_known": 49,
+    "single_bid_rate": 0.3878
+   },
+   "2024": {
+    "contracts": 956,
+    "amount_median": 88000.0,
+    "without_competition": 0.0533,
+    "single_bid_known": 681,
+    "single_bid_rate": 0.3025
+   },
+   "2025": {
+    "contracts": 884,
+    "amount_median": 90000.0,
+    "without_competition": 0.0498,
+    "single_bid_known": 658,
+    "single_bid_rate": 0.2766
+   },
+   "2026": {
+    "contracts": 795,
+    "amount_median": 146603.0,
+    "without_competition": 0.0415,
+    "single_bid_known": 525,
+    "single_bid_rate": 0.1943
+   }
+  },
+  "19": {
+   "name": "Corrèze",
+   "region": "Nouvelle-Aquitaine",
+   "all": {
+    "contracts": 4524,
+    "amount_median": 79519.0,
+    "without_competition": 0.0416,
+    "single_bid_known": 1517,
+    "single_bid_rate": 0.1813
+   },
+   "2019": {
+    "contracts": 319,
+    "amount_median": 49530.0,
+    "without_competition": 0.0063,
+    "single_bid_known": 0,
+    "single_bid_rate": null
+   },
+   "2020": {
+    "contracts": 483,
+    "amount_median": 47160.0,
+    "without_competition": 0.0021,
+    "single_bid_known": 10,
+    "single_bid_rate": 0.0
+   },
+   "2021": {
+    "contracts": 635,
+    "amount_median": 40808.0,
+    "without_competition": 0.0299,
+    "single_bid_known": 3,
+    "single_bid_rate": 0.0
+   },
+   "2022": {
+    "contracts": 669,
+    "amount_median": 100000.0,
+    "without_competition": 0.0359,
+    "single_bid_known": 4,
+    "single_bid_rate": 0.5
+   },
+   "2023": {
+    "contracts": 661,
+    "amount_median": 114893.0,
+    "without_competition": 0.0348,
+    "single_bid_known": 47,
+    "single_bid_rate": 0.2979
+   },
+   "2024": {
+    "contracts": 655,
+    "amount_median": 79081.0,
+    "without_competition": 0.0534,
+    "single_bid_known": 537,
+    "single_bid_rate": 0.1937
+   },
+   "2025": {
+    "contracts": 540,
+    "amount_median": 101933.0,
+    "without_competition": 0.0685,
+    "single_bid_known": 449,
+    "single_bid_rate": 0.167
+   },
+   "2026": {
+    "contracts": 562,
+    "amount_median": 115618.0,
+    "without_competition": 0.0836,
+    "single_bid_known": 467,
+    "single_bid_rate": 0.1713
+   }
+  },
+  "21": {
+   "name": "Côte-d'Or",
+   "region": "Bourgogne-Franche-Comté",
+   "all": {
+    "contracts": 15453,
+    "amount_median": 79975.0,
+    "without_competition": 0.0364,
+    "single_bid_known": 6237,
+    "single_bid_rate": 0.1969
+   },
+   "2019": {
+    "contracts": 581,
+    "amount_median": 62742.0,
+    "without_competition": 0.0086,
+    "single_bid_known": 5,
+    "single_bid_rate": 0.4
+   },
+   "2020": {
+    "contracts": 1628,
+    "amount_median": 39314.0,
+    "without_competition": 0.0031,
+    "single_bid_known": 192,
+    "single_bid_rate": 0.0417
+   },
+   "2021": {
+    "contracts": 2010,
+    "amount_median": 58762.0,
+    "without_competition": 0.0095,
+    "single_bid_known": 166,
+    "single_bid_rate": 0.0422
+   },
+   "2022": {
+    "contracts": 2125,
+    "amount_median": 75173.0,
+    "without_competition": 0.0071,
+    "single_bid_known": 161,
+    "single_bid_rate": 0.0807
+   },
+   "2023": {
+    "contracts": 2120,
+    "amount_median": 99580.0,
+    "without_competition": 0.0156,
+    "single_bid_known": 331,
+    "single_bid_rate": 0.1873
+   },
+   "2024": {
+    "contracts": 2672,
+    "amount_median": 100002.0,
+    "without_competition": 0.0464,
+    "single_bid_known": 2085,
+    "single_bid_rate": 0.2082
+   },
+   "2025": {
+    "contracts": 2342,
+    "amount_median": 92400.0,
+    "without_competition": 0.0841,
+    "single_bid_known": 1822,
+    "single_bid_rate": 0.2267
+   },
+   "2026": {
+    "contracts": 1975,
+    "amount_median": 90688.0,
+    "without_competition": 0.083,
+    "single_bid_known": 1475,
+    "single_bid_rate": 0.1959
+   }
+  },
+  "22": {
+   "name": "Côtes-d'Armor",
+   "region": "Bretagne",
+   "all": {
+    "contracts": 18756,
+    "amount_median": 75365.0,
+    "without_competition": 0.0257,
+    "single_bid_known": 8094,
+    "single_bid_rate": 0.1579
+   },
+   "2019": {
+    "contracts": 391,
+    "amount_median": 39900.0,
+    "without_competition": 0.0128,
+    "single_bid_known": 0,
+    "single_bid_rate": null
+   },
+   "2020": {
+    "contracts": 1818,
+    "amount_median": 50400.0,
+    "without_competition": 0.0138,
+    "single_bid_known": 202,
+    "single_bid_rate": 0.0347
+   },
+   "2021": {
+    "contracts": 2567,
+    "amount_median": 60490.0,
+    "without_competition": 0.0097,
+    "single_bid_known": 380,
+    "single_bid_rate": 0.0395
+   },
+   "2022": {
+    "contracts": 2451,
+    "amount_median": 66874.0,
+    "without_competition": 0.0135,
+    "single_bid_known": 336,
+    "single_bid_rate": 0.0595
+   },
+   "2023": {
+    "contracts": 2658,
+    "amount_median": 70503.0,
+    "without_competition": 0.0113,
+    "single_bid_known": 474,
+    "single_bid_rate": 0.1055
+   },
+   "2024": {
+    "contracts": 3123,
+    "amount_median": 86814.0,
+    "without_competition": 0.0339,
+    "single_bid_known": 2333,
+    "single_bid_rate": 0.1565
+   },
+   "2025": {
+    "contracts": 2902,
+    "amount_median": 85703.0,
+    "without_competition": 0.052,
+    "single_bid_known": 2124,
+    "single_bid_rate": 0.1935
+   },
+   "2026": {
+    "contracts": 2846,
+    "amount_median": 102080.0,
+    "without_competition": 0.0376,
+    "single_bid_known": 2245,
+    "single_bid_rate": 0.1826
+   }
+  },
+  "23": {
+   "name": "Creuse",
+   "region": "Nouvelle-Aquitaine",
+   "all": {
+    "contracts": 1652,
+    "amount_median": 84384.0,
+    "without_competition": 0.0254,
+    "single_bid_known": 445,
+    "single_bid_rate": 0.1978
+   },
+   "2019": {
+    "contracts": 185,
+    "amount_median": 44643.0,
+    "without_competition": 0.0054,
+    "single_bid_known": 0,
+    "single_bid_rate": null
+   },
+   "2020": {
+    "contracts": 217,
+    "amount_median": 78816.0,
+    "without_competition": 0.0369,
+    "single_bid_known": 0,
+    "single_bid_rate": null
+   },
+   "2021": {
+    "contracts": 221,
+    "amount_median": 65900.0,
+    "without_competition": 0.009,
+    "single_bid_known": 2,
+    "single_bid_rate": 0.5
+   },
+   "2022": {
+    "contracts": 190,
+    "amount_median": 95000.0,
+    "without_competition": 0.0211,
+    "single_bid_known": 16,
+    "single_bid_rate": 0.1875
+   },
+   "2023": {
+    "contracts": 154,
+    "amount_median": 105647.0,
+    "without_competition": 0.0065,
+    "single_bid_known": 15,
+    "single_bid_rate": 0.2
+   },
+   "2024": {
+    "contracts": 168,
+    "amount_median": 79881.0,
+    "without_competition": 0.0179,
+    "single_bid_known": 105,
+    "single_bid_rate": 0.2571
+   },
+   "2025": {
+    "contracts": 270,
+    "amount_median": 92788.0,
+    "without_competition": 0.0444,
+    "single_bid_known": 159,
+    "single_bid_rate": 0.2138
+   },
+   "2026": {
+    "contracts": 247,
+    "amount_median": 106386.0,
+    "without_competition": 0.0445,
+    "single_bid_known": 148,
+    "single_bid_rate": 0.1351
+   }
+  },
+  "24": {
+   "name": "Dordogne",
+   "region": "Nouvelle-Aquitaine",
+   "all": {
+    "contracts": 7792,
+    "amount_median": 82776.0,
+    "without_competition": 0.0212,
+    "single_bid_known": 2640,
+    "single_bid_rate": 0.2197
+   },
+   "2019": {
+    "contracts": 503,
+    "amount_median": 65230.0,
+    "without_competition": 0.002,
+    "single_bid_known": 1,
+    "single_bid_rate": 0.0
+   },
+   "2020": {
+    "contracts": 728,
+    "amount_median": 68222.0,
+    "without_competition": 0.0137,
+    "single_bid_known": 2,
+    "single_bid_rate": 1.0
+   },
+   "2021": {
+    "contracts": 926,
+    "amount_median": 71347.0,
+    "without_competition": 0.0011,
+    "single_bid_known": 9,
+    "single_bid_rate": 0.3333
+   },
+   "2022": {
+    "contracts": 1097,
+    "amount_median": 90000.0,
+    "without_competition": 0.0073,
+    "single_bid_known": 8,
+    "single_bid_rate": 0.25
+   },
+   "2023": {
+    "contracts": 1043,
+    "amount_median": 90000.0,
+    "without_competition": 0.0115,
+    "single_bid_known": 92,
+    "single_bid_rate": 0.2935
+   },
+   "2024": {
+    "contracts": 1228,
+    "amount_median": 79750.0,
+    "without_competition": 0.0423,
+    "single_bid_known": 815,
+    "single_bid_rate": 0.2135
+   },
+   "2025": {
+    "contracts": 1156,
+    "amount_median": 82239.0,
+    "without_competition": 0.0407,
+    "single_bid_known": 879,
+    "single_bid_rate": 0.2765
+   },
+   "2026": {
+    "contracts": 1111,
+    "amount_median": 107581.0,
+    "without_competition": 0.0306,
+    "single_bid_known": 834,
+    "single_bid_rate": 0.1547
+   }
+  },
+  "25": {
+   "name": "Doubs",
+   "region": "Bourgogne-Franche-Comté",
+   "all": {
+    "contracts": 20512,
+    "amount_median": 120000.0,
+    "without_competition": 0.0177,
+    "single_bid_known": 7002,
+    "single_bid_rate": 0.1778
+   },
+   "2019": {
+    "contracts": 470,
+    "amount_median": 60000.0,
+    "without_competition": 0.0064,
+    "single_bid_known": 1,
+    "single_bid_rate": 0.0
+   },
+   "2020": {
+    "contracts": 1683,
+    "amount_median": 114340.0,
+    "without_competition": 0.0154,
+    "single_bid_known": 94,
+    "single_bid_rate": 0.0213
+   },
+   "2021": {
+    "contracts": 3402,
+    "amount_median": 103539.0,
+    "without_competition": 0.0085,
+    "single_bid_known": 386,
+    "single_bid_rate": 0.0337
+   },
+   "2022": {
+    "contracts": 3487,
+    "amount_median": 139250.0,
+    "without_competition": 0.0141,
+    "single_bid_known": 185,
+    "single_bid_rate": 0.1081
+   },
+   "2023": {
+    "contracts": 3135,
+    "amount_median": 127824.0,
+    "without_competition": 0.0156,
+    "single_bid_known": 350,
+    "single_bid_rate": 0.1429
+   },
+   "2024": {
+    "contracts": 3082,
+    "amount_median": 114274.0,
+    "without_competition": 0.0217,
+    "single_bid_known": 2091,
+    "single_bid_rate": 0.1803
+   },
+   "2025": {
+    "contracts": 2797,
+    "amount_median": 120000.0,
+    "without_competition": 0.0272,
+    "single_bid_known": 2197,
+    "single_bid_rate": 0.1966
+   },
+   "2026": {
+    "contracts": 2456,
+    "amount_median": 150000.0,
+    "without_competition": 0.0265,
+    "single_bid_known": 1698,
+    "single_bid_rate": 0.2067
+   }
+  },
+  "26": {
+   "name": "Drôme",
+   "region": "Auvergne-Rhône-Alpes",
+   "all": {
+    "contracts": 12647,
+    "amount_median": 91160.0,
+    "without_competition": 0.0767,
+    "single_bid_known": 4896,
+    "single_bid_rate": 0.1789
+   },
+   "2019": {
+    "contracts": 1193,
+    "amount_median": 60000.0,
+    "without_competition": 0.0436,
+    "single_bid_known": 2,
+    "single_bid_rate": 0.5
+   },
+   "2020": {
+    "contracts": 1085,
+    "amount_median": 74700.0,
+    "without_competition": 0.059,
+    "single_bid_known": 4,
+    "single_bid_rate": 0.0
+   },
+   "2021": {
+    "contracts": 1499,
+    "amount_median": 89000.0,
+    "without_competition": 0.066,
+    "single_bid_known": 5,
+    "single_bid_rate": 0.4
+   },
+   "2022": {
+    "contracts": 1482,
+    "amount_median": 97617.0,
+    "without_competition": 0.0499,
+    "single_bid_known": 20,
+    "single_bid_rate": 0.55
+   },
+   "2023": {
+    "contracts": 1343,
+    "amount_median": 104000.0,
+    "without_competition": 0.0305,
+    "single_bid_known": 124,
+    "single_bid_rate": 0.1452
+   },
+   "2024": {
+    "contracts": 2224,
+    "amount_median": 79154.0,
+    "without_competition": 0.121,
+    "single_bid_known": 1622,
+    "single_bid_rate": 0.1979
+   },
+   "2025": {
+    "contracts": 2026,
+    "amount_median": 102407.0,
+    "without_competition": 0.1051,
+    "single_bid_known": 1630,
+    "single_bid_rate": 0.1822
+   },
+   "2026": {
+    "contracts": 1795,
+    "amount_median": 124990.0,
+    "without_competition": 0.088,
+    "single_bid_known": 1489,
+    "single_bid_rate": 0.1518
+   }
+  },
+  "27": {
+   "name": "Eure",
+   "region": "Normandie",
+   "all": {
+    "contracts": 9146,
+    "amount_median": 147439.0,
+    "without_competition": 0.0378,
+    "single_bid_known": 4395,
+    "single_bid_rate": 0.1258
+   },
+   "2019": {
+    "contracts": 199,
+    "amount_median": 78325.0,
+    "without_competition": 0.0151,
+    "single_bid_known": 0,
+    "single_bid_rate": null
+   },
+   "2020": {
+    "contracts": 1101,
+    "amount_median": 118821.0,
+    "without_competition": 0.0363,
+    "single_bid_known": 338,
+    "single_bid_rate": 0.0296
+   },
+   "2021": {
+    "contracts": 1063,
+    "amount_median": 144227.0,
+    "without_competition": 0.031,
+    "single_bid_known": 144,
+    "single_bid_rate": 0.0625
+   },
+   "2022": {
+    "contracts": 1245,
+    "amount_median": 167302.0,
+    "without_competition": 0.0273,
+    "single_bid_known": 308,
+    "single_bid_rate": 0.039
+   },
+   "2023": {
+    "contracts": 1381,
+    "amount_median": 180000.0,
+    "without_competition": 0.0275,
+    "single_bid_known": 293,
+    "single_bid_rate": 0.0751
+   },
+   "2024": {
+    "contracts": 1295,
+    "amount_median": 107800.0,
+    "without_competition": 0.0456,
+    "single_bid_known": 953,
+    "single_bid_rate": 0.1752
+   },
+   "2025": {
+    "contracts": 1387,
+    "amount_median": 139342.0,
+    "without_competition": 0.0454,
+    "single_bid_known": 1142,
+    "single_bid_rate": 0.1445
+   },
+   "2026": {
+    "contracts": 1475,
+    "amount_median": 193297.0,
+    "without_competition": 0.0515,
+    "single_bid_known": 1217,
+    "single_bid_rate": 0.138
+   }
+  },
+  "28": {
+   "name": "Eure-et-Loir",
+   "region": "Centre-Val de Loire",
+   "all": {
+    "contracts": 10185,
+    "amount_median": 104030.0,
+    "without_competition": 0.0514,
+    "single_bid_known": 3775,
+    "single_bid_rate": 0.2633
+   },
+   "2019": {
+    "contracts": 577,
+    "amount_median": 76126.0,
+    "without_competition": 0.0087,
+    "single_bid_known": 1,
+    "single_bid_rate": 0.0
+   },
+   "2020": {
+    "contracts": 742,
+    "amount_median": 99571.0,
+    "without_competition": 0.0243,
+    "single_bid_known": 2,
+    "single_bid_rate": 0.0
+   },
+   "2021": {
+    "contracts": 1398,
+    "amount_median": 93818.0,
+    "without_competition": 0.0279,
+    "single_bid_known": 1,
+    "single_bid_rate": 0.0
+   },
+   "2022": {
+    "contracts": 1543,
+    "amount_median": 99500.0,
+    "without_competition": 0.0518,
+    "single_bid_known": 11,
+    "single_bid_rate": 0.2727
+   },
+   "2023": {
+    "contracts": 1354,
+    "amount_median": 104460.0,
+    "without_competition": 0.0362,
+    "single_bid_known": 137,
+    "single_bid_rate": 0.3504
+   },
+   "2024": {
+    "contracts": 1798,
+    "amount_median": 112070.0,
+    "without_competition": 0.0684,
+    "single_bid_known": 1410,
+    "single_bid_rate": 0.2468
+   },
+   "2025": {
+    "contracts": 1413,
+    "amount_median": 106055.0,
+    "without_competition": 0.0863,
+    "single_bid_known": 1157,
+    "single_bid_rate": 0.2723
+   },
+   "2026": {
+    "contracts": 1360,
+    "amount_median": 130475.0,
+    "without_competition": 0.064,
+    "single_bid_known": 1056,
+    "single_bid_rate": 0.2652
+   }
+  },
+  "29": {
+   "name": "Finistère",
+   "region": "Bretagne",
+   "all": {
+    "contracts": 26069,
+    "amount_median": 91955.0,
+    "without_competition": 0.018,
+    "single_bid_known": 12484,
+    "single_bid_rate": 0.1765
+   },
+   "2019": {
+    "contracts": 998,
+    "amount_median": 80088.0,
+    "without_competition": 0.002,
+    "single_bid_known": 1,
+    "single_bid_rate": 0.0
+   },
+   "2020": {
+    "contracts": 2408,
+    "amount_median": 74192.0,
+    "without_competition": 0.0033,
+    "single_bid_known": 313,
+    "single_bid_rate": 0.0192
+   },
+   "2021": {
+    "contracts": 3026,
+    "amount_median": 73620.0,
+    "without_competition": 0.003,
+    "single_bid_known": 494,
+    "single_bid_rate": 0.0445
+   },
+   "2022": {
+    "contracts": 3416,
+    "amount_median": 86312.0,
+    "without_competition": 0.0044,
+    "single_bid_known": 509,
+    "single_bid_rate": 0.0629
+   },
+   "2023": {
+    "contracts": 3425,
+    "amount_median": 97482.0,
+    "without_competition": 0.0096,
+    "single_bid_known": 779,
+    "single_bid_rate": 0.1772
+   },
+   "2024": {
+    "contracts": 3869,
+    "amount_median": 100863.0,
+    "without_competition": 0.0194,
+    "single_bid_known": 2865,
+    "single_bid_rate": 0.2115
+   },
+   "2025": {
+    "contracts": 4725,
+    "amount_median": 97740.0,
+    "without_competition": 0.0343,
+    "single_bid_known": 4016,
+    "single_bid_rate": 0.189
+   },
+   "2026": {
+    "contracts": 4202,
+    "amount_median": 108095.0,
+    "without_competition": 0.039,
+    "single_bid_known": 3507,
+    "single_bid_rate": 0.1828
+   }
+  },
+  "2A": {
+   "name": "Corse-du-Sud",
+   "region": "Corse",
+   "all": {
+    "contracts": 9269,
+    "amount_median": 120000.0,
+    "without_competition": 0.0686,
+    "single_bid_known": 3169,
+    "single_bid_rate": 0.319
+   },
+   "2019": {
+    "contracts": 645,
+    "amount_median": 60000.0,
+    "without_competition": 0.0636,
+    "single_bid_known": 0,
+    "single_bid_rate": null
+   },
+   "2020": {
+    "contracts": 745,
+    "amount_median": 75000.0,
+    "without_competition": 0.0456,
+    "single_bid_known": 0,
+    "single_bid_rate": null
+   },
+   "2021": {
+    "contracts": 699,
+    "amount_median": 85418.0,
+    "without_competition": 0.0587,
+    "single_bid_known": 20,
+    "single_bid_rate": 0.05
+   },
+   "2022": {
+    "contracts": 1014,
+    "amount_median": 137824.0,
+    "without_competition": 0.0957,
+    "single_bid_known": 5,
+    "single_bid_rate": 0.4
+   },
+   "2023": {
+    "contracts": 1459,
+    "amount_median": 165000.0,
+    "without_competition": 0.0727,
+    "single_bid_known": 79,
+    "single_bid_rate": 0.3924
+   },
+   "2024": {
+    "contracts": 1453,
+    "amount_median": 103900.0,
+    "without_competition": 0.0895,
+    "single_bid_known": 948,
+    "single_bid_rate": 0.3281
+   },
+   "2025": {
+    "contracts": 1570,
+    "amount_median": 126000.0,
+    "without_competition": 0.065,
+    "single_bid_known": 966,
+    "single_bid_rate": 0.3778
+   },
+   "2026": {
+    "contracts": 1684,
+    "amount_median": 198411.0,
+    "without_competition": 0.0505,
+    "single_bid_known": 1151,
+    "single_bid_rate": 0.2615
+   }
+  },
+  "2B": {
+   "name": "Haute-Corse",
+   "region": "Corse",
+   "all": {
+    "contracts": 3736,
+    "amount_median": 115864.0,
+    "without_competition": 0.0377,
+    "single_bid_known": 2067,
+    "single_bid_rate": 0.3198
+   },
+   "2019": {
+    "contracts": 223,
+    "amount_median": 89000.0,
+    "without_competition": 0.0135,
+    "single_bid_known": 1,
+    "single_bid_rate": 0.0
+   },
+   "2020": {
+    "contracts": 294,
+    "amount_median": 100000.0,
+    "without_competition": 0.0646,
+    "single_bid_known": 5,
+    "single_bid_rate": 0.8
+   },
+   "2021": {
+    "contracts": 234,
+    "amount_median": 139849.0,
+    "without_competition": 0.0342,
+    "single_bid_known": 3,
+    "single_bid_rate": 0.0
+   },
+   "2022": {
+    "contracts": 234,
+    "amount_median": 122300.0,
+    "without_competition": 0.0342,
+    "single_bid_known": 2,
+    "single_bid_rate": 0.0
+   },
+   "2023": {
+    "contracts": 381,
+    "amount_median": 109047.0,
+    "without_competition": 0.0367,
+    "single_bid_known": 81,
+    "single_bid_rate": 0.2469
+   },
+   "2024": {
+    "contracts": 782,
+    "amount_median": 130000.0,
+    "without_competition": 0.0294,
+    "single_bid_known": 661,
+    "single_bid_rate": 0.3464
+   },
+   "2025": {
+    "contracts": 890,
+    "amount_median": 100000.0,
+    "without_competition": 0.036,
+    "single_bid_known": 723,
+    "single_bid_rate": 0.3181
+   },
+   "2026": {
+    "contracts": 698,
+    "amount_median": 130813.0,
+    "without_competition": 0.0487,
+    "single_bid_known": 591,
+    "single_bid_rate": 0.3012
+   }
+  },
+  "30": {
+   "name": "Gard",
+   "region": "Occitanie",
+   "all": {
+    "contracts": 20570,
+    "amount_median": 111915.0,
+    "without_competition": 0.0393,
+    "single_bid_known": 6932,
+    "single_bid_rate": 0.2542
+   },
+   "2019": {
+    "contracts": 1045,
+    "amount_median": 56074.0,
+    "without_competition": 0.0029,
+    "single_bid_known": 1,
+    "single_bid_rate": 0.0
+   },
+   "2020": {
+    "contracts": 1384,
+    "amount_median": 83333.0,
+    "without_competition": 0.0217,
+    "single_bid_known": 8,
+    "single_bid_rate": 0.25
+   },
+   "2021": {
+    "contracts": 1894,
+    "amount_median": 107000.0,
+    "without_competition": 0.0327,
+    "single_bid_known": 27,
+    "single_bid_rate": 0.3704
+   },
+   "2022": {
+    "contracts": 2761,
+    "amount_median": 120000.0,
+    "without_competition": 0.0413,
+    "single_bid_known": 60,
+    "single_bid_rate": 0.4167
+   },
+   "2023": {
+    "contracts": 3163,
+    "amount_median": 137004.0,
+    "without_competition": 0.0389,
+    "single_bid_known": 209,
+    "single_bid_rate": 0.378
+   },
+   "2024": {
+    "contracts": 3262,
+    "amount_median": 105995.0,
+    "without_competition": 0.0454,
+    "single_bid_known": 1936,
+    "single_bid_rate": 0.2536
+   },
+   "2025": {
+    "contracts": 3563,
+    "amount_median": 110000.0,
+    "without_competition": 0.0435,
+    "single_bid_known": 2397,
+    "single_bid_rate": 0.234
+   },
+   "2026": {
+    "contracts": 3498,
+    "amount_median": 139000.0,
+    "without_competition": 0.0497,
+    "single_bid_known": 2294,
+    "single_bid_rate": 0.2589
+   }
+  },
+  "31": {
+   "name": "Haute-Garonne",
+   "region": "Occitanie",
+   "all": {
+    "contracts": 52544,
+    "amount_median": 127592.0,
+    "without_competition": 0.0592,
+    "single_bid_known": 16713,
+    "single_bid_rate": 0.2034
+   },
+   "2019": {
+    "contracts": 3186,
+    "amount_median": 62912.0,
+    "without_competition": 0.0217,
+    "single_bid_known": 1,
+    "single_bid_rate": 1.0
+   },
+   "2020": {
+    "contracts": 3598,
+    "amount_median": 99000.0,
+    "without_competition": 0.0233,
+    "single_bid_known": 16,
+    "single_bid_rate": 0.375
+   },
+   "2021": {
+    "contracts": 5813,
+    "amount_median": 109617.0,
+    "without_competition": 0.0581,
+    "single_bid_known": 64,
+    "single_bid_rate": 0.1875
+   },
+   "2022": {
+    "contracts": 7415,
+    "amount_median": 127400.0,
+    "without_competition": 0.0645,
+    "single_bid_known": 177,
+    "single_bid_rate": 0.1977
+   },
+   "2023": {
+    "contracts": 6957,
+    "amount_median": 150000.0,
+    "without_competition": 0.0678,
+    "single_bid_known": 457,
+    "single_bid_rate": 0.2495
+   },
+   "2024": {
+    "contracts": 8004,
+    "amount_median": 128000.0,
+    "without_competition": 0.064,
+    "single_bid_known": 5237,
+    "single_bid_rate": 0.2125
+   },
+   "2025": {
+    "contracts": 7925,
+    "amount_median": 135000.0,
+    "without_competition": 0.0613,
+    "single_bid_known": 5307,
+    "single_bid_rate": 0.2026
+   },
+   "2026": {
+    "contracts": 9646,
+    "amount_median": 172000.0,
+    "without_competition": 0.0699,
+    "single_bid_known": 5454,
+    "single_bid_rate": 0.1914
+   }
+  },
+  "32": {
+   "name": "Gers",
+   "region": "Occitanie",
+   "all": {
+    "contracts": 3988,
+    "amount_median": 68872.0,
+    "without_competition": 0.0434,
+    "single_bid_known": 1189,
+    "single_bid_rate": 0.2061
+   },
+   "2019": {
+    "contracts": 396,
+    "amount_median": 40000.0,
+    "without_competition": 0.0126,
+    "single_bid_known": 0,
+    "single_bid_rate": null
+   },
+   "2020": {
+    "contracts": 290,
+    "amount_median": 44000.0,
+    "without_competition": 0.0276,
+    "single_bid_known": 0,
+    "single_bid_rate": null
+   },
+   "2021": {
+    "contracts": 413,
+    "amount_median": 49437.0,
+    "without_competition": 0.0266,
+    "single_bid_known": 3,
+    "single_bid_rate": 0.3333
+   },
+   "2022": {
+    "contracts": 441,
+    "amount_median": 68750.0,
+    "without_competition": 0.0159,
+    "single_bid_known": 14,
+    "single_bid_rate": 0.3571
+   },
+   "2023": {
+    "contracts": 442,
+    "amount_median": 75235.0,
+    "without_competition": 0.0588,
+    "single_bid_known": 60,
+    "single_bid_rate": 0.3833
+   },
+   "2024": {
+    "contracts": 705,
+    "amount_median": 72948.0,
+    "without_competition": 0.0525,
+    "single_bid_known": 459,
+    "single_bid_rate": 0.2288
+   },
+   "2025": {
+    "contracts": 681,
+    "amount_median": 76814.0,
+    "without_competition": 0.0587,
+    "single_bid_known": 327,
+    "single_bid_rate": 0.159
+   },
+   "2026": {
+    "contracts": 620,
+    "amount_median": 107040.0,
+    "without_competition": 0.0629,
+    "single_bid_known": 326,
+    "single_bid_rate": 0.181
+   }
+  },
+  "33": {
+   "name": "Gironde",
+   "region": "Nouvelle-Aquitaine",
+   "all": {
+    "contracts": 39760,
+    "amount_median": 107700.0,
+    "without_competition": 0.0524,
+    "single_bid_known": 17929,
+    "single_bid_rate": 0.1752
+   },
+   "2019": {
+    "contracts": 2005,
+    "amount_median": 80000.0,
+    "without_competition": 0.0105,
+    "single_bid_known": 7,
+    "single_bid_rate": 0.4286
+   },
+   "2020": {
+    "contracts": 4074,
+    "amount_median": 82593.0,
+    "without_competition": 0.0079,
+    "single_bid_known": 653,
+    "single_bid_rate": 0.0383
+   },
+   "2021": {
+    "contracts": 5451,
+    "amount_median": 103301.0,
+    "without_competition": 0.0084,
+    "single_bid_known": 763,
+    "single_bid_rate": 0.0459
+   },
+   "2022": {
+    "contracts": 4596,
+    "amount_median": 117456.0,
+    "without_competition": 0.0135,
+    "single_bid_known": 425,
+    "single_bid_rate": 0.16
+   },
+   "2023": {
+    "contracts": 4772,
+    "amount_median": 120000.0,
+    "without_competition": 0.0199,
+    "single_bid_known": 950,
+    "single_bid_rate": 0.2495
+   },
+   "2024": {
+    "contracts": 6943,
+    "amount_median": 111064.0,
+    "without_competition": 0.0651,
+    "single_bid_known": 5436,
+    "single_bid_rate": 0.2086
+   },
+   "2025": {
+    "contracts": 6633,
+    "amount_median": 120000.0,
+    "without_competition": 0.0933,
+    "single_bid_known": 5486,
+    "single_bid_rate": 0.1768
+   },
+   "2026": {
+    "contracts": 5286,
+    "amount_median": 110910.0,
+    "without_competition": 0.1428,
+    "single_bid_known": 4209,
+    "single_bid_rate": 0.1592
+   }
+  },
+  "34": {
+   "name": "Hérault",
+   "region": "Occitanie",
+   "all": {
+    "contracts": 38291,
+    "amount_median": 145138.0,
+    "without_competition": 0.0398,
+    "single_bid_known": 11630,
+    "single_bid_rate": 0.1782
+   },
+   "2019": {
+    "contracts": 2714,
+    "amount_median": 70500.0,
+    "without_competition": 0.0114,
+    "single_bid_known": 0,
+    "single_bid_rate": null
+   },
+   "2020": {
+    "contracts": 3715,
+    "amount_median": 107508.0,
+    "without_competition": 0.0191,
+    "single_bid_known": 213,
+    "single_bid_rate": 0.0563
+   },
+   "2021": {
+    "contracts": 5317,
+    "amount_median": 151199.0,
+    "without_competition": 0.0218,
+    "single_bid_known": 246,
+    "single_bid_rate": 0.0285
+   },
+   "2022": {
+    "contracts": 5710,
+    "amount_median": 178656.0,
+    "without_competition": 0.0247,
+    "single_bid_known": 269,
+    "single_bid_rate": 0.0483
+   },
+   "2023": {
+    "contracts": 5413,
+    "amount_median": 183872.0,
+    "without_competition": 0.0257,
+    "single_bid_known": 436,
+    "single_bid_rate": 0.0963
+   },
+   "2024": {
+    "contracts": 5625,
+    "amount_median": 127955.0,
+    "without_competition": 0.0629,
+    "single_bid_known": 3701,
+    "single_bid_rate": 0.2253
+   },
+   "2025": {
+    "contracts": 5516,
+    "amount_median": 150000.0,
+    "without_competition": 0.0712,
+    "single_bid_known": 3908,
+    "single_bid_rate": 0.1789
+   },
+   "2026": {
+    "contracts": 4281,
+    "amount_median": 171228.0,
+    "without_competition": 0.0652,
+    "single_bid_known": 2857,
+    "single_bid_rate": 0.1631
+   }
+  },
+  "35": {
+   "name": "Ille-et-Vilaine",
+   "region": "Bretagne",
+   "all": {
+    "contracts": 43524,
+    "amount_median": 81986.0,
+    "without_competition": 0.0445,
+    "single_bid_known": 19278,
+    "single_bid_rate": 0.153
+   },
+   "2019": {
+    "contracts": 1034,
+    "amount_median": 72430.0,
+    "without_competition": 0.0019,
+    "single_bid_known": 0,
+    "single_bid_rate": null
+   },
+   "2020": {
+    "contracts": 3800,
+    "amount_median": 57008.0,
+    "without_competition": 0.0032,
+    "single_bid_known": 386,
+    "single_bid_rate": 0.0544
+   },
+   "2021": {
+    "contracts": 5627,
+    "amount_median": 70322.0,
+    "without_competition": 0.0076,
+    "single_bid_known": 783,
+    "single_bid_rate": 0.0396
+   },
+   "2022": {
+    "contracts": 6252,
+    "amount_median": 86724.0,
+    "without_competition": 0.0078,
+    "single_bid_known": 855,
+    "single_bid_rate": 0.0503
+   },
+   "2023": {
+    "contracts": 6489,
+    "amount_median": 96600.0,
+    "without_competition": 0.0151,
+    "single_bid_known": 1132,
+    "single_bid_rate": 0.1422
+   },
+   "2024": {
+    "contracts": 6505,
+    "amount_median": 87258.0,
+    "without_competition": 0.0612,
+    "single_bid_known": 4698,
+    "single_bid_rate": 0.1969
+   },
+   "2025": {
+    "contracts": 6963,
+    "amount_median": 80652.0,
+    "without_competition": 0.0958,
+    "single_bid_known": 5766,
+    "single_bid_rate": 0.1696
+   },
+   "2026": {
+    "contracts": 6854,
+    "amount_median": 89845.0,
+    "without_competition": 0.0972,
+    "single_bid_known": 5658,
+    "single_bid_rate": 0.1396
+   }
+  },
+  "36": {
+   "name": "Indre",
+   "region": "Centre-Val de Loire",
+   "all": {
+    "contracts": 4750,
+    "amount_median": 104526.0,
+    "without_competition": 0.0297,
+    "single_bid_known": 1442,
+    "single_bid_rate": 0.2614
+   },
+   "2019": {
+    "contracts": 266,
+    "amount_median": 80696.0,
+    "without_competition": 0.0,
+    "single_bid_known": 0,
+    "single_bid_rate": null
+   },
+   "2020": {
+    "contracts": 464,
+    "amount_median": 79992.0,
+    "without_competition": 0.0151,
+    "single_bid_known": 0,
+    "single_bid_rate": null
+   },
+   "2021": {
+    "contracts": 604,
+    "amount_median": 116667.0,
+    "without_competition": 0.0116,
+    "single_bid_known": 0,
+    "single_bid_rate": null
+   },
+   "2022": {
+    "contracts": 722,
+    "amount_median": 118250.0,
+    "without_competition": 0.0166,
+    "single_bid_known": 0,
+    "single_bid_rate": null
+   },
+   "2023": {
+    "contracts": 604,
+    "amount_median": 109009.0,
+    "without_competition": 0.0099,
+    "single_bid_known": 28,
+    "single_bid_rate": 0.5714
+   },
+   "2024": {
+    "contracts": 859,
+    "amount_median": 100000.0,
+    "without_competition": 0.0512,
+    "single_bid_known": 492,
+    "single_bid_rate": 0.2988
+   },
+   "2025": {
+    "contracts": 680,
+    "amount_median": 100000.0,
+    "without_competition": 0.0588,
+    "single_bid_known": 468,
+    "single_bid_rate": 0.2714
+   },
+   "2026": {
+    "contracts": 551,
+    "amount_median": 129100.0,
+    "without_competition": 0.0454,
+    "single_bid_known": 454,
+    "single_bid_rate": 0.1916
+   }
+  },
+  "37": {
+   "name": "Indre-et-Loire",
+   "region": "Centre-Val de Loire",
+   "all": {
+    "contracts": 16126,
+    "amount_median": 105000.0,
+    "without_competition": 0.027,
+    "single_bid_known": 4836,
+    "single_bid_rate": 0.1985
+   },
+   "2019": {
+    "contracts": 1348,
+    "amount_median": 62418.0,
+    "without_competition": 0.0022,
+    "single_bid_known": 1,
+    "single_bid_rate": 1.0
+   },
+   "2020": {
+    "contracts": 1464,
+    "amount_median": 65930.0,
+    "without_competition": 0.0034,
+    "single_bid_known": 7,
+    "single_bid_rate": 0.8571
+   },
+   "2021": {
+    "contracts": 1809,
+    "amount_median": 83337.0,
+    "without_competition": 0.0066,
+    "single_bid_known": 5,
+    "single_bid_rate": 0.4
+   },
+   "2022": {
+    "contracts": 1767,
+    "amount_median": 99950.0,
+    "without_competition": 0.0096,
+    "single_bid_known": 17,
+    "single_bid_rate": 0.1765
+   },
+   "2023": {
+    "contracts": 2237,
+    "amount_median": 125854.0,
+    "without_competition": 0.0076,
+    "single_bid_known": 120,
+    "single_bid_rate": 0.2667
+   },
+   "2024": {
+    "contracts": 2214,
+    "amount_median": 114138.0,
+    "without_competition": 0.0357,
+    "single_bid_known": 1338,
+    "single_bid_rate": 0.2197
+   },
+   "2025": {
+    "contracts": 2349,
+    "amount_median": 120000.0,
+    "without_competition": 0.0639,
+    "single_bid_known": 1455,
+    "single_bid_rate": 0.1835
+   },
+   "2026": {
+    "contracts": 2938,
+    "amount_median": 144671.0,
+    "without_competition": 0.0517,
+    "single_bid_known": 1893,
+    "single_bid_rate": 0.1875
+   }
+  },
+  "38": {
+   "name": "Isère",
+   "region": "Auvergne-Rhône-Alpes",
+   "all": {
+    "contracts": 34274,
+    "amount_median": 114012.0,
+    "without_competition": 0.0375,
+    "single_bid_known": 12680,
+    "single_bid_rate": 0.2015
+   },
+   "2019": {
+    "contracts": 2764,
+    "amount_median": 61597.0,
+    "without_competition": 0.0188,
+    "single_bid_known": 0,
+    "single_bid_rate": null
+   },
+   "2020": {
+    "contracts": 3047,
+    "amount_median": 89146.0,
+    "without_competition": 0.0174,
+    "single_bid_known": 4,
+    "single_bid_rate": 0.5
+   },
+   "2021": {
+    "contracts": 4196,
+    "amount_median": 100000.0,
+    "without_competition": 0.0141,
+    "single_bid_known": 18,
+    "single_bid_rate": 0.3889
+   },
+   "2022": {
+    "contracts": 4414,
+    "amount_median": 131580.0,
+    "without_competition": 0.0193,
+    "single_bid_known": 77,
+    "single_bid_rate": 0.2987
+   },
+   "2023": {
+    "contracts": 4546,
+    "amount_median": 130000.0,
+    "without_competition": 0.0216,
+    "single_bid_known": 422,
+    "single_bid_rate": 0.2891
+   },
+   "2024": {
+    "contracts": 5249,
+    "amount_median": 120000.0,
+    "without_competition": 0.057,
+    "single_bid_known": 3868,
+    "single_bid_rate": 0.2182
+   },
+   "2025": {
+    "contracts": 5596,
+    "amount_median": 124019.0,
+    "without_competition": 0.06,
+    "single_bid_known": 4552,
+    "single_bid_rate": 0.1995
+   },
+   "2026": {
+    "contracts": 4462,
+    "amount_median": 134524.0,
+    "without_competition": 0.0679,
+    "single_bid_known": 3739,
+    "single_bid_rate": 0.1736
+   }
+  },
+  "39": {
+   "name": "Jura",
+   "region": "Bourgogne-Franche-Comté",
+   "all": {
+    "contracts": 7093,
+    "amount_median": 89117.0,
+    "without_competition": 0.0585,
+    "single_bid_known": 2269,
+    "single_bid_rate": 0.2071
+   },
+   "2019": {
+    "contracts": 572,
+    "amount_median": 51425.0,
+    "without_competition": 0.021,
+    "single_bid_known": 0,
+    "single_bid_rate": null
+   },
+   "2020": {
+    "contracts": 552,
+    "amount_median": 62802.0,
+    "without_competition": 0.0417,
+    "single_bid_known": 21,
+    "single_bid_rate": 0.0
+   },
+   "2021": {
+    "contracts": 876,
+    "amount_median": 80000.0,
+    "without_competition": 0.0582,
+    "single_bid_known": 3,
+    "single_bid_rate": 0.6667
+   },
+   "2022": {
+    "contracts": 885,
+    "amount_median": 105215.0,
+    "without_competition": 0.0328,
+    "single_bid_known": 10,
+    "single_bid_rate": 0.0
+   },
+   "2023": {
+    "contracts": 854,
+    "amount_median": 100000.0,
+    "without_competition": 0.041,
+    "single_bid_known": 95,
+    "single_bid_rate": 0.3263
+   },
+   "2024": {
+    "contracts": 1086,
+    "amount_median": 90350.0,
+    "without_competition": 0.0396,
+    "single_bid_known": 753,
+    "single_bid_rate": 0.2032
+   },
+   "2025": {
+    "contracts": 1192,
+    "amount_median": 87832.0,
+    "without_competition": 0.1065,
+    "single_bid_known": 763,
+    "single_bid_rate": 0.2333
+   },
+   "2026": {
+    "contracts": 1076,
+    "amount_median": 109478.0,
+    "without_competition": 0.0883,
+    "single_bid_known": 624,
+    "single_bid_rate": 0.1699
+   }
+  },
+  "40": {
+   "name": "Landes",
+   "region": "Nouvelle-Aquitaine",
+   "all": {
+    "contracts": 13379,
+    "amount_median": 111007.0,
+    "without_competition": 0.018,
+    "single_bid_known": 7146,
+    "single_bid_rate": 0.1634
+   },
+   "2019": {
+    "contracts": 96,
+    "amount_median": 52328.0,
+    "without_competition": 0.0104,
+    "single_bid_known": 0,
+    "single_bid_rate": null
+   },
+   "2020": {
+    "contracts": 935,
+    "amount_median": 300000.0,
+    "without_competition": 0.0021,
+    "single_bid_known": 19,
+    "single_bid_rate": 0.0
+   },
+   "2021": {
+    "contracts": 1104,
+    "amount_median": 197650.0,
+    "without_competition": 0.0045,
+    "single_bid_known": 20,
+    "single_bid_rate": 0.15
+   },
+   "2022": {
+    "contracts": 1270,
+    "amount_median": 146667.0,
+    "without_competition": 0.011,
+    "single_bid_known": 41,
+    "single_bid_rate": 0.122
+   },
+   "2023": {
+    "contracts": 1572,
+    "amount_median": 150000.0,
+    "without_competition": 0.0064,
+    "single_bid_known": 69,
+    "single_bid_rate": 0.0725
+   },
+   "2024": {
+    "contracts": 2600,
+    "amount_median": 90466.0,
+    "without_competition": 0.0235,
+    "single_bid_known": 1968,
+    "single_bid_rate": 0.1829
+   },
+   "2025": {
+    "contracts": 2921,
+    "amount_median": 82130.0,
+    "without_competition": 0.0264,
+    "single_bid_known": 2512,
+    "single_bid_rate": 0.16
+   },
+   "2026": {
+    "contracts": 2881,
+    "amount_median": 92662.0,
+    "without_competition": 0.0246,
+    "single_bid_known": 2517,
+    "single_bid_rate": 0.1561
+   }
+  },
+  "41": {
+   "name": "Loir-et-Cher",
+   "region": "Centre-Val de Loire",
+   "all": {
+    "contracts": 6766,
+    "amount_median": 99903.0,
+    "without_competition": 0.0405,
+    "single_bid_known": 3011,
+    "single_bid_rate": 0.2537
+   },
+   "2019": {
+    "contracts": 274,
+    "amount_median": 69108.0,
+    "without_competition": 0.0,
+    "single_bid_known": 0,
+    "single_bid_rate": null
+   },
+   "2020": {
+    "contracts": 522,
+    "amount_median": 71150.0,
+    "without_competition": 0.0192,
+    "single_bid_known": 2,
+    "single_bid_rate": 0.0
+   },
+   "2021": {
+    "contracts": 755,
+    "amount_median": 99990.0,
+    "without_competition": 0.0318,
+    "single_bid_known": 2,
+    "single_bid_rate": 0.5
+   },
+   "2022": {
+    "contracts": 887,
+    "amount_median": 103500.0,
+    "without_competition": 0.0361,
+    "single_bid_known": 9,
+    "single_bid_rate": 0.4444
+   },
+   "2023": {
+    "contracts": 732,
+    "amount_median": 123951.0,
+    "without_competition": 0.0246,
+    "single_bid_known": 39,
+    "single_bid_rate": 0.1538
+   },
+   "2024": {
+    "contracts": 1269,
+    "amount_median": 102677.0,
+    "without_competition": 0.067,
+    "single_bid_known": 970,
+    "single_bid_rate": 0.2361
+   },
+   "2025": {
+    "contracts": 1265,
+    "amount_median": 80000.0,
+    "without_competition": 0.0538,
+    "single_bid_known": 1090,
+    "single_bid_rate": 0.2651
+   },
+   "2026": {
+    "contracts": 1062,
+    "amount_median": 132611.0,
+    "without_competition": 0.0348,
+    "single_bid_known": 899,
+    "single_bid_rate": 0.2614
+   }
+  },
+  "42": {
+   "name": "Loire",
+   "region": "Auvergne-Rhône-Alpes",
+   "all": {
+    "contracts": 20926,
+    "amount_median": 83387.0,
+    "without_competition": 0.0346,
+    "single_bid_known": 8698,
+    "single_bid_rate": 0.1542
+   },
+   "2019": {
+    "contracts": 1261,
+    "amount_median": 37452.0,
+    "without_competition": 0.0048,
+    "single_bid_known": 0,
+    "single_bid_rate": null
+   },
+   "2020": {
+    "contracts": 1423,
+    "amount_median": 53922.0,
+    "without_competition": 0.0098,
+    "single_bid_known": 4,
+    "single_bid_rate": 0.0
+   },
+   "2021": {
+    "contracts": 2143,
+    "amount_median": 72292.0,
+    "without_competition": 0.0159,
+    "single_bid_known": 9,
+    "single_bid_rate": 0.5556
+   },
+   "2022": {
+    "contracts": 2386,
+    "amount_median": 109997.0,
+    "without_competition": 0.0163,
+    "single_bid_known": 34,
+    "single_bid_rate": 0.1471
+   },
+   "2023": {
+    "contracts": 3563,
+    "amount_median": 80000.0,
+    "without_competition": 0.0157,
+    "single_bid_known": 234,
+    "single_bid_rate": 0.2821
+   },
+   "2024": {
+    "contracts": 3289,
+    "amount_median": 94648.0,
+    "without_competition": 0.0456,
+    "single_bid_known": 2643,
+    "single_bid_rate": 0.1706
+   },
+   "2025": {
+    "contracts": 3909,
+    "amount_median": 89999.0,
+    "without_competition": 0.0568,
+    "single_bid_known": 3315,
+    "single_bid_rate": 0.1336
+   },
+   "2026": {
+    "contracts": 2952,
+    "amount_median": 100000.0,
+    "without_competition": 0.0688,
+    "single_bid_known": 2459,
+    "single_bid_rate": 0.1509
+   }
+  },
+  "43": {
+   "name": "Haute-Loire",
+   "region": "Auvergne-Rhône-Alpes",
+   "all": {
+    "contracts": 9126,
+    "amount_median": 95506.0,
+    "without_competition": 0.0158,
+    "single_bid_known": 2811,
+    "single_bid_rate": 0.2206
+   },
+   "2019": {
+    "contracts": 546,
+    "amount_median": 75479.0,
+    "without_competition": 0.0037,
+    "single_bid_known": 0,
+    "single_bid_rate": null
+   },
+   "2020": {
+    "contracts": 956,
+    "amount_median": 89000.0,
+    "without_competition": 0.0105,
+    "single_bid_known": 0,
+    "single_bid_rate": null
+   },
+   "2021": {
+    "contracts": 1391,
+    "amount_median": 97550.0,
+    "without_competition": 0.0129,
+    "single_bid_known": 4,
+    "single_bid_rate": 0.25
+   },
+   "2022": {
+    "contracts": 1437,
+    "amount_median": 103034.0,
+    "without_competition": 0.0146,
+    "single_bid_known": 11,
+    "single_bid_rate": 0.2727
+   },
+   "2023": {
+    "contracts": 1373,
+    "amount_median": 94091.0,
+    "without_competition": 0.0117,
+    "single_bid_known": 85,
+    "single_bid_rate": 0.2
+   },
+   "2024": {
+    "contracts": 1271,
+    "amount_median": 91879.0,
+    "without_competition": 0.0173,
+    "single_bid_known": 854,
+    "single_bid_rate": 0.2272
+   },
+   "2025": {
+    "contracts": 1154,
+    "amount_median": 97881.0,
+    "without_competition": 0.0295,
+    "single_bid_known": 996,
+    "single_bid_rate": 0.249
+   },
+   "2026": {
+    "contracts": 998,
+    "amount_median": 106741.0,
+    "without_competition": 0.021,
+    "single_bid_known": 861,
+    "single_bid_rate": 0.1823
+   }
+  },
+  "44": {
+   "name": "Loire-Atlantique",
+   "region": "Pays de la Loire",
+   "all": {
+    "contracts": 44465,
+    "amount_median": 104601.0,
+    "without_competition": 0.0301,
+    "single_bid_known": 17976,
+    "single_bid_rate": 0.1771
+   },
+   "2019": {
+    "contracts": 3398,
+    "amount_median": 74650.0,
+    "without_competition": 0.0106,
+    "single_bid_known": 8,
+    "single_bid_rate": 0.375
+   },
+   "2020": {
+    "contracts": 3982,
+    "amount_median": 104167.0,
+    "without_competition": 0.0259,
+    "single_bid_known": 189,
+    "single_bid_rate": 0.0688
+   },
+   "2021": {
+    "contracts": 5775,
+    "amount_median": 124000.0,
+    "without_competition": 0.0152,
+    "single_bid_known": 564,
+    "single_bid_rate": 0.0656
+   },
+   "2022": {
+    "contracts": 5769,
+    "amount_median": 107469.0,
+    "without_competition": 0.0147,
+    "single_bid_known": 525,
+    "single_bid_rate": 0.0781
+   },
+   "2023": {
+    "contracts": 6438,
+    "amount_median": 107024.0,
+    "without_competition": 0.0217,
+    "single_bid_known": 975,
+    "single_bid_rate": 0.1497
+   },
+   "2024": {
+    "contracts": 6268,
+    "amount_median": 95625.0,
+    "without_competition": 0.0459,
+    "single_bid_known": 4912,
+    "single_bid_rate": 0.2221
+   },
+   "2025": {
+    "contracts": 6700,
+    "amount_median": 106410.0,
+    "without_competition": 0.0475,
+    "single_bid_known": 5763,
+    "single_bid_rate": 0.1853
+   },
+   "2026": {
+    "contracts": 6135,
+    "amount_median": 120000.0,
+    "without_competition": 0.0456,
+    "single_bid_known": 5040,
+    "single_bid_rate": 0.1556
+   }
+  },
+  "45": {
+   "name": "Loiret",
+   "region": "Centre-Val de Loire",
+   "all": {
+    "contracts": 28286,
+    "amount_median": 124500.0,
+    "without_competition": 0.0351,
+    "single_bid_known": 10044,
+    "single_bid_rate": 0.2244
+   },
+   "2019": {
+    "contracts": 2653,
+    "amount_median": 80000.0,
+    "without_competition": 0.0234,
+    "single_bid_known": 1,
+    "single_bid_rate": 0.0
+   },
+   "2020": {
+    "contracts": 3065,
+    "amount_median": 118104.0,
+    "without_competition": 0.0326,
+    "single_bid_known": 3,
+    "single_bid_rate": 0.0
+   },
+   "2021": {
+    "contracts": 4131,
+    "amount_median": 128042.0,
+    "without_competition": 0.0266,
+    "single_bid_known": 8,
+    "single_bid_rate": 0.625
+   },
+   "2022": {
+    "contracts": 2999,
+    "amount_median": 120000.0,
+    "without_competition": 0.0357,
+    "single_bid_known": 24,
+    "single_bid_rate": 0.3333
+   },
+   "2023": {
+    "contracts": 3811,
+    "amount_median": 143844.0,
+    "without_competition": 0.0273,
+    "single_bid_known": 490,
+    "single_bid_rate": 0.3122
+   },
+   "2024": {
+    "contracts": 4498,
+    "amount_median": 122225.0,
+    "without_competition": 0.0456,
+    "single_bid_known": 3556,
+    "single_bid_rate": 0.2337
+   },
+   "2025": {
+    "contracts": 3382,
+    "amount_median": 123092.0,
+    "without_competition": 0.0449,
+    "single_bid_known": 2796,
+    "single_bid_rate": 0.2346
+   },
+   "2026": {
+    "contracts": 3747,
+    "amount_median": 158950.0,
+    "without_competition": 0.0406,
+    "single_bid_known": 3166,
+    "single_bid_rate": 0.1898
+   }
+  },
+  "46": {
+   "name": "Lot",
+   "region": "Occitanie",
+   "all": {
+    "contracts": 3377,
+    "amount_median": 72011.0,
+    "without_competition": 0.0423,
+    "single_bid_known": 1182,
+    "single_bid_rate": 0.1785
+   },
+   "2019": {
+    "contracts": 425,
+    "amount_median": 45941.0,
+    "without_competition": 0.0071,
+    "single_bid_known": 0,
+    "single_bid_rate": null
+   },
+   "2020": {
+    "contracts": 413,
+    "amount_median": 33829.0,
+    "without_competition": 0.0218,
+    "single_bid_known": 0,
+    "single_bid_rate": null
+   },
+   "2021": {
+    "contracts": 295,
+    "amount_median": 52000.0,
+    "without_competition": 0.0441,
+    "single_bid_known": 1,
+    "single_bid_rate": 0.0
+   },
+   "2022": {
+    "contracts": 329,
+    "amount_median": 71065.0,
+    "without_competition": 0.0456,
+    "single_bid_known": 1,
+    "single_bid_rate": 0.0
+   },
+   "2023": {
+    "contracts": 383,
+    "amount_median": 87194.0,
+    "without_competition": 0.047,
+    "single_bid_known": 32,
+    "single_bid_rate": 0.1875
+   },
+   "2024": {
+    "contracts": 556,
+    "amount_median": 83824.0,
+    "without_competition": 0.0881,
+    "single_bid_known": 411,
+    "single_bid_rate": 0.1825
+   },
+   "2025": {
+    "contracts": 512,
+    "amount_median": 90000.0,
+    "without_competition": 0.0488,
+    "single_bid_known": 376,
+    "single_bid_rate": 0.2207
+   },
+   "2026": {
+    "contracts": 464,
+    "amount_median": 117377.0,
+    "without_competition": 0.0237,
+    "single_bid_known": 361,
+    "single_bid_rate": 0.1302
+   }
+  },
+  "47": {
+   "name": "Lot-et-Garonne",
+   "region": "Nouvelle-Aquitaine",
+   "all": {
+    "contracts": 8722,
+    "amount_median": 129318.0,
+    "without_competition": 0.0269,
+    "single_bid_known": 3500,
+    "single_bid_rate": 0.1414
+   },
+   "2019": {
+    "contracts": 683,
+    "amount_median": 128000.0,
+    "without_competition": 0.0102,
+    "single_bid_known": 0,
+    "single_bid_rate": null
+   },
+   "2020": {
+    "contracts": 785,
+    "amount_median": 105210.0,
+    "without_competition": 0.0051,
+    "single_bid_known": 79,
+    "single_bid_rate": 0.0127
+   },
+   "2021": {
+    "contracts": 1216,
+    "amount_median": 178000.0,
+    "without_competition": 0.0074,
+    "single_bid_known": 146,
+    "single_bid_rate": 0.1507
+   },
+   "2022": {
+    "contracts": 1247,
+    "amount_median": 173500.0,
+    "without_competition": 0.0112,
+    "single_bid_known": 113,
+    "single_bid_rate": 0.0708
+   },
+   "2023": {
+    "contracts": 1071,
+    "amount_median": 140000.0,
+    "without_competition": 0.0205,
+    "single_bid_known": 215,
+    "single_bid_rate": 0.1349
+   },
+   "2024": {
+    "contracts": 1051,
+    "amount_median": 120000.0,
+    "without_competition": 0.0409,
+    "single_bid_known": 832,
+    "single_bid_rate": 0.1538
+   },
+   "2025": {
+    "contracts": 1506,
+    "amount_median": 89050.0,
+    "without_competition": 0.0319,
+    "single_bid_known": 1229,
+    "single_bid_rate": 0.1164
+   },
+   "2026": {
+    "contracts": 1163,
+    "amount_median": 169182.0,
+    "without_competition": 0.0757,
+    "single_bid_known": 886,
+    "single_bid_rate": 0.1851
+   }
+  },
+  "48": {
+   "name": "Lozère",
+   "region": "Occitanie",
+   "all": {
+    "contracts": 3539,
+    "amount_median": 74500.0,
+    "without_competition": 0.0466,
+    "single_bid_known": 1147,
+    "single_bid_rate": 0.2729
+   },
+   "2019": {
+    "contracts": 371,
+    "amount_median": 43422.0,
+    "without_competition": 0.0809,
+    "single_bid_known": 1,
+    "single_bid_rate": 0.0
+   },
+   "2020": {
+    "contracts": 378,
+    "amount_median": 52919.0,
+    "without_competition": 0.0185,
+    "single_bid_known": 1,
+    "single_bid_rate": 0.0
+   },
+   "2021": {
+    "contracts": 423,
+    "amount_median": 66623.0,
+    "without_competition": 0.0142,
+    "single_bid_known": 1,
+    "single_bid_rate": 0.0
+   },
+   "2022": {
+    "contracts": 427,
+    "amount_median": 60960.0,
+    "without_competition": 0.0398,
+    "single_bid_known": 1,
+    "single_bid_rate": 1.0
+   },
+   "2023": {
+    "contracts": 417,
+    "amount_median": 96670.0,
+    "without_competition": 0.0432,
+    "single_bid_known": 26,
+    "single_bid_rate": 0.3462
+   },
+   "2024": {
+    "contracts": 642,
+    "amount_median": 94181.0,
+    "without_competition": 0.0779,
+    "single_bid_known": 446,
+    "single_bid_rate": 0.2915
+   },
+   "2025": {
+    "contracts": 556,
+    "amount_median": 78773.0,
+    "without_competition": 0.0432,
+    "single_bid_known": 398,
+    "single_bid_rate": 0.2487
+   },
+   "2026": {
+    "contracts": 325,
+    "amount_median": 96000.0,
+    "without_competition": 0.04,
+    "single_bid_known": 273,
+    "single_bid_rate": 0.2711
+   }
+  },
+  "49": {
+   "name": "Maine-et-Loire",
+   "region": "Pays de la Loire",
+   "all": {
+    "contracts": 26894,
+    "amount_median": 98100.0,
+    "without_competition": 0.0205,
+    "single_bid_known": 9519,
+    "single_bid_rate": 0.2038
+   },
+   "2019": {
+    "contracts": 2186,
+    "amount_median": 69511.0,
+    "without_competition": 0.0073,
+    "single_bid_known": 4,
+    "single_bid_rate": 0.0
+   },
+   "2020": {
+    "contracts": 2165,
+    "amount_median": 82352.0,
+    "without_competition": 0.0079,
+    "single_bid_known": 6,
+    "single_bid_rate": 0.0
+   },
+   "2021": {
+    "contracts": 3314,
+    "amount_median": 91086.0,
+    "without_competition": 0.0088,
+    "single_bid_known": 10,
+    "single_bid_rate": 0.2
+   },
+   "2022": {
+    "contracts": 3691,
+    "amount_median": 94375.0,
+    "without_competition": 0.0133,
+    "single_bid_known": 36,
+    "single_bid_rate": 0.3056
+   },
+   "2023": {
+    "contracts": 3825,
+    "amount_median": 120000.0,
+    "without_competition": 0.0157,
+    "single_bid_known": 191,
+    "single_bid_rate": 0.3403
+   },
+   "2024": {
+    "contracts": 4341,
+    "amount_median": 95000.0,
+    "without_competition": 0.0336,
+    "single_bid_known": 3272,
+    "single_bid_rate": 0.2121
+   },
+   "2025": {
+    "contracts": 3668,
+    "amount_median": 100000.0,
+    "without_competition": 0.0395,
+    "single_bid_known": 3033,
+    "single_bid_rate": 0.1853
+   },
+   "2026": {
+    "contracts": 3704,
+    "amount_median": 125910.0,
+    "without_competition": 0.024,
+    "single_bid_known": 2967,
+    "single_bid_rate": 0.2042
+   }
+  },
+  "50": {
+   "name": "Manche",
+   "region": "Normandie",
+   "all": {
+    "contracts": 17919,
+    "amount_median": 96370.0,
+    "without_competition": 0.0362,
+    "single_bid_known": 6649,
+    "single_bid_rate": 0.2615
+   },
+   "2019": {
+    "contracts": 985,
+    "amount_median": 44651.0,
+    "without_competition": 0.0091,
+    "single_bid_known": 4,
+    "single_bid_rate": 0.0
+   },
+   "2020": {
+    "contracts": 1966,
+    "amount_median": 50554.0,
+    "without_competition": 0.0234,
+    "single_bid_known": 2,
+    "single_bid_rate": 0.5
+   },
+   "2021": {
+    "contracts": 2363,
+    "amount_median": 89195.0,
+    "without_competition": 0.03,
+    "single_bid_known": 7,
+    "single_bid_rate": 0.1429
+   },
+   "2022": {
+    "contracts": 2492,
+    "amount_median": 105674.0,
+    "without_competition": 0.0237,
+    "single_bid_known": 16,
+    "single_bid_rate": 0.4375
+   },
+   "2023": {
+    "contracts": 2412,
+    "amount_median": 113938.0,
+    "without_competition": 0.0336,
+    "single_bid_known": 185,
+    "single_bid_rate": 0.4108
+   },
+   "2024": {
+    "contracts": 3162,
+    "amount_median": 99943.0,
+    "without_competition": 0.0357,
+    "single_bid_known": 2560,
+    "single_bid_rate": 0.2746
+   },
+   "2025": {
+    "contracts": 2299,
+    "amount_median": 116379.0,
+    "without_competition": 0.0544,
+    "single_bid_known": 1973,
+    "single_bid_rate": 0.2549
+   },
+   "2026": {
+    "contracts": 2240,
+    "amount_median": 140000.0,
+    "without_competition": 0.0647,
+    "single_bid_known": 1902,
+    "single_bid_rate": 0.2355
+   }
+  },
+  "51": {
+   "name": "Marne",
+   "region": "Grand Est",
+   "all": {
+    "contracts": 13553,
+    "amount_median": 120000.0,
+    "without_competition": 0.0187,
+    "single_bid_known": 4567,
+    "single_bid_rate": 0.1555
+   },
+   "2019": {
+    "contracts": 914,
+    "amount_median": 66883.0,
+    "without_competition": 0.0,
+    "single_bid_known": 0,
+    "single_bid_rate": null
+   },
+   "2020": {
+    "contracts": 1299,
+    "amount_median": 90184.0,
+    "without_competition": 0.0008,
+    "single_bid_known": 110,
+    "single_bid_rate": 0.0364
+   },
+   "2021": {
+    "contracts": 1948,
+    "amount_median": 93800.0,
+    "without_competition": 0.0005,
+    "single_bid_known": 261,
+    "single_bid_rate": 0.0307
+   },
+   "2022": {
+    "contracts": 1678,
+    "amount_median": 108060.0,
+    "without_competition": 0.0042,
+    "single_bid_known": 140,
+    "single_bid_rate": 0.0857
+   },
+   "2023": {
+    "contracts": 1698,
+    "amount_median": 147613.0,
+    "without_competition": 0.0124,
+    "single_bid_known": 324,
+    "single_bid_rate": 0.0926
+   },
+   "2024": {
+    "contracts": 1787,
+    "amount_median": 141920.0,
+    "without_competition": 0.0476,
+    "single_bid_known": 1155,
+    "single_bid_rate": 0.1957
+   },
+   "2025": {
+    "contracts": 2159,
+    "amount_median": 140500.0,
+    "without_competition": 0.0296,
+    "single_bid_known": 1407,
+    "single_bid_rate": 0.1606
+   },
+   "2026": {
+    "contracts": 2070,
+    "amount_median": 160000.0,
+    "without_competition": 0.0357,
+    "single_bid_known": 1170,
+    "single_bid_rate": 0.1744
+   }
+  },
+  "52": {
+   "name": "Haute-Marne",
+   "region": "Grand Est",
+   "all": {
+    "contracts": 2770,
+    "amount_median": 101082.0,
+    "without_competition": 0.0119,
+    "single_bid_known": 1248,
+    "single_bid_rate": 0.1995
+   },
+   "2019": {
+    "contracts": 260,
+    "amount_median": 55144.0,
+    "without_competition": 0.0154,
+    "single_bid_known": 0,
+    "single_bid_rate": null
+   },
+   "2020": {
+    "contracts": 228,
+    "amount_median": 70972.0,
+    "without_competition": 0.0132,
+    "single_bid_known": 5,
+    "single_bid_rate": 0.0
+   },
+   "2021": {
+    "contracts": 299,
+    "amount_median": 127000.0,
+    "without_competition": 0.0033,
+    "single_bid_known": 0,
+    "single_bid_rate": null
+   },
+   "2022": {
+    "contracts": 248,
+    "amount_median": 120000.0,
+    "without_competition": 0.0081,
+    "single_bid_known": 2,
+    "single_bid_rate": 0.5
+   },
+   "2023": {
+    "contracts": 264,
+    "amount_median": 100000.0,
+    "without_competition": 0.0038,
+    "single_bid_known": 18,
+    "single_bid_rate": 0.2222
+   },
+   "2024": {
+    "contracts": 556,
+    "amount_median": 104925.0,
+    "without_competition": 0.0126,
+    "single_bid_known": 462,
+    "single_bid_rate": 0.2251
+   },
+   "2025": {
+    "contracts": 487,
+    "amount_median": 127661.0,
+    "without_competition": 0.0103,
+    "single_bid_known": 411,
+    "single_bid_rate": 0.18
+   },
+   "2026": {
+    "contracts": 428,
+    "amount_median": 123093.0,
+    "without_competition": 0.0234,
+    "single_bid_known": 350,
+    "single_bid_rate": 0.1886
+   }
+  },
+  "53": {
+   "name": "Mayenne",
+   "region": "Pays de la Loire",
+   "all": {
+    "contracts": 11966,
+    "amount_median": 104603.0,
+    "without_competition": 0.0201,
+    "single_bid_known": 4324,
+    "single_bid_rate": 0.2185
+   },
+   "2019": {
+    "contracts": 844,
+    "amount_median": 59359.0,
+    "without_competition": 0.0118,
+    "single_bid_known": 0,
+    "single_bid_rate": null
+   },
+   "2020": {
+    "contracts": 1129,
+    "amount_median": 85279.0,
+    "without_competition": 0.0195,
+    "single_bid_known": 14,
+    "single_bid_rate": 0.1429
+   },
+   "2021": {
+    "contracts": 1571,
+    "amount_median": 111896.0,
+    "without_competition": 0.0121,
+    "single_bid_known": 8,
+    "single_bid_rate": 0.0
+   },
+   "2022": {
+    "contracts": 1622,
+    "amount_median": 120000.0,
+    "without_competition": 0.0222,
+    "single_bid_known": 24,
+    "single_bid_rate": 0.3333
+   },
+   "2023": {
+    "contracts": 1965,
+    "amount_median": 115968.0,
+    "without_competition": 0.0198,
+    "single_bid_known": 153,
+    "single_bid_rate": 0.2876
+   },
+   "2024": {
+    "contracts": 1539,
+    "amount_median": 88900.0,
+    "without_competition": 0.0266,
+    "single_bid_known": 1160,
+    "single_bid_rate": 0.2224
+   },
+   "2025": {
+    "contracts": 1639,
+    "amount_median": 100000.0,
+    "without_competition": 0.0226,
+    "single_bid_known": 1455,
+    "single_bid_rate": 0.222
+   },
+   "2026": {
+    "contracts": 1657,
+    "amount_median": 144868.0,
+    "without_competition": 0.0217,
+    "single_bid_known": 1510,
+    "single_bid_rate": 0.2053
+   }
+  },
+  "54": {
+   "name": "Meurthe-et-Moselle",
+   "region": "Grand Est",
+   "all": {
+    "contracts": 11899,
+    "amount_median": 108000.0,
+    "without_competition": 0.0267,
+    "single_bid_known": 4812,
+    "single_bid_rate": 0.1704
+   },
+   "2019": {
+    "contracts": 810,
+    "amount_median": 62171.0,
+    "without_competition": 0.0012,
+    "single_bid_known": 1,
+    "single_bid_rate": 0.0
+   },
+   "2020": {
+    "contracts": 773,
+    "amount_median": 70000.0,
+    "without_competition": 0.0168,
+    "single_bid_known": 1,
+    "single_bid_rate": 0.0
+   },
+   "2021": {
+    "contracts": 1253,
+    "amount_median": 100000.0,
+    "without_competition": 0.0048,
+    "single_bid_known": 6,
+    "single_bid_rate": 0.1667
+   },
+   "2022": {
+    "contracts": 1525,
+    "amount_median": 102084.0,
+    "without_competition": 0.0033,
+    "single_bid_known": 12,
+    "single_bid_rate": 0.1667
+   },
+   "2023": {
+    "contracts": 1524,
+    "amount_median": 129450.0,
+    "without_competition": 0.0072,
+    "single_bid_known": 111,
+    "single_bid_rate": 0.2523
+   },
+   "2024": {
+    "contracts": 2030,
+    "amount_median": 109000.0,
+    "without_competition": 0.0493,
+    "single_bid_known": 1584,
+    "single_bid_rate": 0.1692
+   },
+   "2025": {
+    "contracts": 2313,
+    "amount_median": 122698.0,
+    "without_competition": 0.0432,
+    "single_bid_known": 1841,
+    "single_bid_rate": 0.1695
+   },
+   "2026": {
+    "contracts": 1671,
+    "amount_median": 134000.0,
+    "without_competition": 0.0491,
+    "single_bid_known": 1256,
+    "single_bid_rate": 0.1664
+   }
+  },
+  "55": {
+   "name": "Meuse",
+   "region": "Grand Est",
+   "all": {
+    "contracts": 8561,
+    "amount_median": 88807.0,
+    "without_competition": 0.0562,
+    "single_bid_known": 2399,
+    "single_bid_rate": 0.1655
+   },
+   "2019": {
+    "contracts": 593,
+    "amount_median": 38400.0,
+    "without_competition": 0.0691,
+    "single_bid_known": 0,
+    "single_bid_rate": null
+   },
+   "2020": {
+    "contracts": 793,
+    "amount_median": 66445.0,
+    "without_competition": 0.0668,
+    "single_bid_known": 3,
+    "single_bid_rate": 0.0
+   },
+   "2021": {
+    "contracts": 856,
+    "amount_median": 77037.0,
+    "without_competition": 0.0526,
+    "single_bid_known": 40,
+    "single_bid_rate": 0.05
+   },
+   "2022": {
+    "contracts": 1206,
+    "amount_median": 100359.0,
+    "without_competition": 0.0506,
+    "single_bid_known": 61,
+    "single_bid_rate": 0.1639
+   },
+   "2023": {
+    "contracts": 2767,
+    "amount_median": 134000.0,
+    "without_competition": 0.0452,
+    "single_bid_known": 274,
+    "single_bid_rate": 0.073
+   },
+   "2024": {
+    "contracts": 834,
+    "amount_median": 100000.0,
+    "without_competition": 0.0815,
+    "single_bid_known": 695,
+    "single_bid_rate": 0.1223
+   },
+   "2025": {
+    "contracts": 741,
+    "amount_median": 100000.0,
+    "without_competition": 0.0607,
+    "single_bid_known": 625,
+    "single_bid_rate": 0.1792
+   },
+   "2026": {
+    "contracts": 771,
+    "amount_median": 71128.0,
+    "without_competition": 0.0558,
+    "single_bid_known": 701,
+    "single_bid_rate": 0.2397
+   }
+  },
+  "56": {
+   "name": "Morbihan",
+   "region": "Bretagne",
+   "all": {
+    "contracts": 20035,
+    "amount_median": 94000.0,
+    "without_competition": 0.0121,
+    "single_bid_known": 8744,
+    "single_bid_rate": 0.1399
+   },
+   "2019": {
+    "contracts": 416,
+    "amount_median": 79749.0,
+    "without_competition": 0.0072,
+    "single_bid_known": 0,
+    "single_bid_rate": null
+   },
+   "2020": {
+    "contracts": 2063,
+    "amount_median": 64260.0,
+    "without_competition": 0.0,
+    "single_bid_known": 344,
+    "single_bid_rate": 0.0349
+   },
+   "2021": {
+    "contracts": 2406,
+    "amount_median": 71942.0,
+    "without_competition": 0.0021,
+    "single_bid_known": 219,
+    "single_bid_rate": 0.0365
+   },
+   "2022": {
+    "contracts": 3017,
+    "amount_median": 99651.0,
+    "without_competition": 0.007,
+    "single_bid_known": 338,
+    "single_bid_rate": 0.1036
+   },
+   "2023": {
+    "contracts": 3086,
+    "amount_median": 105953.0,
+    "without_competition": 0.0042,
+    "single_bid_known": 564,
+    "single_bid_rate": 0.0922
+   },
+   "2024": {
+    "contracts": 2788,
+    "amount_median": 93750.0,
+    "without_competition": 0.0237,
+    "single_bid_known": 2174,
+    "single_bid_rate": 0.1541
+   },
+   "2025": {
+    "contracts": 3464,
+    "amount_median": 102134.0,
+    "without_competition": 0.0191,
+    "single_bid_known": 2868,
+    "single_bid_rate": 0.1618
+   },
+   "2026": {
+    "contracts": 2795,
+    "amount_median": 118711.0,
+    "without_competition": 0.0243,
+    "single_bid_known": 2237,
+    "single_bid_rate": 0.1417
+   }
+  },
+  "57": {
+   "name": "Moselle",
+   "region": "Grand Est",
+   "all": {
+    "contracts": 24580,
+    "amount_median": 100000.0,
+    "without_competition": 0.0395,
+    "single_bid_known": 8327,
+    "single_bid_rate": 0.2234
+   },
+   "2019": {
+    "contracts": 2053,
+    "amount_median": 55556.0,
+    "without_competition": 0.0156,
+    "single_bid_known": 3,
+    "single_bid_rate": 0.3333
+   },
+   "2020": {
+    "contracts": 2145,
+    "amount_median": 65232.0,
+    "without_competition": 0.0228,
+    "single_bid_known": 10,
+    "single_bid_rate": 0.2
+   },
+   "2021": {
+    "contracts": 2854,
+    "amount_median": 89675.0,
+    "without_competition": 0.0291,
+    "single_bid_known": 20,
+    "single_bid_rate": 0.25
+   },
+   "2022": {
+    "contracts": 3018,
+    "amount_median": 101125.0,
+    "without_competition": 0.0335,
+    "single_bid_known": 59,
+    "single_bid_rate": 0.3559
+   },
+   "2023": {
+    "contracts": 3031,
+    "amount_median": 116740.0,
+    "without_competition": 0.0337,
+    "single_bid_known": 235,
+    "single_bid_rate": 0.2638
+   },
+   "2024": {
+    "contracts": 3837,
+    "amount_median": 100000.0,
+    "without_competition": 0.0456,
+    "single_bid_known": 2514,
+    "single_bid_rate": 0.2112
+   },
+   "2025": {
+    "contracts": 3711,
+    "amount_median": 119045.0,
+    "without_competition": 0.0582,
+    "single_bid_known": 2702,
+    "single_bid_rate": 0.2235
+   },
+   "2026": {
+    "contracts": 3931,
+    "amount_median": 131513.0,
+    "without_competition": 0.0544,
+    "single_bid_known": 2784,
+    "single_bid_rate": 0.2277
+   }
+  },
+  "58": {
+   "name": "Nièvre",
+   "region": "Bourgogne-Franche-Comté",
+   "all": {
+    "contracts": 8857,
+    "amount_median": 70000.0,
+    "without_competition": 0.025,
+    "single_bid_known": 5685,
+    "single_bid_rate": 0.1133
+   },
+   "2019": {
+    "contracts": 28,
+    "amount_median": 70999.0,
+    "without_competition": 0.0,
+    "single_bid_known": 5,
+    "single_bid_rate": 0.8
+   },
+   "2020": {
+    "contracts": 479,
+    "amount_median": 39577.0,
+    "without_competition": 0.0,
+    "single_bid_known": 129,
+    "single_bid_rate": 0.0465
+   },
+   "2021": {
+    "contracts": 704,
+    "amount_median": 58584.0,
+    "without_competition": 0.0043,
+    "single_bid_known": 151,
+    "single_bid_rate": 0.0728
+   },
+   "2022": {
+    "contracts": 882,
+    "amount_median": 113230.0,
+    "without_competition": 0.0023,
+    "single_bid_known": 220,
+    "single_bid_rate": 0.0545
+   },
+   "2023": {
+    "contracts": 1487,
+    "amount_median": 89421.0,
+    "without_competition": 0.0027,
+    "single_bid_known": 789,
+    "single_bid_rate": 0.0368
+   },
+   "2024": {
+    "contracts": 2409,
+    "amount_median": 50000.0,
+    "without_competition": 0.0452,
+    "single_bid_known": 1857,
+    "single_bid_rate": 0.1201
+   },
+   "2025": {
+    "contracts": 1623,
+    "amount_median": 77079.0,
+    "without_competition": 0.0407,
+    "single_bid_known": 1437,
+    "single_bid_rate": 0.11
+   },
+   "2026": {
+    "contracts": 1245,
+    "amount_median": 94152.0,
+    "without_competition": 0.0297,
+    "single_bid_known": 1097,
+    "single_bid_rate": 0.1832
+   }
+  },
+  "59": {
+   "name": "Nord",
+   "region": "Hauts-de-France",
+   "all": {
+    "contracts": 67425,
+    "amount_median": 125149.0,
+    "without_competition": 0.0342,
+    "single_bid_known": 26017,
+    "single_bid_rate": 0.2131
+   },
+   "2019": {
+    "contracts": 3827,
+    "amount_median": 60858.0,
+    "without_competition": 0.0044,
+    "single_bid_known": 5,
+    "single_bid_rate": 0.0
+   },
+   "2020": {
+    "contracts": 6237,
+    "amount_median": 80000.0,
+    "without_competition": 0.0095,
+    "single_bid_known": 500,
+    "single_bid_rate": 0.038
+   },
+   "2021": {
+    "contracts": 9125,
+    "amount_median": 116000.0,
+    "without_competition": 0.0183,
+    "single_bid_known": 771,
+    "single_bid_rate": 0.0454
+   },
+   "2022": {
+    "contracts": 9849,
+    "amount_median": 154306.0,
+    "without_competition": 0.0214,
+    "single_bid_known": 747,
+    "single_bid_rate": 0.1151
+   },
+   "2023": {
+    "contracts": 9292,
+    "amount_median": 150000.0,
+    "without_competition": 0.0303,
+    "single_bid_known": 1589,
+    "single_bid_rate": 0.2026
+   },
+   "2024": {
+    "contracts": 10523,
+    "amount_median": 132228.0,
+    "without_competition": 0.0534,
+    "single_bid_known": 8147,
+    "single_bid_rate": 0.2368
+   },
+   "2025": {
+    "contracts": 9721,
+    "amount_median": 136218.0,
+    "without_competition": 0.0563,
+    "single_bid_known": 7795,
+    "single_bid_rate": 0.2201
+   },
+   "2026": {
+    "contracts": 8851,
+    "amount_median": 163928.0,
+    "without_competition": 0.052,
+    "single_bid_known": 6463,
+    "single_bid_rate": 0.2223
+   }
+  },
+  "60": {
+   "name": "Oise",
+   "region": "Hauts-de-France",
+   "all": {
+    "contracts": 17867,
+    "amount_median": 108496.0,
+    "without_competition": 0.0239,
+    "single_bid_known": 6139,
+    "single_bid_rate": 0.1999
+   },
+   "2019": {
+    "contracts": 1421,
+    "amount_median": 51135.0,
+    "without_competition": 0.0021,
+    "single_bid_known": 3,
+    "single_bid_rate": 0.0
+   },
+   "2020": {
+    "contracts": 1481,
+    "amount_median": 80000.0,
+    "without_competition": 0.0014,
+    "single_bid_known": 8,
+    "single_bid_rate": 0.25
+   },
+   "2021": {
+    "contracts": 2372,
+    "amount_median": 98962.0,
+    "without_competition": 0.0042,
+    "single_bid_known": 36,
+    "single_bid_rate": 0.2222
+   },
+   "2022": {
+    "contracts": 2359,
+    "amount_median": 100000.0,
+    "without_competition": 0.0114,
+    "single_bid_known": 29,
+    "single_bid_rate": 0.3103
+   },
+   "2023": {
+    "contracts": 2336,
+    "amount_median": 112902.0,
+    "without_competition": 0.0141,
+    "single_bid_known": 177,
+    "single_bid_rate": 0.2373
+   },
+   "2024": {
+    "contracts": 2734,
+    "amount_median": 111890.0,
+    "without_competition": 0.0274,
+    "single_bid_known": 2124,
+    "single_bid_rate": 0.2302
+   },
+   "2025": {
+    "contracts": 2822,
+    "amount_median": 128870.0,
+    "without_competition": 0.0464,
+    "single_bid_known": 2207,
+    "single_bid_rate": 0.1781
+   },
+   "2026": {
+    "contracts": 2342,
+    "amount_median": 175455.0,
+    "without_competition": 0.0623,
+    "single_bid_known": 1555,
+    "single_bid_rate": 0.1826
+   }
+  },
+  "61": {
+   "name": "Orne",
+   "region": "Normandie",
+   "all": {
+    "contracts": 5955,
+    "amount_median": 91832.0,
+    "without_competition": 0.0213,
+    "single_bid_known": 2215,
+    "single_bid_rate": 0.2262
+   },
+   "2019": {
+    "contracts": 501,
+    "amount_median": 51940.0,
+    "without_competition": 0.002,
+    "single_bid_known": 2,
+    "single_bid_rate": 1.0
+   },
+   "2020": {
+    "contracts": 472,
+    "amount_median": 71179.0,
+    "without_competition": 0.0085,
+    "single_bid_known": 0,
+    "single_bid_rate": null
+   },
+   "2021": {
+    "contracts": 775,
+    "amount_median": 80000.0,
+    "without_competition": 0.0013,
+    "single_bid_known": 11,
+    "single_bid_rate": 0.0909
+   },
+   "2022": {
+    "contracts": 797,
+    "amount_median": 93000.0,
+    "without_competition": 0.0125,
+    "single_bid_known": 17,
+    "single_bid_rate": 0.1176
+   },
+   "2023": {
+    "contracts": 764,
+    "amount_median": 124686.0,
+    "without_competition": 0.0079,
+    "single_bid_known": 98,
+    "single_bid_rate": 0.1837
+   },
+   "2024": {
+    "contracts": 972,
+    "amount_median": 95548.0,
+    "without_competition": 0.0391,
+    "single_bid_known": 755,
+    "single_bid_rate": 0.2185
+   },
+   "2025": {
+    "contracts": 849,
+    "amount_median": 87946.0,
+    "without_competition": 0.0412,
+    "single_bid_known": 687,
+    "single_bid_rate": 0.2649
+   },
+   "2026": {
+    "contracts": 825,
+    "amount_median": 129988.0,
+    "without_competition": 0.0388,
+    "single_bid_known": 645,
+    "single_bid_rate": 0.2031
+   }
+  },
+  "62": {
+   "name": "Pas-de-Calais",
+   "region": "Hauts-de-France",
+   "all": {
+    "contracts": 24758,
+    "amount_median": 94519.0,
+    "without_competition": 0.0307,
+    "single_bid_known": 9001,
+    "single_bid_rate": 0.2251
+   },
+   "2019": {
+    "contracts": 1919,
+    "amount_median": 50001.0,
+    "without_competition": 0.0047,
+    "single_bid_known": 0,
+    "single_bid_rate": null
+   },
+   "2020": {
+    "contracts": 2330,
+    "amount_median": 80000.0,
+    "without_competition": 0.0133,
+    "single_bid_known": 38,
+    "single_bid_rate": 0.1579
+   },
+   "2021": {
+    "contracts": 3570,
+    "amount_median": 68850.0,
+    "without_competition": 0.0078,
+    "single_bid_known": 106,
+    "single_bid_rate": 0.0943
+   },
+   "2022": {
+    "contracts": 3255,
+    "amount_median": 100000.0,
+    "without_competition": 0.0098,
+    "single_bid_known": 132,
+    "single_bid_rate": 0.1515
+   },
+   "2023": {
+    "contracts": 3370,
+    "amount_median": 100000.0,
+    "without_competition": 0.0214,
+    "single_bid_known": 581,
+    "single_bid_rate": 0.2341
+   },
+   "2024": {
+    "contracts": 3701,
+    "amount_median": 103000.0,
+    "without_competition": 0.0576,
+    "single_bid_known": 2811,
+    "single_bid_rate": 0.2636
+   },
+   "2025": {
+    "contracts": 3784,
+    "amount_median": 118500.0,
+    "without_competition": 0.0505,
+    "single_bid_known": 3135,
+    "single_bid_rate": 0.2185
+   },
+   "2026": {
+    "contracts": 2829,
+    "amount_median": 120000.0,
+    "without_competition": 0.0647,
+    "single_bid_known": 2198,
+    "single_bid_rate": 0.1947
+   }
+  },
+  "63": {
+   "name": "Puy-de-Dôme",
+   "region": "Auvergne-Rhône-Alpes",
+   "all": {
+    "contracts": 15188,
+    "amount_median": 91963.0,
+    "without_competition": 0.0313,
+    "single_bid_known": 5483,
+    "single_bid_rate": 0.2125
+   },
+   "2019": {
+    "contracts": 1367,
+    "amount_median": 52069.0,
+    "without_competition": 0.0146,
+    "single_bid_known": 0,
+    "single_bid_rate": null
+   },
+   "2020": {
+    "contracts": 1272,
+    "amount_median": 68371.0,
+    "without_competition": 0.0142,
+    "single_bid_known": 2,
+    "single_bid_rate": 0.0
+   },
+   "2021": {
+    "contracts": 1804,
+    "amount_median": 84093.0,
+    "without_competition": 0.0183,
+    "single_bid_known": 9,
+    "single_bid_rate": 0.4444
+   },
+   "2022": {
+    "contracts": 1891,
+    "amount_median": 106079.0,
+    "without_competition": 0.0175,
+    "single_bid_known": 38,
+    "single_bid_rate": 0.2368
+   },
+   "2023": {
+    "contracts": 1925,
+    "amount_median": 119612.0,
+    "without_competition": 0.0166,
+    "single_bid_known": 192,
+    "single_bid_rate": 0.3177
+   },
+   "2024": {
+    "contracts": 2634,
+    "amount_median": 89176.0,
+    "without_competition": 0.0467,
+    "single_bid_known": 1954,
+    "single_bid_rate": 0.2032
+   },
+   "2025": {
+    "contracts": 2245,
+    "amount_median": 100000.0,
+    "without_competition": 0.0535,
+    "single_bid_known": 1675,
+    "single_bid_rate": 0.2358
+   },
+   "2026": {
+    "contracts": 2050,
+    "amount_median": 120000.0,
+    "without_competition": 0.0468,
+    "single_bid_known": 1613,
+    "single_bid_rate": 0.1854
+   }
+  },
+  "64": {
+   "name": "Pyrénées-Atlantiques",
+   "region": "Nouvelle-Aquitaine",
+   "all": {
+    "contracts": 24720,
+    "amount_median": 90000.0,
+    "without_competition": 0.0216,
+    "single_bid_known": 7283,
+    "single_bid_rate": 0.2003
+   },
+   "2019": {
+    "contracts": 1220,
+    "amount_median": 84962.0,
+    "without_competition": 0.0156,
+    "single_bid_known": 2,
+    "single_bid_rate": 0.5
+   },
+   "2020": {
+    "contracts": 2677,
+    "amount_median": 70037.0,
+    "without_competition": 0.0112,
+    "single_bid_known": 159,
+    "single_bid_rate": 0.0818
+   },
+   "2021": {
+    "contracts": 3656,
+    "amount_median": 91700.0,
+    "without_competition": 0.0123,
+    "single_bid_known": 320,
+    "single_bid_rate": 0.0437
+   },
+   "2022": {
+    "contracts": 3675,
+    "amount_median": 83330.0,
+    "without_competition": 0.0095,
+    "single_bid_known": 267,
+    "single_bid_rate": 0.0524
+   },
+   "2023": {
+    "contracts": 3483,
+    "amount_median": 100000.0,
+    "without_competition": 0.0121,
+    "single_bid_known": 377,
+    "single_bid_rate": 0.183
+   },
+   "2024": {
+    "contracts": 3957,
+    "amount_median": 89178.0,
+    "without_competition": 0.0361,
+    "single_bid_known": 2450,
+    "single_bid_rate": 0.229
+   },
+   "2025": {
+    "contracts": 3437,
+    "amount_median": 92103.0,
+    "without_competition": 0.0332,
+    "single_bid_known": 2195,
+    "single_bid_rate": 0.2287
+   },
+   "2026": {
+    "contracts": 2615,
+    "amount_median": 106000.0,
+    "without_competition": 0.0405,
+    "single_bid_known": 1513,
+    "single_bid_rate": 0.1884
+   }
+  },
+  "65": {
+   "name": "Hautes-Pyrénées",
+   "region": "Occitanie",
+   "all": {
+    "contracts": 8349,
+    "amount_median": 98324.0,
+    "without_competition": 0.0376,
+    "single_bid_known": 2796,
+    "single_bid_rate": 0.2189
+   },
+   "2019": {
+    "contracts": 576,
+    "amount_median": 40000.0,
+    "without_competition": 0.026,
+    "single_bid_known": 1,
+    "single_bid_rate": 0.0
+   },
+   "2020": {
+    "contracts": 883,
+    "amount_median": 62314.0,
+    "without_competition": 0.0227,
+    "single_bid_known": 4,
+    "single_bid_rate": 0.5
+   },
+   "2021": {
+    "contracts": 1114,
+    "amount_median": 85000.0,
+    "without_competition": 0.0251,
+    "single_bid_known": 8,
+    "single_bid_rate": 0.125
+   },
+   "2022": {
+    "contracts": 1125,
+    "amount_median": 107797.0,
+    "without_competition": 0.032,
+    "single_bid_known": 9,
+    "single_bid_rate": 0.2222
+   },
+   "2023": {
+    "contracts": 1103,
+    "amount_median": 120000.0,
+    "without_competition": 0.0308,
+    "single_bid_known": 139,
+    "single_bid_rate": 0.4029
+   },
+   "2024": {
+    "contracts": 948,
+    "amount_median": 104583.0,
+    "without_competition": 0.0264,
+    "single_bid_known": 762,
+    "single_bid_rate": 0.2297
+   },
+   "2025": {
+    "contracts": 1292,
+    "amount_median": 109696.0,
+    "without_competition": 0.0534,
+    "single_bid_known": 902,
+    "single_bid_rate": 0.2184
+   },
+   "2026": {
+    "contracts": 1308,
+    "amount_median": 120000.0,
+    "without_competition": 0.0665,
+    "single_bid_known": 971,
+    "single_bid_rate": 0.1843
+   }
+  },
+  "66": {
+   "name": "Pyrénées-Orientales",
+   "region": "Occitanie",
+   "all": {
+    "contracts": 17310,
+    "amount_median": 100000.0,
+    "without_competition": 0.0259,
+    "single_bid_known": 5840,
+    "single_bid_rate": 0.1913
+   },
+   "2019": {
+    "contracts": 1367,
+    "amount_median": 46777.0,
+    "without_competition": 0.0073,
+    "single_bid_known": 1,
+    "single_bid_rate": 0.0
+   },
+   "2020": {
+    "contracts": 1533,
+    "amount_median": 61650.0,
+    "without_competition": 0.0111,
+    "single_bid_known": 3,
+    "single_bid_rate": 0.3333
+   },
+   "2021": {
+    "contracts": 1814,
+    "amount_median": 87939.0,
+    "without_competition": 0.0187,
+    "single_bid_known": 15,
+    "single_bid_rate": 0.2
+   },
+   "2022": {
+    "contracts": 1865,
+    "amount_median": 114000.0,
+    "without_competition": 0.0204,
+    "single_bid_known": 24,
+    "single_bid_rate": 0.375
+   },
+   "2023": {
+    "contracts": 2314,
+    "amount_median": 120000.0,
+    "without_competition": 0.0415,
+    "single_bid_known": 179,
+    "single_bid_rate": 0.2626
+   },
+   "2024": {
+    "contracts": 3105,
+    "amount_median": 96900.0,
+    "without_competition": 0.0316,
+    "single_bid_known": 1938,
+    "single_bid_rate": 0.2028
+   },
+   "2025": {
+    "contracts": 2670,
+    "amount_median": 108504.0,
+    "without_competition": 0.0262,
+    "single_bid_known": 1932,
+    "single_bid_rate": 0.1827
+   },
+   "2026": {
+    "contracts": 2642,
+    "amount_median": 150000.0,
+    "without_competition": 0.0326,
+    "single_bid_known": 1748,
+    "single_bid_rate": 0.1779
+   }
+  },
+  "67": {
+   "name": "Bas-Rhin",
+   "region": "Grand Est",
+   "all": {
+    "contracts": 40803,
+    "amount_median": 103372.0,
+    "without_competition": 0.0318,
+    "single_bid_known": 19526,
+    "single_bid_rate": 0.131
+   },
+   "2019": {
+    "contracts": 1636,
+    "amount_median": 105071.0,
+    "without_competition": 0.0055,
+    "single_bid_known": 3,
+    "single_bid_rate": 0.0
+   },
+   "2020": {
+    "contracts": 3151,
+    "amount_median": 75819.0,
+    "without_competition": 0.0044,
+    "single_bid_known": 413,
+    "single_bid_rate": 0.0315
+   },
+   "2021": {
+    "contracts": 4305,
+    "amount_median": 93000.0,
+    "without_competition": 0.0037,
+    "single_bid_known": 331,
+    "single_bid_rate": 0.1057
+   },
+   "2022": {
+    "contracts": 5203,
+    "amount_median": 97108.0,
+    "without_competition": 0.0056,
+    "single_bid_known": 489,
+    "single_bid_rate": 0.1452
+   },
+   "2023": {
+    "contracts": 5467,
+    "amount_median": 129979.0,
+    "without_competition": 0.0123,
+    "single_bid_known": 1083,
+    "single_bid_rate": 0.1265
+   },
+   "2024": {
+    "contracts": 7159,
+    "amount_median": 97994.0,
+    "without_competition": 0.0475,
+    "single_bid_known": 5476,
+    "single_bid_rate": 0.1581
+   },
+   "2025": {
+    "contracts": 7779,
+    "amount_median": 106500.0,
+    "without_competition": 0.0613,
+    "single_bid_known": 6624,
+    "single_bid_rate": 0.1167
+   },
+   "2026": {
+    "contracts": 6103,
+    "amount_median": 124685.0,
+    "without_competition": 0.0564,
+    "single_bid_known": 5107,
+    "single_bid_rate": 0.1296
+   }
+  },
+  "68": {
+   "name": "Haut-Rhin",
+   "region": "Grand Est",
+   "all": {
+    "contracts": 19459,
+    "amount_median": 73222.0,
+    "without_competition": 0.0171,
+    "single_bid_known": 7296,
+    "single_bid_rate": 0.151
+   },
+   "2019": {
+    "contracts": 1481,
+    "amount_median": 25000.0,
+    "without_competition": 0.0068,
+    "single_bid_known": 5,
+    "single_bid_rate": 0.2
+   },
+   "2020": {
+    "contracts": 1651,
+    "amount_median": 52722.0,
+    "without_competition": 0.0091,
+    "single_bid_known": 132,
+    "single_bid_rate": 0.0303
+   },
+   "2021": {
+    "contracts": 1747,
+    "amount_median": 69009.0,
+    "without_competition": 0.0126,
+    "single_bid_known": 125,
+    "single_bid_rate": 0.04
+   },
+   "2022": {
+    "contracts": 2952,
+    "amount_median": 67177.0,
+    "without_competition": 0.0115,
+    "single_bid_known": 232,
+    "single_bid_rate": 0.069
+   },
+   "2023": {
+    "contracts": 3181,
+    "amount_median": 75598.0,
+    "without_competition": 0.016,
+    "single_bid_known": 415,
+    "single_bid_rate": 0.1373
+   },
+   "2024": {
+    "contracts": 2961,
+    "amount_median": 79615.0,
+    "without_competition": 0.0213,
+    "single_bid_known": 2165,
+    "single_bid_rate": 0.1778
+   },
+   "2025": {
+    "contracts": 3103,
+    "amount_median": 90000.0,
+    "without_competition": 0.0258,
+    "single_bid_known": 2482,
+    "single_bid_rate": 0.1636
+   },
+   "2026": {
+    "contracts": 2383,
+    "amount_median": 107201.0,
+    "without_competition": 0.0243,
+    "single_bid_known": 1740,
+    "single_bid_rate": 0.131
+   }
+  },
+  "69": {
+   "name": "Rhône",
+   "region": "Auvergne-Rhône-Alpes",
+   "all": {
+    "contracts": 59633,
+    "amount_median": 143000.0,
+    "without_competition": 0.0576,
+    "single_bid_known": 17157,
+    "single_bid_rate": 0.1862
+   },
+   "2019": {
+    "contracts": 4955,
+    "amount_median": 88480.0,
+    "without_competition": 0.0285,
+    "single_bid_known": 17,
+    "single_bid_rate": 0.6471
+   },
+   "2020": {
+    "contracts": 5438,
+    "amount_median": 99750.0,
+    "without_competition": 0.0348,
+    "single_bid_known": 17,
+    "single_bid_rate": 0.1765
+   },
+   "2021": {
+    "contracts": 6696,
+    "amount_median": 138000.0,
+    "without_competition": 0.0321,
+    "single_bid_known": 56,
+    "single_bid_rate": 0.2679
+   },
+   "2022": {
+    "contracts": 7685,
+    "amount_median": 160000.0,
+    "without_competition": 0.0556,
+    "single_bid_known": 48,
+    "single_bid_rate": 0.2292
+   },
+   "2023": {
+    "contracts": 8297,
+    "amount_median": 166000.0,
+    "without_competition": 0.0442,
+    "single_bid_known": 438,
+    "single_bid_rate": 0.2215
+   },
+   "2024": {
+    "contracts": 8819,
+    "amount_median": 140000.0,
+    "without_competition": 0.0734,
+    "single_bid_known": 5712,
+    "single_bid_rate": 0.1859
+   },
+   "2025": {
+    "contracts": 8772,
+    "amount_median": 151536.0,
+    "without_competition": 0.087,
+    "single_bid_known": 5823,
+    "single_bid_rate": 0.192
+   },
+   "2026": {
+    "contracts": 8971,
+    "amount_median": 180000.0,
+    "without_competition": 0.0766,
+    "single_bid_known": 5046,
+    "single_bid_rate": 0.174
+   }
+  },
+  "70": {
+   "name": "Haute-Saône",
+   "region": "Bourgogne-Franche-Comté",
+   "all": {
+    "contracts": 3925,
+    "amount_median": 102750.0,
+    "without_competition": 0.04,
+    "single_bid_known": 1593,
+    "single_bid_rate": 0.1858
+   },
+   "2019": {
+    "contracts": 189,
+    "amount_median": 61185.0,
+    "without_competition": 0.0106,
+    "single_bid_known": 0,
+    "single_bid_rate": null
+   },
+   "2020": {
+    "contracts": 244,
+    "amount_median": 50665.0,
+    "without_competition": 0.0041,
+    "single_bid_known": 12,
+    "single_bid_rate": 0.0833
+   },
+   "2021": {
+    "contracts": 569,
+    "amount_median": 85078.0,
+    "without_competition": 0.0158,
+    "single_bid_known": 8,
+    "single_bid_rate": 0.625
+   },
+   "2022": {
+    "contracts": 528,
+    "amount_median": 109563.0,
+    "without_competition": 0.017,
+    "single_bid_known": 8,
+    "single_bid_rate": 0.5
+   },
+   "2023": {
+    "contracts": 591,
+    "amount_median": 148852.0,
+    "without_competition": 0.0355,
+    "single_bid_known": 41,
+    "single_bid_rate": 0.4146
+   },
+   "2024": {
+    "contracts": 555,
+    "amount_median": 100000.0,
+    "without_competition": 0.0829,
+    "single_bid_known": 432,
+    "single_bid_rate": 0.2454
+   },
+   "2025": {
+    "contracts": 599,
+    "amount_median": 103145.0,
+    "without_competition": 0.0351,
+    "single_bid_known": 547,
+    "single_bid_rate": 0.1536
+   },
+   "2026": {
+    "contracts": 650,
+    "amount_median": 140000.0,
+    "without_competition": 0.0738,
+    "single_bid_known": 545,
+    "single_bid_rate": 0.145
+   }
+  },
+  "71": {
+   "name": "Saône-et-Loire",
+   "region": "Bourgogne-Franche-Comté",
+   "all": {
+    "contracts": 15520,
+    "amount_median": 73351.0,
+    "without_competition": 0.0291,
+    "single_bid_known": 7059,
+    "single_bid_rate": 0.1384
+   },
+   "2019": {
+    "contracts": 450,
+    "amount_median": 49023.0,
+    "without_competition": 0.0022,
+    "single_bid_known": 0,
+    "single_bid_rate": null
+   },
+   "2020": {
+    "contracts": 1896,
+    "amount_median": 46085.0,
+    "without_competition": 0.0053,
+    "single_bid_known": 343,
+    "single_bid_rate": 0.0117
+   },
+   "2021": {
+    "contracts": 1875,
+    "amount_median": 69173.0,
+    "without_competition": 0.0021,
+    "single_bid_known": 300,
+    "single_bid_rate": 0.01
+   },
+   "2022": {
+    "contracts": 2068,
+    "amount_median": 74412.0,
+    "without_competition": 0.0102,
+    "single_bid_known": 296,
+    "single_bid_rate": 0.0304
+   },
+   "2023": {
+    "contracts": 2073,
+    "amount_median": 80370.0,
+    "without_competition": 0.015,
+    "single_bid_known": 378,
+    "single_bid_rate": 0.1323
+   },
+   "2024": {
+    "contracts": 3216,
+    "amount_median": 63674.0,
+    "without_competition": 0.069,
+    "single_bid_known": 2454,
+    "single_bid_rate": 0.1699
+   },
+   "2025": {
+    "contracts": 1960,
+    "amount_median": 80000.0,
+    "without_competition": 0.0362,
+    "single_bid_known": 1643,
+    "single_bid_rate": 0.1607
+   },
+   "2026": {
+    "contracts": 1982,
+    "amount_median": 116000.0,
+    "without_competition": 0.0459,
+    "single_bid_known": 1645,
+    "single_bid_rate": 0.1398
+   }
+  },
+  "72": {
+   "name": "Sarthe",
+   "region": "Pays de la Loire",
+   "all": {
+    "contracts": 17882,
+    "amount_median": 106034.0,
+    "without_competition": 0.0415,
+    "single_bid_known": 6351,
+    "single_bid_rate": 0.2184
+   },
+   "2019": {
+    "contracts": 1121,
+    "amount_median": 50000.0,
+    "without_competition": 0.0241,
+    "single_bid_known": 3,
+    "single_bid_rate": 0.6667
+   },
+   "2020": {
+    "contracts": 1401,
+    "amount_median": 80000.0,
+    "without_competition": 0.0178,
+    "single_bid_known": 2,
+    "single_bid_rate": 0.0
+   },
+   "2021": {
+    "contracts": 2240,
+    "amount_median": 108369.0,
+    "without_competition": 0.0393,
+    "single_bid_known": 10,
+    "single_bid_rate": 0.3
+   },
+   "2022": {
+    "contracts": 2862,
+    "amount_median": 111366.0,
+    "without_competition": 0.0231,
+    "single_bid_known": 44,
+    "single_bid_rate": 0.1591
+   },
+   "2023": {
+    "contracts": 2477,
+    "amount_median": 107866.0,
+    "without_competition": 0.0242,
+    "single_bid_known": 155,
+    "single_bid_rate": 0.2323
+   },
+   "2024": {
+    "contracts": 2739,
+    "amount_median": 119743.0,
+    "without_competition": 0.0456,
+    "single_bid_known": 1994,
+    "single_bid_rate": 0.2021
+   },
+   "2025": {
+    "contracts": 2647,
+    "amount_median": 108389.0,
+    "without_competition": 0.0669,
+    "single_bid_known": 2175,
+    "single_bid_rate": 0.2248
+   },
+   "2026": {
+    "contracts": 2395,
+    "amount_median": 138174.0,
+    "without_competition": 0.0727,
+    "single_bid_known": 1968,
+    "single_bid_rate": 0.2271
+   }
+  },
+  "73": {
+   "name": "Savoie",
+   "region": "Auvergne-Rhône-Alpes",
+   "all": {
+    "contracts": 21052,
+    "amount_median": 120000.0,
+    "without_competition": 0.0257,
+    "single_bid_known": 8262,
+    "single_bid_rate": 0.2654
+   },
+   "2019": {
+    "contracts": 1372,
+    "amount_median": 70422.0,
+    "without_competition": 0.0226,
+    "single_bid_known": 14,
+    "single_bid_rate": 0.3571
+   },
+   "2020": {
+    "contracts": 1440,
+    "amount_median": 100000.0,
+    "without_competition": 0.0167,
+    "single_bid_known": 25,
+    "single_bid_rate": 0.2
+   },
+   "2021": {
+    "contracts": 2111,
+    "amount_median": 129477.0,
+    "without_competition": 0.0109,
+    "single_bid_known": 39,
+    "single_bid_rate": 0.1282
+   },
+   "2022": {
+    "contracts": 2648,
+    "amount_median": 120362.0,
+    "without_competition": 0.0147,
+    "single_bid_known": 53,
+    "single_bid_rate": 0.3962
+   },
+   "2023": {
+    "contracts": 2835,
+    "amount_median": 140000.0,
+    "without_competition": 0.0183,
+    "single_bid_known": 232,
+    "single_bid_rate": 0.3491
+   },
+   "2024": {
+    "contracts": 3516,
+    "amount_median": 108450.0,
+    "without_competition": 0.0424,
+    "single_bid_known": 2341,
+    "single_bid_rate": 0.2811
+   },
+   "2025": {
+    "contracts": 3469,
+    "amount_median": 116910.0,
+    "without_competition": 0.0378,
+    "single_bid_known": 2637,
+    "single_bid_rate": 0.2628
+   },
+   "2026": {
+    "contracts": 3661,
+    "amount_median": 150000.0,
+    "without_competition": 0.0249,
+    "single_bid_known": 2921,
+    "single_bid_rate": 0.2482
+   }
+  },
+  "74": {
+   "name": "Haute-Savoie",
+   "region": "Auvergne-Rhône-Alpes",
+   "all": {
+    "contracts": 33149,
+    "amount_median": 121983.0,
+    "without_competition": 0.0386,
+    "single_bid_known": 13514,
+    "single_bid_rate": 0.2345
+   },
+   "2019": {
+    "contracts": 2883,
+    "amount_median": 81348.0,
+    "without_competition": 0.009,
+    "single_bid_known": 3,
+    "single_bid_rate": 0.0
+   },
+   "2020": {
+    "contracts": 2709,
+    "amount_median": 82635.0,
+    "without_competition": 0.0122,
+    "single_bid_known": 10,
+    "single_bid_rate": 0.5
+   },
+   "2021": {
+    "contracts": 3372,
+    "amount_median": 113206.0,
+    "without_competition": 0.0145,
+    "single_bid_known": 21,
+    "single_bid_rate": 0.3333
+   },
+   "2022": {
+    "contracts": 3544,
+    "amount_median": 132501.0,
+    "without_competition": 0.0206,
+    "single_bid_known": 96,
+    "single_bid_rate": 0.3125
+   },
+   "2023": {
+    "contracts": 4311,
+    "amount_median": 146976.0,
+    "without_competition": 0.026,
+    "single_bid_known": 429,
+    "single_bid_rate": 0.2844
+   },
+   "2024": {
+    "contracts": 5220,
+    "amount_median": 120000.0,
+    "without_competition": 0.0615,
+    "single_bid_known": 3923,
+    "single_bid_rate": 0.26
+   },
+   "2025": {
+    "contracts": 5698,
+    "amount_median": 127860.0,
+    "without_competition": 0.0602,
+    "single_bid_known": 4569,
+    "single_bid_rate": 0.258
+   },
+   "2026": {
+    "contracts": 5412,
+    "amount_median": 159276.0,
+    "without_competition": 0.0595,
+    "single_bid_known": 4463,
+    "single_bid_rate": 0.1806
+   }
+  },
+  "75": {
+   "name": "Paris",
+   "region": "Île-de-France",
+   "all": {
+    "contracts": 127966,
+    "amount_median": 184770.0,
+    "without_competition": 0.058,
+    "single_bid_known": 55035,
+    "single_bid_rate": 0.1887
+   },
+   "2019": {
+    "contracts": 6777,
+    "amount_median": 126633.0,
+    "without_competition": 0.0063,
+    "single_bid_known": 4,
+    "single_bid_rate": 0.0
+   },
+   "2020": {
+    "contracts": 11034,
+    "amount_median": 117239.0,
+    "without_competition": 0.0028,
+    "single_bid_known": 996,
+    "single_bid_rate": 0.0934
+   },
+   "2021": {
+    "contracts": 17142,
+    "amount_median": 149706.0,
+    "without_competition": 0.0037,
+    "single_bid_known": 1865,
+    "single_bid_rate": 0.0504
+   },
+   "2022": {
+    "contracts": 18079,
+    "amount_median": 173472.0,
+    "without_competition": 0.0038,
+    "single_bid_known": 3168,
+    "single_bid_rate": 0.0511
+   },
+   "2023": {
+    "contracts": 18683,
+    "amount_median": 208333.0,
+    "without_competition": 0.0283,
+    "single_bid_known": 3552,
+    "single_bid_rate": 0.1675
+   },
+   "2024": {
+    "contracts": 19859,
+    "amount_median": 214030.0,
+    "without_competition": 0.1298,
+    "single_bid_known": 14885,
+    "single_bid_rate": 0.1878
+   },
+   "2025": {
+    "contracts": 20594,
+    "amount_median": 209990.0,
+    "without_competition": 0.1141,
+    "single_bid_known": 17470,
+    "single_bid_rate": 0.2208
+   },
+   "2026": {
+    "contracts": 15798,
+    "amount_median": 220000.0,
+    "without_competition": 0.1117,
+    "single_bid_known": 13095,
+    "single_bid_rate": 0.2129
+   }
+  },
+  "76": {
+   "name": "Seine-Maritime",
+   "region": "Normandie",
+   "all": {
+    "contracts": 30640,
+    "amount_median": 100000.0,
+    "without_competition": 0.0422,
+    "single_bid_known": 12647,
+    "single_bid_rate": 0.1792
+   },
+   "2019": {
+    "contracts": 2627,
+    "amount_median": 62492.0,
+    "without_competition": 0.0099,
+    "single_bid_known": 5,
+    "single_bid_rate": 0.2
+   },
+   "2020": {
+    "contracts": 2707,
+    "amount_median": 80435.0,
+    "without_competition": 0.0144,
+    "single_bid_known": 12,
+    "single_bid_rate": 0.0833
+   },
+   "2021": {
+    "contracts": 3299,
+    "amount_median": 80000.0,
+    "without_competition": 0.0206,
+    "single_bid_known": 57,
+    "single_bid_rate": 0.5789
+   },
+   "2022": {
+    "contracts": 3627,
+    "amount_median": 109951.0,
+    "without_competition": 0.0212,
+    "single_bid_known": 80,
+    "single_bid_rate": 0.35
+   },
+   "2023": {
+    "contracts": 3462,
+    "amount_median": 103064.0,
+    "without_competition": 0.0199,
+    "single_bid_known": 478,
+    "single_bid_rate": 0.1904
+   },
+   "2024": {
+    "contracts": 5910,
+    "amount_median": 91984.0,
+    "without_competition": 0.0673,
+    "single_bid_known": 4821,
+    "single_bid_rate": 0.1593
+   },
+   "2025": {
+    "contracts": 5061,
+    "amount_median": 119505.0,
+    "without_competition": 0.0634,
+    "single_bid_known": 4307,
+    "single_bid_rate": 0.192
+   },
+   "2026": {
+    "contracts": 3947,
+    "amount_median": 144000.0,
+    "without_competition": 0.0747,
+    "single_bid_known": 2887,
+    "single_bid_rate": 0.1791
+   }
+  },
+  "77": {
+   "name": "Seine-et-Marne",
+   "region": "Île-de-France",
+   "all": {
+    "contracts": 24603,
+    "amount_median": 150000.0,
+    "without_competition": 0.0225,
+    "single_bid_known": 11345,
+    "single_bid_rate": 0.129
+   },
+   "2019": {
+    "contracts": 1393,
+    "amount_median": 121869.0,
+    "without_competition": 0.0029,
+    "single_bid_known": 5,
+    "single_bid_rate": 0.4
+   },
+   "2020": {
+    "contracts": 2150,
+    "amount_median": 120000.0,
+    "without_competition": 0.0037,
+    "single_bid_known": 487,
+    "single_bid_rate": 0.0411
+   },
+   "2021": {
+    "contracts": 3251,
+    "amount_median": 120000.0,
+    "without_competition": 0.0031,
+    "single_bid_known": 746,
+    "single_bid_rate": 0.0456
+   },
+   "2022": {
+    "contracts": 3427,
+    "amount_median": 123846.0,
+    "without_competition": 0.0038,
+    "single_bid_known": 814,
+    "single_bid_rate": 0.0356
+   },
+   "2023": {
+    "contracts": 3337,
+    "amount_median": 130825.0,
+    "without_competition": 0.0159,
+    "single_bid_known": 863,
+    "single_bid_rate": 0.1367
+   },
+   "2024": {
+    "contracts": 3918,
+    "amount_median": 177262.0,
+    "without_competition": 0.0396,
+    "single_bid_known": 2916,
+    "single_bid_rate": 0.1732
+   },
+   "2025": {
+    "contracts": 4072,
+    "amount_median": 180000.0,
+    "without_competition": 0.0395,
+    "single_bid_known": 3141,
+    "single_bid_rate": 0.1439
+   },
+   "2026": {
+    "contracts": 3055,
+    "amount_median": 155400.0,
+    "without_competition": 0.0491,
+    "single_bid_known": 2373,
+    "single_bid_rate": 0.1281
+   }
+  },
+  "78": {
+   "name": "Yvelines",
+   "region": "Île-de-France",
+   "all": {
+    "contracts": 16196,
+    "amount_median": 150000.0,
+    "without_competition": 0.0386,
+    "single_bid_known": 5106,
+    "single_bid_rate": 0.1733
+   },
+   "2019": {
+    "contracts": 1285,
+    "amount_median": 89999.0,
+    "without_competition": 0.0062,
+    "single_bid_known": 0,
+    "single_bid_rate": null
+   },
+   "2020": {
+    "contracts": 1479,
+    "amount_median": 100000.0,
+    "without_competition": 0.0223,
+    "single_bid_known": 124,
+    "single_bid_rate": 0.0403
+   },
+   "2021": {
+    "contracts": 2054,
+    "amount_median": 112744.0,
+    "without_competition": 0.0151,
+    "single_bid_known": 113,
+    "single_bid_rate": 0.0442
+   },
+   "2022": {
+    "contracts": 2445,
+    "amount_median": 160000.0,
+    "without_competition": 0.0213,
+    "single_bid_known": 171,
+    "single_bid_rate": 0.0643
+   },
+   "2023": {
+    "contracts": 2577,
+    "amount_median": 176517.0,
+    "without_competition": 0.033,
+    "single_bid_known": 269,
+    "single_bid_rate": 0.1413
+   },
+   "2024": {
+    "contracts": 2325,
+    "amount_median": 171119.0,
+    "without_competition": 0.0495,
+    "single_bid_known": 1640,
+    "single_bid_rate": 0.1726
+   },
+   "2025": {
+    "contracts": 2160,
+    "amount_median": 171886.0,
+    "without_competition": 0.063,
+    "single_bid_known": 1584,
+    "single_bid_rate": 0.1869
+   },
+   "2026": {
+    "contracts": 1871,
+    "amount_median": 196000.0,
+    "without_competition": 0.0882,
+    "single_bid_known": 1205,
+    "single_bid_rate": 0.205
+   }
+  },
+  "79": {
+   "name": "Deux-Sèvres",
+   "region": "Nouvelle-Aquitaine",
+   "all": {
+    "contracts": 8620,
+    "amount_median": 104000.0,
+    "without_competition": 0.0404,
+    "single_bid_known": 2273,
+    "single_bid_rate": 0.238
+   },
+   "2019": {
+    "contracts": 789,
+    "amount_median": 80431.0,
+    "without_competition": 0.019,
+    "single_bid_known": 0,
+    "single_bid_rate": null
+   },
+   "2020": {
+    "contracts": 657,
+    "amount_median": 73075.0,
+    "without_competition": 0.0304,
+    "single_bid_known": 5,
+    "single_bid_rate": 0.6
+   },
+   "2021": {
+    "contracts": 898,
+    "amount_median": 95915.0,
+    "without_competition": 0.0401,
+    "single_bid_known": 0,
+    "single_bid_rate": null
+   },
+   "2022": {
+    "contracts": 1173,
+    "amount_median": 103037.0,
+    "without_competition": 0.0392,
+    "single_bid_known": 6,
+    "single_bid_rate": 0.3333
+   },
+   "2023": {
+    "contracts": 1359,
+    "amount_median": 114811.0,
+    "without_competition": 0.0338,
+    "single_bid_known": 36,
+    "single_bid_rate": 0.5278
+   },
+   "2024": {
+    "contracts": 1099,
+    "amount_median": 110000.0,
+    "without_competition": 0.05,
+    "single_bid_known": 583,
+    "single_bid_rate": 0.2436
+   },
+   "2025": {
+    "contracts": 1224,
+    "amount_median": 116453.0,
+    "without_competition": 0.0449,
+    "single_bid_known": 743,
+    "single_bid_rate": 0.2651
+   },
+   "2026": {
+    "contracts": 1421,
+    "amount_median": 126000.0,
+    "without_competition": 0.0528,
+    "single_bid_known": 900,
+    "single_bid_rate": 0.1978
+   }
+  },
+  "80": {
+   "name": "Somme",
+   "region": "Hauts-de-France",
+   "all": {
+    "contracts": 10898,
+    "amount_median": 89900.0,
+    "without_competition": 0.0324,
+    "single_bid_known": 5315,
+    "single_bid_rate": 0.1744
+   },
+   "2019": {
+    "contracts": 251,
+    "amount_median": 63009.0,
+    "without_competition": 0.008,
+    "single_bid_known": 0,
+    "single_bid_rate": null
+   },
+   "2020": {
+    "contracts": 1088,
+    "amount_median": 61443.0,
+    "without_competition": 0.0037,
+    "single_bid_known": 213,
+    "single_bid_rate": 0.0235
+   },
+   "2021": {
+    "contracts": 1403,
+    "amount_median": 48900.0,
+    "without_competition": 0.0043,
+    "single_bid_known": 233,
+    "single_bid_rate": 0.0343
+   },
+   "2022": {
+    "contracts": 1589,
+    "amount_median": 72665.0,
+    "without_competition": 0.0101,
+    "single_bid_known": 341,
+    "single_bid_rate": 0.0235
+   },
+   "2023": {
+    "contracts": 1427,
+    "amount_median": 90000.0,
+    "without_competition": 0.0077,
+    "single_bid_known": 326,
+    "single_bid_rate": 0.1043
+   },
+   "2024": {
+    "contracts": 1742,
+    "amount_median": 112000.0,
+    "without_competition": 0.0494,
+    "single_bid_known": 1416,
+    "single_bid_rate": 0.2034
+   },
+   "2025": {
+    "contracts": 1854,
+    "amount_median": 102553.0,
+    "without_competition": 0.0448,
+    "single_bid_known": 1580,
+    "single_bid_rate": 0.2152
+   },
+   "2026": {
+    "contracts": 1544,
+    "amount_median": 129800.0,
+    "without_competition": 0.0939,
+    "single_bid_known": 1206,
+    "single_bid_rate": 0.2023
+   }
+  },
+  "81": {
+   "name": "Tarn",
+   "region": "Occitanie",
+   "all": {
+    "contracts": 6729,
+    "amount_median": 101030.0,
+    "without_competition": 0.0256,
+    "single_bid_known": 2552,
+    "single_bid_rate": 0.1912
+   },
+   "2019": {
+    "contracts": 616,
+    "amount_median": 52240.0,
+    "without_competition": 0.0146,
+    "single_bid_known": 0,
+    "single_bid_rate": null
+   },
+   "2020": {
+    "contracts": 662,
+    "amount_median": 97509.0,
+    "without_competition": 0.0227,
+    "single_bid_known": 1,
+    "single_bid_rate": 0.0
+   },
+   "2021": {
+    "contracts": 673,
+    "amount_median": 90000.0,
+    "without_competition": 0.0238,
+    "single_bid_known": 1,
+    "single_bid_rate": 0.0
+   },
+   "2022": {
+    "contracts": 846,
+    "amount_median": 108648.0,
+    "without_competition": 0.026,
+    "single_bid_known": 11,
+    "single_bid_rate": 0.0909
+   },
+   "2023": {
+    "contracts": 814,
+    "amount_median": 150496.0,
+    "without_competition": 0.0283,
+    "single_bid_known": 67,
+    "single_bid_rate": 0.2985
+   },
+   "2024": {
+    "contracts": 1054,
+    "amount_median": 106667.0,
+    "without_competition": 0.0342,
+    "single_bid_known": 816,
+    "single_bid_rate": 0.2096
+   },
+   "2025": {
+    "contracts": 1135,
+    "amount_median": 102954.0,
+    "without_competition": 0.0282,
+    "single_bid_known": 915,
+    "single_bid_rate": 0.1923
+   },
+   "2026": {
+    "contracts": 929,
+    "amount_median": 120000.0,
+    "without_competition": 0.0205,
+    "single_bid_known": 741,
+    "single_bid_rate": 0.1619
+   }
+  },
+  "82": {
+   "name": "Tarn-et-Garonne",
+   "region": "Occitanie",
+   "all": {
+    "contracts": 7927,
+    "amount_median": 79055.0,
+    "without_competition": 0.0751,
+    "single_bid_known": 3025,
+    "single_bid_rate": 0.1983
+   },
+   "2019": {
+    "contracts": 739,
+    "amount_median": 32980.0,
+    "without_competition": 0.0041,
+    "single_bid_known": 1,
+    "single_bid_rate": 0.0
+   },
+   "2020": {
+    "contracts": 810,
+    "amount_median": 49331.0,
+    "without_competition": 0.0136,
+    "single_bid_known": 0,
+    "single_bid_rate": null
+   },
+   "2021": {
+    "contracts": 780,
+    "amount_median": 80000.0,
+    "without_competition": 0.0205,
+    "single_bid_known": 5,
+    "single_bid_rate": 0.0
+   },
+   "2022": {
+    "contracts": 835,
+    "amount_median": 89836.0,
+    "without_competition": 0.0419,
+    "single_bid_known": 13,
+    "single_bid_rate": 0.1538
+   },
+   "2023": {
+    "contracts": 877,
+    "amount_median": 124225.0,
+    "without_competition": 0.0855,
+    "single_bid_known": 66,
+    "single_bid_rate": 0.2424
+   },
+   "2024": {
+    "contracts": 1542,
+    "amount_median": 55812.0,
+    "without_competition": 0.1018,
+    "single_bid_known": 1152,
+    "single_bid_rate": 0.2066
+   },
+   "2025": {
+    "contracts": 1250,
+    "amount_median": 96605.0,
+    "without_competition": 0.1352,
+    "single_bid_known": 937,
+    "single_bid_rate": 0.2081
+   },
+   "2026": {
+    "contracts": 1094,
+    "amount_median": 107000.0,
+    "without_competition": 0.1179,
+    "single_bid_known": 851,
+    "single_bid_rate": 0.1751
+   }
+  },
+  "83": {
+   "name": "Var",
+   "region": "Provence-Alpes-Côte d'Azur",
+   "all": {
+    "contracts": 31212,
+    "amount_median": 120000.0,
+    "without_competition": 0.0351,
+    "single_bid_known": 11173,
+    "single_bid_rate": 0.2336
+   },
+   "2019": {
+    "contracts": 1864,
+    "amount_median": 84050.0,
+    "without_competition": 0.0139,
+    "single_bid_known": 1,
+    "single_bid_rate": 1.0
+   },
+   "2020": {
+    "contracts": 2445,
+    "amount_median": 110171.0,
+    "without_competition": 0.0217,
+    "single_bid_known": 11,
+    "single_bid_rate": 0.3636
+   },
+   "2021": {
+    "contracts": 3480,
+    "amount_median": 120000.0,
+    "without_competition": 0.0296,
+    "single_bid_known": 25,
+    "single_bid_rate": 0.28
+   },
+   "2022": {
+    "contracts": 4337,
+    "amount_median": 124000.0,
+    "without_competition": 0.0267,
+    "single_bid_known": 62,
+    "single_bid_rate": 0.4516
+   },
+   "2023": {
+    "contracts": 4485,
+    "amount_median": 140050.0,
+    "without_competition": 0.0294,
+    "single_bid_known": 417,
+    "single_bid_rate": 0.2182
+   },
+   "2024": {
+    "contracts": 4714,
+    "amount_median": 120000.0,
+    "without_competition": 0.0429,
+    "single_bid_known": 3267,
+    "single_bid_rate": 0.2149
+   },
+   "2025": {
+    "contracts": 4979,
+    "amount_median": 120000.0,
+    "without_competition": 0.0456,
+    "single_bid_known": 3816,
+    "single_bid_rate": 0.2214
+   },
+   "2026": {
+    "contracts": 4908,
+    "amount_median": 136022.0,
+    "without_competition": 0.0479,
+    "single_bid_known": 3574,
+    "single_bid_rate": 0.2608
+   }
+  },
+  "84": {
+   "name": "Vaucluse",
+   "region": "Provence-Alpes-Côte d'Azur",
+   "all": {
+    "contracts": 15026,
+    "amount_median": 140000.0,
+    "without_competition": 0.0291,
+    "single_bid_known": 4375,
+    "single_bid_rate": 0.203
+   },
+   "2019": {
+    "contracts": 995,
+    "amount_median": 79126.0,
+    "without_competition": 0.008,
+    "single_bid_known": 0,
+    "single_bid_rate": null
+   },
+   "2020": {
+    "contracts": 1332,
+    "amount_median": 126305.0,
+    "without_competition": 0.0143,
+    "single_bid_known": 4,
+    "single_bid_rate": 0.25
+   },
+   "2021": {
+    "contracts": 1854,
+    "amount_median": 150000.0,
+    "without_competition": 0.0259,
+    "single_bid_known": 2,
+    "single_bid_rate": 0.0
+   },
+   "2022": {
+    "contracts": 2300,
+    "amount_median": 172609.0,
+    "without_competition": 0.0239,
+    "single_bid_known": 24,
+    "single_bid_rate": 0.125
+   },
+   "2023": {
+    "contracts": 2204,
+    "amount_median": 155390.0,
+    "without_competition": 0.025,
+    "single_bid_known": 177,
+    "single_bid_rate": 0.2768
+   },
+   "2024": {
+    "contracts": 2278,
+    "amount_median": 104305.0,
+    "without_competition": 0.0413,
+    "single_bid_known": 1327,
+    "single_bid_rate": 0.22
+   },
+   "2025": {
+    "contracts": 2238,
+    "amount_median": 138029.0,
+    "without_competition": 0.0411,
+    "single_bid_known": 1576,
+    "single_bid_rate": 0.1923
+   },
+   "2026": {
+    "contracts": 1825,
+    "amount_median": 180000.0,
+    "without_competition": 0.0367,
+    "single_bid_known": 1265,
+    "single_bid_rate": 0.1897
+   }
+  },
+  "85": {
+   "name": "Vendée",
+   "region": "Pays de la Loire",
+   "all": {
+    "contracts": 24060,
+    "amount_median": 79074.0,
+    "without_competition": 0.0403,
+    "single_bid_known": 9089,
+    "single_bid_rate": 0.1874
+   },
+   "2019": {
+    "contracts": 751,
+    "amount_median": 60000.0,
+    "without_competition": 0.0679,
+    "single_bid_known": 0,
+    "single_bid_rate": null
+   },
+   "2020": {
+    "contracts": 1247,
+    "amount_median": 65000.0,
+    "without_competition": 0.0465,
+    "single_bid_known": 13,
+    "single_bid_rate": 0.1538
+   },
+   "2021": {
+    "contracts": 2731,
+    "amount_median": 72250.0,
+    "without_competition": 0.026,
+    "single_bid_known": 75,
+    "single_bid_rate": 0.1733
+   },
+   "2022": {
+    "contracts": 3655,
+    "amount_median": 77500.0,
+    "without_competition": 0.0213,
+    "single_bid_known": 192,
+    "single_bid_rate": 0.0573
+   },
+   "2023": {
+    "contracts": 3835,
+    "amount_median": 80950.0,
+    "without_competition": 0.0224,
+    "single_bid_known": 252,
+    "single_bid_rate": 0.3175
+   },
+   "2024": {
+    "contracts": 3913,
+    "amount_median": 75468.0,
+    "without_competition": 0.0521,
+    "single_bid_known": 2484,
+    "single_bid_rate": 0.2335
+   },
+   "2025": {
+    "contracts": 3872,
+    "amount_median": 80000.0,
+    "without_competition": 0.0615,
+    "single_bid_known": 2958,
+    "single_bid_rate": 0.1616
+   },
+   "2026": {
+    "contracts": 4056,
+    "amount_median": 92915.0,
+    "without_competition": 0.0454,
+    "single_bid_known": 3115,
+    "single_bid_rate": 0.173
+   }
+  },
+  "86": {
+   "name": "Vienne",
+   "region": "Nouvelle-Aquitaine",
+   "all": {
+    "contracts": 8947,
+    "amount_median": 97401.0,
+    "without_competition": 0.0329,
+    "single_bid_known": 3555,
+    "single_bid_rate": 0.1899
+   },
+   "2019": {
+    "contracts": 442,
+    "amount_median": 62368.0,
+    "without_competition": 0.0,
+    "single_bid_known": 0,
+    "single_bid_rate": null
+   },
+   "2020": {
+    "contracts": 624,
+    "amount_median": 69950.0,
+    "without_competition": 0.0112,
+    "single_bid_known": 27,
+    "single_bid_rate": 0.0
+   },
+   "2021": {
+    "contracts": 1041,
+    "amount_median": 101082.0,
+    "without_competition": 0.0038,
+    "single_bid_known": 32,
+    "single_bid_rate": 0.0312
+   },
+   "2022": {
+    "contracts": 1082,
+    "amount_median": 99585.0,
+    "without_competition": 0.0203,
+    "single_bid_known": 47,
+    "single_bid_rate": 0.0851
+   },
+   "2023": {
+    "contracts": 981,
+    "amount_median": 91841.0,
+    "without_competition": 0.0153,
+    "single_bid_known": 56,
+    "single_bid_rate": 0.2857
+   },
+   "2024": {
+    "contracts": 1299,
+    "amount_median": 111418.0,
+    "without_competition": 0.03,
+    "single_bid_known": 898,
+    "single_bid_rate": 0.1993
+   },
+   "2025": {
+    "contracts": 1656,
+    "amount_median": 108957.0,
+    "without_competition": 0.07,
+    "single_bid_known": 1332,
+    "single_bid_rate": 0.2087
+   },
+   "2026": {
+    "contracts": 1822,
+    "amount_median": 97278.0,
+    "without_competition": 0.0499,
+    "single_bid_known": 1163,
+    "single_bid_rate": 0.1694
+   }
+  },
+  "87": {
+   "name": "Haute-Vienne",
+   "region": "Nouvelle-Aquitaine",
+   "all": {
+    "contracts": 17729,
+    "amount_median": 116000.0,
+    "without_competition": 0.0609,
+    "single_bid_known": 4437,
+    "single_bid_rate": 0.162
+   },
+   "2019": {
+    "contracts": 1373,
+    "amount_median": 68000.0,
+    "without_competition": 0.0408,
+    "single_bid_known": 1,
+    "single_bid_rate": 1.0
+   },
+   "2020": {
+    "contracts": 1616,
+    "amount_median": 111932.0,
+    "without_competition": 0.0334,
+    "single_bid_known": 2,
+    "single_bid_rate": 1.0
+   },
+   "2021": {
+    "contracts": 2410,
+    "amount_median": 106032.0,
+    "without_competition": 0.0473,
+    "single_bid_known": 7,
+    "single_bid_rate": 0.1429
+   },
+   "2022": {
+    "contracts": 2310,
+    "amount_median": 118738.0,
+    "without_competition": 0.0567,
+    "single_bid_known": 18,
+    "single_bid_rate": 0.2222
+   },
+   "2023": {
+    "contracts": 2521,
+    "amount_median": 118496.0,
+    "without_competition": 0.0591,
+    "single_bid_known": 132,
+    "single_bid_rate": 0.2273
+   },
+   "2024": {
+    "contracts": 2384,
+    "amount_median": 110082.0,
+    "without_competition": 0.0738,
+    "single_bid_known": 1098,
+    "single_bid_rate": 0.2022
+   },
+   "2025": {
+    "contracts": 2955,
+    "amount_median": 160000.0,
+    "without_competition": 0.0673,
+    "single_bid_known": 1941,
+    "single_bid_rate": 0.1437
+   },
+   "2026": {
+    "contracts": 2160,
+    "amount_median": 120000.0,
+    "without_competition": 0.0931,
+    "single_bid_known": 1238,
+    "single_bid_rate": 0.1454
+   }
+  },
+  "88": {
+   "name": "Vosges",
+   "region": "Grand Est",
+   "all": {
+    "contracts": 8942,
+    "amount_median": 93000.0,
+    "without_competition": 0.0191,
+    "single_bid_known": 3682,
+    "single_bid_rate": 0.1974
+   },
+   "2019": {
+    "contracts": 915,
+    "amount_median": 41632.0,
+    "without_competition": 0.0066,
+    "single_bid_known": 0,
+    "single_bid_rate": null
+   },
+   "2020": {
+    "contracts": 707,
+    "amount_median": 66978.0,
+    "without_competition": 0.0156,
+    "single_bid_known": 2,
+    "single_bid_rate": 0.5
+   },
+   "2021": {
+    "contracts": 927,
+    "amount_median": 83984.0,
+    "without_competition": 0.0162,
+    "single_bid_known": 3,
+    "single_bid_rate": 0.6667
+   },
+   "2022": {
+    "contracts": 1105,
+    "amount_median": 108673.0,
+    "without_competition": 0.0199,
+    "single_bid_known": 5,
+    "single_bid_rate": 0.0
+   },
+   "2023": {
+    "contracts": 1060,
+    "amount_median": 111633.0,
+    "without_competition": 0.0179,
+    "single_bid_known": 44,
+    "single_bid_rate": 0.2955
+   },
+   "2024": {
+    "contracts": 1447,
+    "amount_median": 105989.0,
+    "without_competition": 0.0207,
+    "single_bid_known": 1243,
+    "single_bid_rate": 0.2325
+   },
+   "2025": {
+    "contracts": 1573,
+    "amount_median": 94163.0,
+    "without_competition": 0.0223,
+    "single_bid_known": 1350,
+    "single_bid_rate": 0.1756
+   },
+   "2026": {
+    "contracts": 1208,
+    "amount_median": 124754.0,
+    "without_competition": 0.0273,
+    "single_bid_known": 1035,
+    "single_bid_rate": 0.1787
+   }
+  },
+  "89": {
+   "name": "Yonne",
+   "region": "Bourgogne-Franche-Comté",
+   "all": {
+    "contracts": 5853,
+    "amount_median": 83968.0,
+    "without_competition": 0.0142,
+    "single_bid_known": 2788,
+    "single_bid_rate": 0.1273
+   },
+   "2019": {
+    "contracts": 81,
+    "amount_median": 95000.0,
+    "without_competition": 0.0,
+    "single_bid_known": 1,
+    "single_bid_rate": 0.0
+   },
+   "2020": {
+    "contracts": 680,
+    "amount_median": 60000.0,
+    "without_competition": 0.0,
+    "single_bid_known": 123,
+    "single_bid_rate": 0.0325
+   },
+   "2021": {
+    "contracts": 804,
+    "amount_median": 69552.0,
+    "without_competition": 0.0012,
+    "single_bid_known": 274,
+    "single_bid_rate": 0.0109
+   },
+   "2022": {
+    "contracts": 822,
+    "amount_median": 83155.0,
+    "without_competition": 0.0012,
+    "single_bid_known": 243,
+    "single_bid_rate": 0.0288
+   },
+   "2023": {
+    "contracts": 875,
+    "amount_median": 86678.0,
+    "without_competition": 0.0034,
+    "single_bid_known": 250,
+    "single_bid_rate": 0.04
+   },
+   "2024": {
+    "contracts": 980,
+    "amount_median": 76010.0,
+    "without_competition": 0.0439,
+    "single_bid_known": 705,
+    "single_bid_rate": 0.1447
+   },
+   "2025": {
+    "contracts": 947,
+    "amount_median": 99111.0,
+    "without_competition": 0.018,
+    "single_bid_known": 721,
+    "single_bid_rate": 0.1817
+   },
+   "2026": {
+    "contracts": 664,
+    "amount_median": 110000.0,
+    "without_competition": 0.0271,
+    "single_bid_known": 471,
+    "single_bid_rate": 0.2081
+   }
+  },
+  "90": {
+   "name": "Territoire de Belfort",
+   "region": "Bourgogne-Franche-Comté",
+   "all": {
+    "contracts": 2539,
+    "amount_median": 90000.0,
+    "without_competition": 0.0362,
+    "single_bid_known": 804,
+    "single_bid_rate": 0.1903
+   },
+   "2019": {
+    "contracts": 164,
+    "amount_median": 57970.0,
+    "without_competition": 0.0,
+    "single_bid_known": 0,
+    "single_bid_rate": null
+   },
+   "2020": {
+    "contracts": 314,
+    "amount_median": 63897.0,
+    "without_competition": 0.0,
+    "single_bid_known": 1,
+    "single_bid_rate": 1.0
+   },
+   "2021": {
+    "contracts": 363,
+    "amount_median": 80000.0,
+    "without_competition": 0.0,
+    "single_bid_known": 0,
+    "single_bid_rate": null
+   },
+   "2022": {
+    "contracts": 393,
+    "amount_median": 77223.0,
+    "without_competition": 0.0051,
+    "single_bid_known": 4,
+    "single_bid_rate": 0.0
+   },
+   "2023": {
+    "contracts": 330,
+    "amount_median": 120000.0,
+    "without_competition": 0.0,
+    "single_bid_known": 3,
+    "single_bid_rate": 0.3333
+   },
+   "2024": {
+    "contracts": 264,
+    "amount_median": 86007.0,
+    "without_competition": 0.0644,
+    "single_bid_known": 183,
+    "single_bid_rate": 0.2623
+   },
+   "2025": {
+    "contracts": 404,
+    "amount_median": 117560.0,
+    "without_competition": 0.0842,
+    "single_bid_known": 351,
+    "single_bid_rate": 0.1681
+   },
+   "2026": {
+    "contracts": 307,
+    "amount_median": 152460.0,
+    "without_competition": 0.127,
+    "single_bid_known": 262,
+    "single_bid_rate": 0.1679
+   }
+  },
+  "91": {
+   "name": "Essonne",
+   "region": "Île-de-France",
+   "all": {
+    "contracts": 21240,
+    "amount_median": 166124.0,
+    "without_competition": 0.0353,
+    "single_bid_known": 7205,
+    "single_bid_rate": 0.1735
+   },
+   "2019": {
+    "contracts": 1733,
+    "amount_median": 88000.0,
+    "without_competition": 0.0092,
+    "single_bid_known": 1,
+    "single_bid_rate": 1.0
+   },
+   "2020": {
+    "contracts": 2003,
+    "amount_median": 120000.0,
+    "without_competition": 0.009,
+    "single_bid_known": 100,
+    "single_bid_rate": 0.08
+   },
+   "2021": {
+    "contracts": 2613,
+    "amount_median": 159998.0,
+    "without_competition": 0.0096,
+    "single_bid_known": 127,
+    "single_bid_rate": 0.126
+   },
+   "2022": {
+    "contracts": 2717,
+    "amount_median": 176000.0,
+    "without_competition": 0.0188,
+    "single_bid_known": 84,
+    "single_bid_rate": 0.25
+   },
+   "2023": {
+    "contracts": 3238,
+    "amount_median": 200000.0,
+    "without_competition": 0.0278,
+    "single_bid_known": 294,
+    "single_bid_rate": 0.1633
+   },
+   "2024": {
+    "contracts": 3195,
+    "amount_median": 167722.0,
+    "without_competition": 0.0648,
+    "single_bid_known": 2346,
+    "single_bid_rate": 0.1795
+   },
+   "2025": {
+    "contracts": 3196,
+    "amount_median": 200000.0,
+    "without_competition": 0.0645,
+    "single_bid_known": 2378,
+    "single_bid_rate": 0.1787
+   },
+   "2026": {
+    "contracts": 2545,
+    "amount_median": 214000.0,
+    "without_competition": 0.0534,
+    "single_bid_known": 1875,
+    "single_bid_rate": 0.1653
+   }
+  },
+  "92": {
+   "name": "Hauts-de-Seine",
+   "region": "Île-de-France",
+   "all": {
+    "contracts": 29279,
+    "amount_median": 165628.0,
+    "without_competition": 0.0374,
+    "single_bid_known": 10902,
+    "single_bid_rate": 0.1682
+   },
+   "2019": {
+    "contracts": 2125,
+    "amount_median": 103808.0,
+    "without_competition": 0.0151,
+    "single_bid_known": 7,
+    "single_bid_rate": 0.0
+   },
+   "2020": {
+    "contracts": 2710,
+    "amount_median": 120000.0,
+    "without_competition": 0.0181,
+    "single_bid_known": 249,
+    "single_bid_rate": 0.0442
+   },
+   "2021": {
+    "contracts": 3979,
+    "amount_median": 146900.0,
+    "without_competition": 0.0131,
+    "single_bid_known": 412,
+    "single_bid_rate": 0.0922
+   },
+   "2022": {
+    "contracts": 3998,
+    "amount_median": 169764.0,
+    "without_competition": 0.011,
+    "single_bid_known": 397,
+    "single_bid_rate": 0.0655
+   },
+   "2023": {
+    "contracts": 4263,
+    "amount_median": 180000.0,
+    "without_competition": 0.0213,
+    "single_bid_known": 759,
+    "single_bid_rate": 0.141
+   },
+   "2024": {
+    "contracts": 4334,
+    "amount_median": 194588.0,
+    "without_competition": 0.0517,
+    "single_bid_known": 3120,
+    "single_bid_rate": 0.2026
+   },
+   "2025": {
+    "contracts": 4368,
+    "amount_median": 200000.0,
+    "without_competition": 0.0767,
+    "single_bid_known": 3443,
+    "single_bid_rate": 0.1841
+   },
+   "2026": {
+    "contracts": 3502,
+    "amount_median": 200000.0,
+    "without_competition": 0.0768,
+    "single_bid_known": 2515,
+    "single_bid_rate": 0.1535
+   }
+  },
+  "93": {
+   "name": "Seine-Saint-Denis",
+   "region": "Île-de-France",
+   "all": {
+    "contracts": 34671,
+    "amount_median": 161976.0,
+    "without_competition": 0.0466,
+    "single_bid_known": 12680,
+    "single_bid_rate": 0.2105
+   },
+   "2019": {
+    "contracts": 1846,
+    "amount_median": 116333.0,
+    "without_competition": 0.0135,
+    "single_bid_known": 0,
+    "single_bid_rate": null
+   },
+   "2020": {
+    "contracts": 3094,
+    "amount_median": 136437.0,
+    "without_competition": 0.0116,
+    "single_bid_known": 375,
+    "single_bid_rate": 0.032
+   },
+   "2021": {
+    "contracts": 4914,
+    "amount_median": 167793.0,
+    "without_competition": 0.0108,
+    "single_bid_known": 539,
+    "single_bid_rate": 0.039
+   },
+   "2022": {
+    "contracts": 4826,
+    "amount_median": 139000.0,
+    "without_competition": 0.0199,
+    "single_bid_known": 540,
+    "single_bid_rate": 0.063
+   },
+   "2023": {
+    "contracts": 5064,
+    "amount_median": 165000.0,
+    "without_competition": 0.0306,
+    "single_bid_known": 776,
+    "single_bid_rate": 0.1456
+   },
+   "2024": {
+    "contracts": 5304,
+    "amount_median": 165000.0,
+    "without_competition": 0.0756,
+    "single_bid_known": 3786,
+    "single_bid_rate": 0.2736
+   },
+   "2025": {
+    "contracts": 4930,
+    "amount_median": 184943.0,
+    "without_competition": 0.0797,
+    "single_bid_known": 3656,
+    "single_bid_rate": 0.2295
+   },
+   "2026": {
+    "contracts": 4693,
+    "amount_median": 222200.0,
+    "without_competition": 0.0976,
+    "single_bid_known": 3008,
+    "single_bid_rate": 0.2041
+   }
+  },
+  "94": {
+   "name": "Val-de-Marne",
+   "region": "Île-de-France",
+   "all": {
+    "contracts": 21260,
+    "amount_median": 141749.0,
+    "without_competition": 0.037,
+    "single_bid_known": 8065,
+    "single_bid_rate": 0.1488
+   },
+   "2019": {
+    "contracts": 2230,
+    "amount_median": 96857.0,
+    "without_competition": 0.0108,
+    "single_bid_known": 43,
+    "single_bid_rate": 0.4884
+   },
+   "2020": {
+    "contracts": 2576,
+    "amount_median": 107460.0,
+    "without_competition": 0.0089,
+    "single_bid_known": 369,
+    "single_bid_rate": 0.0921
+   },
+   "2021": {
+    "contracts": 3166,
+    "amount_median": 107000.0,
+    "without_competition": 0.0183,
+    "single_bid_known": 453,
+    "single_bid_rate": 0.0773
+   },
+   "2022": {
+    "contracts": 2882,
+    "amount_median": 139900.0,
+    "without_competition": 0.0295,
+    "single_bid_known": 397,
+    "single_bid_rate": 0.063
+   },
+   "2023": {
+    "contracts": 2711,
+    "amount_median": 147875.0,
+    "without_competition": 0.014,
+    "single_bid_known": 488,
+    "single_bid_rate": 0.127
+   },
+   "2024": {
+    "contracts": 2710,
+    "amount_median": 183868.0,
+    "without_competition": 0.0786,
+    "single_bid_known": 2180,
+    "single_bid_rate": 0.1725
+   },
+   "2025": {
+    "contracts": 2942,
+    "amount_median": 200000.0,
+    "without_competition": 0.0789,
+    "single_bid_known": 2498,
+    "single_bid_rate": 0.1557
+   },
+   "2026": {
+    "contracts": 2043,
+    "amount_median": 192000.0,
+    "without_competition": 0.0558,
+    "single_bid_known": 1637,
+    "single_bid_rate": 0.1576
+   }
+  },
+  "95": {
+   "name": "Val-d'Oise",
+   "region": "Île-de-France",
+   "all": {
+    "contracts": 15770,
+    "amount_median": 150000.0,
+    "without_competition": 0.0295,
+    "single_bid_known": 6190,
+    "single_bid_rate": 0.1549
+   },
+   "2019": {
+    "contracts": 908,
+    "amount_median": 80000.0,
+    "without_competition": 0.0033,
+    "single_bid_known": 0,
+    "single_bid_rate": null
+   },
+   "2020": {
+    "contracts": 1338,
+    "amount_median": 100000.0,
+    "without_competition": 0.0179,
+    "single_bid_known": 206,
+    "single_bid_rate": 0.0194
+   },
+   "2021": {
+    "contracts": 1937,
+    "amount_median": 120087.0,
+    "without_competition": 0.0103,
+    "single_bid_known": 200,
+    "single_bid_rate": 0.075
+   },
+   "2022": {
+    "contracts": 2066,
+    "amount_median": 150000.0,
+    "without_competition": 0.0121,
+    "single_bid_known": 218,
+    "single_bid_rate": 0.0413
+   },
+   "2023": {
+    "contracts": 2217,
+    "amount_median": 165000.0,
+    "without_competition": 0.0104,
+    "single_bid_known": 322,
+    "single_bid_rate": 0.1211
+   },
+   "2024": {
+    "contracts": 2507,
+    "amount_median": 156440.0,
+    "without_competition": 0.0335,
+    "single_bid_known": 1933,
+    "single_bid_rate": 0.1666
+   },
+   "2025": {
+    "contracts": 2825,
+    "amount_median": 192000.0,
+    "without_competition": 0.0535,
+    "single_bid_known": 1975,
+    "single_bid_rate": 0.1782
+   },
+   "2026": {
+    "contracts": 1972,
+    "amount_median": 187231.0,
+    "without_competition": 0.0685,
+    "single_bid_known": 1336,
+    "single_bid_rate": 0.1632
+   }
+  },
+  "971": {
+   "name": "Guadeloupe",
+   "region": "Guadeloupe",
+   "all": {
+    "contracts": 7156,
+    "amount_median": 123205.0,
+    "without_competition": 0.0608,
+    "single_bid_known": 3422,
+    "single_bid_rate": 0.2624
+   },
+   "2019": {
+    "contracts": 50,
+    "amount_median": 95000.0,
+    "without_competition": 0.0,
+    "single_bid_known": 2,
+    "single_bid_rate": 0.0
+   },
+   "2020": {
+    "contracts": 191,
+    "amount_median": 102512.0,
+    "without_competition": 0.0,
+    "single_bid_known": 48,
+    "single_bid_rate": 0.0625
+   },
+   "2021": {
+    "contracts": 447,
+    "amount_median": 95502.0,
+    "without_competition": 0.0134,
+    "single_bid_known": 85,
+    "single_bid_rate": 0.0588
+   },
+   "2022": {
+    "contracts": 563,
+    "amount_median": 79425.0,
+    "without_competition": 0.0178,
+    "single_bid_known": 39,
+    "single_bid_rate": 0.3846
+   },
+   "2023": {
+    "contracts": 689,
+    "amount_median": 102000.0,
+    "without_competition": 0.0581,
+    "single_bid_known": 182,
+    "single_bid_rate": 0.1978
+   },
+   "2024": {
+    "contracts": 1467,
+    "amount_median": 120000.0,
+    "without_competition": 0.075,
+    "single_bid_known": 801,
+    "single_bid_rate": 0.2934
+   },
+   "2025": {
+    "contracts": 1870,
+    "amount_median": 131106.0,
+    "without_competition": 0.0786,
+    "single_bid_known": 1138,
+    "single_bid_rate": 0.2821
+   },
+   "2026": {
+    "contracts": 1879,
+    "amount_median": 164836.0,
+    "without_competition": 0.0649,
+    "single_bid_known": 1127,
+    "single_bid_rate": 0.2511
+   }
+  },
+  "972": {
+   "name": "Martinique",
+   "region": "Martinique",
+   "all": {
+    "contracts": 7319,
+    "amount_median": 100000.0,
+    "without_competition": 0.0514,
+    "single_bid_known": 3192,
+    "single_bid_rate": 0.286
+   },
+   "2019": {
+    "contracts": 502,
+    "amount_median": 62000.0,
+    "without_competition": 0.002,
+    "single_bid_known": 1,
+    "single_bid_rate": 0.0
+   },
+   "2020": {
+    "contracts": 476,
+    "amount_median": 66240.0,
+    "without_competition": 0.0105,
+    "single_bid_known": 17,
+    "single_bid_rate": 0.1765
+   },
+   "2021": {
+    "contracts": 661,
+    "amount_median": 61076.0,
+    "without_competition": 0.0197,
+    "single_bid_known": 29,
+    "single_bid_rate": 0.2069
+   },
+   "2022": {
+    "contracts": 738,
+    "amount_median": 71331.0,
+    "without_competition": 0.0203,
+    "single_bid_known": 39,
+    "single_bid_rate": 0.2564
+   },
+   "2023": {
+    "contracts": 857,
+    "amount_median": 90000.0,
+    "without_competition": 0.0257,
+    "single_bid_known": 150,
+    "single_bid_rate": 0.3667
+   },
+   "2024": {
+    "contracts": 1278,
+    "amount_median": 109930.0,
+    "without_competition": 0.0446,
+    "single_bid_known": 942,
+    "single_bid_rate": 0.2739
+   },
+   "2025": {
+    "contracts": 1306,
+    "amount_median": 141800.0,
+    "without_competition": 0.0904,
+    "single_bid_known": 956,
+    "single_bid_rate": 0.3075
+   },
+   "2026": {
+    "contracts": 1501,
+    "amount_median": 160000.0,
+    "without_competition": 0.0966,
+    "single_bid_known": 1058,
+    "single_bid_rate": 0.2713
+   }
+  },
+  "973": {
+   "name": "Guyane",
+   "region": "Guyane",
+   "all": {
+    "contracts": 5065,
+    "amount_median": 167906.0,
+    "without_competition": 0.0393,
+    "single_bid_known": 2341,
+    "single_bid_rate": 0.2631
+   },
+   "2019": {
+    "contracts": 246,
+    "amount_median": 71190.0,
+    "without_competition": 0.0244,
+    "single_bid_known": 1,
+    "single_bid_rate": 0.0
+   },
+   "2020": {
+    "contracts": 152,
+    "amount_median": 100000.0,
+    "without_competition": 0.0526,
+    "single_bid_known": 0,
+    "single_bid_rate": null
+   },
+   "2021": {
+    "contracts": 214,
+    "amount_median": 100000.0,
+    "without_competition": 0.028,
+    "single_bid_known": 6,
+    "single_bid_rate": 0.5
+   },
+   "2022": {
+    "contracts": 342,
+    "amount_median": 128555.0,
+    "without_competition": 0.0146,
+    "single_bid_known": 23,
+    "single_bid_rate": 0.3913
+   },
+   "2023": {
+    "contracts": 422,
+    "amount_median": 117106.0,
+    "without_competition": 0.019,
+    "single_bid_known": 86,
+    "single_bid_rate": 0.3837
+   },
+   "2024": {
+    "contracts": 1122,
+    "amount_median": 189608.0,
+    "without_competition": 0.0597,
+    "single_bid_known": 574,
+    "single_bid_rate": 0.3206
+   },
+   "2025": {
+    "contracts": 1235,
+    "amount_median": 183630.0,
+    "without_competition": 0.0478,
+    "single_bid_known": 841,
+    "single_bid_rate": 0.2533
+   },
+   "2026": {
+    "contracts": 1332,
+    "amount_median": 220758.0,
+    "without_competition": 0.03,
+    "single_bid_known": 810,
+    "single_bid_rate": 0.2148
+   }
+  },
+  "974": {
+   "name": "La Réunion",
+   "region": "La Réunion",
+   "all": {
+    "contracts": 32700,
+    "amount_median": 135927.0,
+    "without_competition": 0.0227,
+    "single_bid_known": 9745,
+    "single_bid_rate": 0.2243
+   },
+   "2019": {
+    "contracts": 1822,
+    "amount_median": 106450.0,
+    "without_competition": 0.011,
+    "single_bid_known": 11,
+    "single_bid_rate": 0.3636
+   },
+   "2020": {
+    "contracts": 2936,
+    "amount_median": 100000.0,
+    "without_competition": 0.0157,
+    "single_bid_known": 46,
+    "single_bid_rate": 0.1304
+   },
+   "2021": {
+    "contracts": 4675,
+    "amount_median": 134914.0,
+    "without_competition": 0.0086,
+    "single_bid_known": 190,
+    "single_bid_rate": 0.2158
+   },
+   "2022": {
+    "contracts": 4008,
+    "amount_median": 140000.0,
+    "without_competition": 0.0122,
+    "single_bid_known": 91,
+    "single_bid_rate": 0.2527
+   },
+   "2023": {
+    "contracts": 5260,
+    "amount_median": 145600.0,
+    "without_competition": 0.0173,
+    "single_bid_known": 537,
+    "single_bid_rate": 0.3948
+   },
+   "2024": {
+    "contracts": 5219,
+    "amount_median": 118165.0,
+    "without_competition": 0.0351,
+    "single_bid_known": 3442,
+    "single_bid_rate": 0.224
+   },
+   "2025": {
+    "contracts": 4777,
+    "amount_median": 150000.0,
+    "without_competition": 0.035,
+    "single_bid_known": 3235,
+    "single_bid_rate": 0.2192
+   },
+   "2026": {
+    "contracts": 4003,
+    "amount_median": 180000.0,
+    "without_competition": 0.0362,
+    "single_bid_known": 2193,
+    "single_bid_rate": 0.1915
+   }
+  },
+  "975": {
+   "name": "Saint-Pierre-et-Miquelon",
+   "region": "Saint-Pierre-et-Miquelon",
+   "all": {
+    "contracts": 320,
+    "amount_median": 101037.0,
+    "without_competition": 0.0187,
+    "single_bid_known": 43,
+    "single_bid_rate": 0.2558
+   },
+   "2019": {
+    "contracts": 22,
+    "amount_median": 61274.0,
+    "without_competition": 0.0,
+    "single_bid_known": 0,
+    "single_bid_rate": null
+   },
+   "2020": {
+    "contracts": 65,
+    "amount_median": 128400.0,
+    "without_competition": 0.0,
+    "single_bid_known": 0,
+    "single_bid_rate": null
+   },
+   "2021": {
+    "contracts": 37,
+    "amount_median": 95000.0,
+    "without_competition": 0.0,
+    "single_bid_known": 0,
+    "single_bid_rate": null
+   },
+   "2022": {
+    "contracts": 23,
+    "amount_median": 78710.0,
+    "without_competition": 0.0,
+    "single_bid_known": 0,
+    "single_bid_rate": null
+   },
+   "2023": {
+    "contracts": 20,
+    "amount_median": 48808.0,
+    "without_competition": 0.0,
+    "single_bid_known": 0,
+    "single_bid_rate": null
+   },
+   "2024": {
+    "contracts": 40,
+    "amount_median": 144826.0,
+    "without_competition": 0.025,
+    "single_bid_known": 7,
+    "single_bid_rate": 0.1429
+   },
+   "2025": {
+    "contracts": 59,
+    "amount_median": 143938.0,
+    "without_competition": 0.0339,
+    "single_bid_known": 20,
+    "single_bid_rate": 0.25
+   },
+   "2026": {
+    "contracts": 54,
+    "amount_median": 116848.0,
+    "without_competition": 0.0556,
+    "single_bid_known": 16,
+    "single_bid_rate": 0.3125
+   }
+  },
+  "976": {
+   "name": "Mayotte",
+   "region": "Mayotte",
+   "all": {
+    "contracts": 7025,
+    "amount_median": 168079.0,
+    "without_competition": 0.0379,
+    "single_bid_known": 2361,
+    "single_bid_rate": 0.2588
+   },
+   "2019": {
+    "contracts": 101,
+    "amount_median": 113800.0,
+    "without_competition": 0.0,
+    "single_bid_known": 0,
+    "single_bid_rate": null
+   },
+   "2020": {
+    "contracts": 355,
+    "amount_median": 139000.0,
+    "without_competition": 0.0141,
+    "single_bid_known": 16,
+    "single_bid_rate": 0.125
+   },
+   "2021": {
+    "contracts": 961,
+    "amount_median": 130412.0,
+    "without_competition": 0.0094,
+    "single_bid_known": 9,
+    "single_bid_rate": 0.2222
+   },
+   "2022": {
+    "contracts": 1091,
+    "amount_median": 150083.0,
+    "without_competition": 0.0082,
+    "single_bid_known": 48,
+    "single_bid_rate": 0.2292
+   },
+   "2023": {
+    "contracts": 1354,
+    "amount_median": 173304.0,
+    "without_competition": 0.0162,
+    "single_bid_known": 180,
+    "single_bid_rate": 0.2944
+   },
+   "2024": {
+    "contracts": 959,
+    "amount_median": 179970.0,
+    "without_competition": 0.0334,
+    "single_bid_known": 567,
+    "single_bid_rate": 0.3457
+   },
+   "2025": {
+    "contracts": 1309,
+    "amount_median": 184320.0,
+    "without_competition": 0.0978,
+    "single_bid_known": 890,
+    "single_bid_rate": 0.2551
+   },
+   "2026": {
+    "contracts": 895,
+    "amount_median": 278648.0,
+    "without_competition": 0.0682,
+    "single_bid_known": 651,
+    "single_bid_rate": 0.1843
+   }
+  },
+  "977": {
+   "name": "Saint-Barthélemy",
+   "region": "Saint-Barthélemy",
+   "all": {
+    "contracts": 1089,
+    "amount_median": 180000.0,
+    "without_competition": 0.0174,
+    "single_bid_known": 422,
+    "single_bid_rate": 0.2607
+   },
+   "2019": {
+    "contracts": 26,
+    "amount_median": 112271.0,
+    "without_competition": 0.0,
+    "single_bid_known": 0,
+    "single_bid_rate": null
+   },
+   "2020": {
+    "contracts": 76,
+    "amount_median": 89294.0,
+    "without_competition": 0.0,
+    "single_bid_known": 0,
+    "single_bid_rate": null
+   },
+   "2021": {
+    "contracts": 67,
+    "amount_median": 74931.0,
+    "without_competition": 0.0,
+    "single_bid_known": 0,
+    "single_bid_rate": null
+   },
+   "2022": {
+    "contracts": 54,
+    "amount_median": 110000.0,
+    "without_competition": 0.0,
+    "single_bid_known": 0,
+    "single_bid_rate": null
+   },
+   "2023": {
+    "contracts": 69,
+    "amount_median": 86448.0,
+    "without_competition": 0.0,
+    "single_bid_known": 0,
+    "single_bid_rate": null
+   },
+   "2024": {
+    "contracts": 69,
+    "amount_median": 176000.0,
+    "without_competition": 0.0145,
+    "single_bid_known": 25,
+    "single_bid_rate": 0.44
+   },
+   "2025": {
+    "contracts": 235,
+    "amount_median": 200000.0,
+    "without_competition": 0.0511,
+    "single_bid_known": 100,
+    "single_bid_rate": 0.25
+   },
+   "2026": {
+    "contracts": 493,
+    "amount_median": 240000.0,
+    "without_competition": 0.0122,
+    "single_bid_known": 297,
+    "single_bid_rate": 0.2492
+   }
+  },
+  "978": {
+   "name": "Saint-Martin",
+   "region": "Saint-Martin",
+   "all": {
+    "contracts": 647,
+    "amount_median": 400000.0,
+    "without_competition": 0.0587,
+    "single_bid_known": 381,
+    "single_bid_rate": 0.3543
+   },
+   "2021": {
+    "contracts": 13,
+    "amount_median": 30200.0,
+    "without_competition": 0.0,
+    "single_bid_known": 0,
+    "single_bid_rate": null
+   },
+   "2022": {
+    "contracts": 17,
+    "amount_median": 213000.0,
+    "without_competition": 0.0588,
+    "single_bid_known": 4,
+    "single_bid_rate": 0.75
+   },
+   "2023": {
+    "contracts": 40,
+    "amount_median": 145699.0,
+    "without_competition": 0.05,
+    "single_bid_known": 18,
+    "single_bid_rate": 0.7222
+   },
+   "2024": {
+    "contracts": 191,
+    "amount_median": 329670.0,
+    "without_competition": 0.0209,
+    "single_bid_known": 79,
+    "single_bid_rate": 0.3544
+   },
+   "2025": {
+    "contracts": 191,
+    "amount_median": 430500.0,
+    "without_competition": 0.0262,
+    "single_bid_known": 136,
+    "single_bid_rate": 0.3015
+   },
+   "2026": {
+    "contracts": 195,
+    "amount_median": 600000.0,
+    "without_competition": 0.1333,
+    "single_bid_known": 144,
+    "single_bid_rate": 0.3472
+   }
+  },
+  "986": {
+   "name": "Wallis-et-Futuna",
+   "region": "Wallis-et-Futuna",
+   "all": {
+    "contracts": 19,
+    "amount_median": 813106.0,
+    "without_competition": 0.0,
+    "single_bid_known": 19,
+    "single_bid_rate": 0.0526
+   },
+   "2025": {
+    "contracts": 1,
+    "amount_median": 113968.0,
+    "without_competition": 0.0,
+    "single_bid_known": 1,
+    "single_bid_rate": 0.0
+   },
+   "2026": {
+    "contracts": 18,
+    "amount_median": 1007282.0,
+    "without_competition": 0.0,
+    "single_bid_known": 18,
+    "single_bid_rate": 0.0556
+   }
+  },
+  "987": {
+   "name": "Polynésie française",
+   "region": "Polynésie française",
+   "all": {
+    "contracts": 95,
+    "amount_median": 78571.0,
+    "without_competition": 0.0105,
+    "single_bid_known": 57,
+    "single_bid_rate": 0.193
+   },
+   "2019": {
+    "contracts": 4,
+    "amount_median": 83549.0,
+    "without_competition": 0.0,
+    "single_bid_known": 0,
+    "single_bid_rate": null
+   },
+   "2020": {
+    "contracts": 10,
+    "amount_median": 110060.0,
+    "without_competition": 0.0,
+    "single_bid_known": 0,
+    "single_bid_rate": null
+   },
+   "2021": {
+    "contracts": 8,
+    "amount_median": 83177.0,
+    "without_competition": 0.0,
+    "single_bid_known": 0,
+    "single_bid_rate": null
+   },
+   "2022": {
+    "contracts": 12,
+    "amount_median": 122822.0,
+    "without_competition": 0.0,
+    "single_bid_known": 0,
+    "single_bid_rate": null
+   },
+   "2023": {
+    "contracts": 3,
+    "amount_median": 94359.0,
+    "without_competition": 0.0,
+    "single_bid_known": 0,
+    "single_bid_rate": null
+   },
+   "2024": {
+    "contracts": 6,
+    "amount_median": 218086.0,
+    "without_competition": 0.0,
+    "single_bid_known": 6,
+    "single_bid_rate": 0.1667
+   },
+   "2025": {
+    "contracts": 29,
+    "amount_median": 82580.0,
+    "without_competition": 0.0345,
+    "single_bid_known": 28,
+    "single_bid_rate": 0.2857
+   },
+   "2026": {
+    "contracts": 23,
+    "amount_median": 50261.0,
+    "without_competition": 0.0,
+    "single_bid_known": 23,
+    "single_bid_rate": 0.087
+   }
+  },
+  "988": {
+   "name": "Nouvelle-Calédonie",
+   "region": "Nouvelle-Calédonie",
+   "all": {
+    "contracts": 52,
+    "amount_median": 85397.0,
+    "without_competition": 0.0962,
+    "single_bid_known": 46,
+    "single_bid_rate": 0.0217
+   },
+   "2024": {
+    "contracts": 4,
+    "amount_median": 40000.0,
+    "without_competition": 1.0,
+    "single_bid_known": 0,
+    "single_bid_rate": null
+   },
+   "2025": {
+    "contracts": 26,
+    "amount_median": 85397.0,
+    "without_competition": 0.0,
+    "single_bid_known": 26,
+    "single_bid_rate": 0.0
+   },
+   "2026": {
+    "contracts": 22,
+    "amount_median": 197086.0,
+    "without_competition": 0.0455,
+    "single_bid_known": 20,
+    "single_bid_rate": 0.05
+   }
+  }
+ },
+ "without_departement": 17351
+}

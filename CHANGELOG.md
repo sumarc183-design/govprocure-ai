@@ -15,6 +15,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - **Profiles** (`python -m src.profiles.build`): the 500 buyers and 500 suppliers with the
   most contracts, with volume per year, amounts, categories, single-bid share and main
   counterparts; a fifth dashboard tab shows them.
+- **Map and trends** (`python -m src.trends.build`): a sixth dashboard tab maps each
+  departement from 2024 and draws yearly lines, with the 2024 change of data format marked;
+  map outline from Natural Earth (public domain).
 - **Second annotator** (`python -m src.search.second_annotator`): 200 of the benchmark's
   AI judgements, drawn 5 per query and stripped of their label, for a person to judge;
   agreement measured by Cohen's kappa, with the threshold (0.6) fixed before annotating.

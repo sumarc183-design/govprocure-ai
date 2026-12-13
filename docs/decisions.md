@@ -997,6 +997,20 @@ Cohen's kappa of at least 0.6 lets the AI judgements stand; below, the
 benchmark is reported as unreliable. **Rejected**: letting the person review
 the AI labels, which would measure deference rather than agreement.
 
+## The map starts in 2024 (December 2026)
+
+**Finding**: in 2024 the data changed format: new sources, new procedure labels,
+and a bid count filled for about 80% of contracts instead of 16 to 21% before.
+The share without competition doubles that year and the single-bid share rests
+on 210 contracts in 2019.
+
+**Decision**: the map offers 2024 onwards only; the yearly lines keep every year
+from 2019 with the change marked, and a single-bid share is drawn only where
+the bid count is filled for at least half of the contracts and 200 times.
+**Rejected**: a map over every year at once, which would mix two formats.
+**Outline**: Natural Earth (public domain); the Etalab outlines could not be
+downloaded from this network, and another common file had no licence.
+
 ## Cross-cutting practices
 
 ### One commit = one logical change

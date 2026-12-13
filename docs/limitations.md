@@ -1365,3 +1365,19 @@ development queries, 0.650 on the test queries. Limits:
   confirm before any change;
 - the rerankers take 1.6 s (mmarco) and 16 to 25 s (bge-m3) per query on CPU;
   bge-m3 (2.3 GB) does not fit the online demo.
+
+## Map and trends (December 2026)
+
+`python -m src.trends.build` writes `reports/trends.json` (0.17 MB): per year of
+notification from 2019 and per departement of the buyer. Limits:
+
+- the 2024 change of format breaks every series: before 2024 the bid count is
+  filled for 16 to 21% of contracts (0.2% in 2019) and the procedure labels
+  differ, so a rise of the share without competition in 2024 says more about
+  the data than about the buyers;
+- the departement is the buyer's, not the place of work, and a national buyer
+  counts in the departement of its seat; 17,351 contracts have none;
+- the outline is simplified (about 1 km) and holds metropolitan France only;
+  overseas departements and collectivities are in the table;
+- the last year is still being published, and the map shows the snapshot
+  recorded in the file, not the latest download.

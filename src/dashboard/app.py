@@ -25,6 +25,7 @@ from src.anomaly.explanation import tableau
 from src.dashboard.export import csv_securise
 from src.dashboard.profiles_tab import onglet_profils
 from src.dashboard.single_bid_tab import onglet_candidat_unique
+from src.dashboard.trends_tab import onglet_tendances
 from src.quality.audit import run_full_audit
 from src.quality.loader import load_contracts, load_current_only
 from src.search.engine import search
@@ -240,8 +241,8 @@ def main():
             "(Licence Ouverte / Open Licence 2.0)."
         )
 
-    tab1, tab2, tab3, tab4, tab5 = st.tabs(
-        ["Data quality", "Anomaly detection", "Search", "Single-bid risk", "Profiles"])
+    tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs(
+        ["Data quality", "Anomaly detection", "Search", "Single-bid risk", "Profiles", "Map and trends"])
     with tab1:
         onglet_qualite()
     with tab2:
@@ -252,6 +253,8 @@ def main():
         onglet_candidat_unique()
     with tab5:
         onglet_profils()
+    with tab6:
+        onglet_tendances()
 
 
 if __name__ == "__main__":
