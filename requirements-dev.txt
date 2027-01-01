@@ -1,4 +1,4 @@
 -r requirements.txt
 playwright==1.61.0
-ruff==0.17.6
+ruff==0.17.8
 mypy==2.4.1
